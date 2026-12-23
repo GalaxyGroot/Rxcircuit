@@ -16,6 +16,9 @@
 
 use crate::core::Core;
 use eframe::egui;
+
+mod extras;
+pub use extras::{find_line, matching, Find};
 use std::path::{Path, PathBuf};
 
 /// Most console lines kept.
@@ -83,6 +86,14 @@ pub struct Console {
     tabbed: bool,
     /// Focus the input line on the next frame.
     focus: bool,
+    /// Where the selection on the input line began; it ends at the cursor.
+    anchor: Option<usize>,
+    /// The mouse is selecting on the input line.
+    selecting: bool,
+    /// Where the menu's "Copy" was drawn in the last frame.
+    copy_at: Option<egui::Rect>,
+    /// The search of the scrollback, while open.
+    pub find: Option<Find>,
 }
 
 /// One editing action of the input line.
@@ -121,8 +132,10 @@ pub enum Op {
     Up,
     Down,
     Tab,
-    /// Drop the input line (Ctrl+C).
+    /// Drop the input line (Ctrl+C on macOS).
     Cancel,
+    /// The movement given, selecting what it passes over (with Shift).
+    Select(Box<Op>),
     /// Clear the scrollback (Ctrl+L).
     Clear,
     /// Reverse history search (Ctrl+R).
@@ -244,6 +257,7 @@ impl Console {
     pub fn set_input(&mut self, s: &str) {
         self.input = s.to_string();
         self.cursor = self.input.len();
+        self.anchor = None;
     }
 
     /// The input changed by typing: a new history search starts from it.
@@ -279,6 +293,43 @@ impl Console {
         }
     }
 
+    /// The selected part of the input line, as byte offsets.
+    fn selection(&self) -> Option<(usize, usize)> {
+        let a = self.anchor?.min(self.input.len());
+        let (a, b) = (a.min(self.cursor), a.max(self.cursor));
+        (a < b && self.input.get(a..b).is_some()).then_some((a, b))
+    }
+
+    pub fn selected_text(&self) -> Option<String> {
+        let (a, b) = self.selection()?;
+        self.input.get(a..b).map(str::to_string)
+    }
+
+    /// Remove the selected text. Returns whether there was any.
+    fn delete_selection(&mut self) -> bool {
+        let Some((a, b)) = self.selection() else {
+            self.anchor = None;
+            return false;
+        };
+        self.input.replace_range(a..b, "");
+        self.cursor = a;
+        self.anchor = None;
+        self.edited();
+        true
+    }
+
+    /// Remove the selected text and return it.
+    pub fn cut(&mut self) -> Option<String> {
+        let t = self.selected_text();
+        self.delete_selection();
+        t
+    }
+
+    pub fn open_find(&mut self) {
+        let find = self.find.get_or_insert_with(Find::default);
+        find.focus = true;
+    }
+
     /// Insert text at the cursor (`\r\n` and `\r` become line breaks).
     pub fn insert(&mut self, t: &str) {
         self.clamp();
@@ -287,6 +338,7 @@ impl Console {
             .chars()
             .filter(|c| *c == '\n' || !c.is_control() || *c == '\t')
             .collect();
+        self.delete_selection();
         self.input.insert_str(self.cursor, &t);
         self.cursor += t.len();
         self.edited();
@@ -296,6 +348,18 @@ impl Console {
     /// others (Enter, Tab, Cancel, Clear, the history and the search).
     pub fn edit(&mut self, op: &Op) -> bool {
         self.clamp();
+        if let Op::Select(movement) = op {
+            let from = self.anchor.unwrap_or(self.cursor);
+            self.edit(movement);
+            self.anchor = Some(from);
+            return true;
+        }
+        if matches!(op, Op::Backspace | Op::Delete | Op::DeleteChar) && self.delete_selection() {
+            return true;
+        }
+        if !matches!(op, Op::Insert(_) | Op::Newline | Op::Yank) {
+            self.anchor = None;
+        }
         let s = &self.input;
         let c = self.cursor;
         match op {
@@ -664,23 +728,61 @@ pub fn complete(core: &mut Core, script: &str) -> bool {
         .unwrap_or(true)
 }
 
+/// How many Tcl commands one console command may run before it is stopped.
+const STEP_LIMIT: u64 = 20_000_000;
+
 /// Evaluate the console's input: echo it, run it, show the result or error.
 pub fn submit(core: &mut Core) {
     let text = std::mem::take(&mut core.console.input);
     core.console.cursor = 0;
     core.console.hist_pos = None;
     core.console.search = None;
-    let cmd = text.trim_end().to_string();
+    core.console.anchor = None;
+    let mut cmd = text.trim_end().to_string();
     if cmd.trim().is_empty() {
         core.console.push(LineKind::Input, "%");
         return;
+    }
+    if cmd.trim() == "!!" {
+        match core.console.history.last() {
+            Some(h) => cmd = h.clone(),
+            None => {
+                core.console.push(LineKind::Input, "% !!");
+                core.console
+                    .push(LineKind::Error, "!!: no previous command");
+                return;
+            }
+        }
     }
     for (i, l) in cmd.split('\n').enumerate() {
         let p = if i == 0 { "% " } else { "> " };
         core.console.push(LineKind::Input, &format!("{p}{l}"));
     }
+    // words of the console itself, as in tkcon
+    match cmd.trim() {
+        "clear" => {
+            core.console.lines.clear();
+            return;
+        }
+        "history" => {
+            let all: Vec<String> = core
+                .console
+                .history
+                .iter()
+                .enumerate()
+                .map(|(i, h)| format!("{:>6}  {h}", i + 1))
+                .collect();
+            core.console.push(LineKind::Result, &all.join("\n"));
+            return;
+        }
+        _ => {}
+    }
     core.console.remember(&cmd);
-    match core.eval(&cmd) {
+    // the window cannot be interrupted while a command runs: stop a runaway loop
+    core.script.interp.set_step_limit(Some(STEP_LIMIT));
+    let result = core.eval(&cmd);
+    core.script.interp.set_step_limit(None);
+    match result {
         Ok(r) if !r.is_empty() => core.console.push(LineKind::Result, &r),
         Ok(_) => {}
         Err(e) => core.console.push(LineKind::Error, &e),
@@ -730,6 +832,15 @@ pub fn apply(core: &mut Core, op: Op) {
         }
         Op::Clear => {
             core.console.lines.clear();
+        }
+        // drop the selection, else the line (Ctrl+Y brings it back)
+        Op::Escape => {
+            let c = &mut core.console;
+            if c.anchor.take().is_none() && !c.input.is_empty() {
+                c.kill = std::mem::take(&mut c.input);
+                c.cursor = 0;
+                c.hist_pos = None;
+            }
         }
         Op::SearchBack => {
             let c = &mut core.console;
@@ -986,12 +1097,20 @@ pub fn file_candidates(word: &str) -> Vec<String> {
 /// | Up/Down, Ctrl+P/N | history (entries starting with what was typed) |
 /// | Ctrl+R | reverse history search (Ctrl+R again: older; Ctrl+G: cancel; Esc: keep) |
 /// | Tab | complete (twice: list) |
-/// | Ctrl+C | cancel the line (Cmd+C on macOS / with a selection: copy) |
+/// | Ctrl+X, Ctrl+C, Ctrl+V | cut, copy, paste (Cmd on macOS; Ctrl+C there cancels the line) |
+/// | Shift+arrows, Shift+Home/End, mouse drag | select on the input line |
+/// | Escape | drop the selection, else clear the line |
+/// | Ctrl+Shift+F | find in the output |
 /// | Ctrl+L | clear the scrollback |
 pub fn op_for_key(key: egui::Key, m: egui::Modifiers) -> Option<Op> {
     use egui::Key as K;
     let mac = cfg!(target_os = "macos");
     let word_mod = m.alt || (!mac && m.ctrl);
+    // Shift with a movement selects
+    if m.shift && matches!(key, K::ArrowLeft | K::ArrowRight | K::Home | K::End) {
+        let plain = egui::Modifiers { shift: false, ..m };
+        return op_for_key(key, plain).map(|o| Op::Select(Box::new(o)));
+    }
     Some(match key {
         K::Enter if m.shift => Op::Newline,
         K::Enter => Op::Enter,
@@ -1123,14 +1242,18 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
 }
 
 /// The console's contents. Returns whether it has the keyboard.
-fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
+pub(crate) fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
     let id = egui::Id::unique("rxc-console-input");
     let ctx = ui.ctx().clone();
     let native = !ctx.embed_viewports();
     let window_focused = ui.input(|i| i.focused);
     // in its own window the console always has the keyboard; inside the main window
     // only once clicked
-    if core.console.focus || (native && window_focused && !ui.memory(|m| m.has_focus(id))) {
+    let finding =
+        core.console.find.is_some() && ui.memory(|m| m.focused().is_some_and(|f| f != id));
+    if core.console.focus
+        || (native && window_focused && !finding && !ui.memory(|m| m.has_focus(id)))
+    {
         core.console.focus = false;
         ui.memory_mut(|m| m.request_focus(id));
     }
@@ -1151,7 +1274,21 @@ fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
     }
     let font = egui::FontId::monospace(13.0);
     let row_h = ui.fonts_mut(|f| f.row_height(&font));
+    extras::find_bar(ui, core);
+    // egui drops the selection of the output as soon as anything else is pressed, the
+    // menu's "Copy" included: ask for the copy while that press still sees it
+    if let Some(r) = core.console.copy_at.take() {
+        ui.input_mut(|i| {
+            if i.pointer.primary_pressed()
+                && i.pointer.interact_pos().is_some_and(|p| r.contains(p))
+            {
+                i.events.push(egui::Event::Copy);
+            }
+        });
+    }
     let (rows, crow, ccol) = input_rows(&core.console);
+    let selection = core.console.selection();
+    let pair = matching(&core.console.input, core.console.cursor);
     let nlines = core.console.lines.len();
     let total = nlines + rows.len();
     let frame = egui::Frame::NONE
@@ -1165,22 +1302,37 @@ fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
         let mut sa = egui::ScrollArea::both()
             .auto_shrink([false, false])
             .stick_to_bottom(true);
+        // the rows are chosen from this offset before it is clamped, so it has to be
+        // about right: too far and only the input line is drawn for a frame
+        let view_h = ui.available_height();
         if scroll_end {
-            sa = sa.vertical_scroll_offset(row_h * total as f32 + 1000.0);
+            let bottom = row_h * (total as f32 + 1.0) - view_h;
+            sa = sa.vertical_scroll_offset(bottom.max(0.0));
+        }
+        if let Some(f) = core.console.find.as_mut() {
+            if let (true, Some(hit)) = (std::mem::take(&mut f.scroll), f.hit) {
+                sa = sa.vertical_scroll_offset((row_h * hit as f32 - view_h / 2.0).max(0.0));
+            }
         }
         let out = sa.show_rows(ui, row_h, total, |ui, range| {
             for r in range {
                 if let Some((k, l)) = core.console.lines.get(r) {
                     let c = colour(ui, *k);
-                    let resp = ui.add(
-                        egui::Label::new(egui::RichText::new(l).font(font.clone()).color(c))
-                            .extend(),
-                    );
+                    let mut text = egui::RichText::new(l).font(font.clone()).color(c);
+                    if core.console.find.as_ref().and_then(|f| f.hit) == Some(r) {
+                        text = text.background_color(ui.visuals().selection.bg_fill);
+                    }
+                    let resp = ui.add(egui::Label::new(text).extend());
                     clicked |= resp.clicked();
+                    // selecting output ends a selection on the input line
+                    if resp.drag_started() {
+                        core.console.anchor = None;
+                    }
+                    resp.context_menu(|ui| extras::menu(ui, core));
                     continue;
                 }
                 let i = r - nlines;
-                let Some((text, _)) = rows.get(i) else {
+                let Some((text, off)) = rows.get(i) else {
                     continue;
                 };
                 let color = colour(ui, LineKind::Input);
@@ -1188,9 +1340,59 @@ fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
                 let w = galley.size().x + 12.0;
                 let (rect, resp) = ui.allocate_exact_size(
                     egui::vec2(w.max(ui.available_width()), row_h),
-                    egui::Sense::click(),
+                    egui::Sense::click_and_drag(),
                 );
                 clicked |= resp.clicked();
+                // the prompt is two bytes; offsets below are into the input
+                let x_of = |ui: &egui::Ui, at: usize| {
+                    let end = 2 + at.saturating_sub(*off);
+                    let pre = text.get(..end.min(text.len())).unwrap_or("");
+                    ui.fonts_mut(|f| f.layout_no_wrap(pre.to_string(), font.clone(), color))
+                        .size()
+                        .x
+                };
+                let end = off + text.len() - 2;
+                for (from, to) in selection
+                    .into_iter()
+                    .chain(pair.into_iter().flat_map(|(a, b)| [(a, a + 1), (b, b + 1)]))
+                {
+                    let (from, to) = (from.max(*off), to.min(end));
+                    if from < to && core.console.search.is_none() {
+                        let r = egui::Rect::from_min_max(
+                            egui::pos2(rect.min.x + x_of(ui, from), rect.min.y),
+                            egui::pos2(rect.min.x + x_of(ui, to), rect.max.y),
+                        );
+                        ui.painter()
+                            .rect_filled(r, 0.0, ui.visuals().selection.bg_fill);
+                    }
+                }
+                // the mouse places the cursor, and selects when dragged
+                let pointer = ui.input(|i| i.pointer.interact_pos());
+                let pressed = ui.input(|i| i.pointer.primary_pressed());
+                let down = ui.input(|i| i.pointer.primary_down());
+                if let Some(p) = pointer.filter(|_| core.console.search.is_none()) {
+                    let here = pressed && resp.hovered();
+                    let dragged_to =
+                        core.console.selecting && p.y >= rect.top() && p.y < rect.bottom();
+                    if here || dragged_to {
+                        let chars = galley
+                            .cursor_from_pos(egui::vec2(p.x - rect.min.x, 0.0))
+                            .index;
+                        let byte = text
+                            .char_indices()
+                            .nth(chars.into())
+                            .map_or(text.len(), |(b, _)| b);
+                        core.console.cursor = off + byte.saturating_sub(2);
+                        if here {
+                            core.console.anchor = Some(core.console.cursor);
+                            core.console.selecting = true;
+                        }
+                    }
+                }
+                if !down {
+                    core.console.selecting = false;
+                }
+                resp.context_menu(|ui| extras::menu(ui, core));
                 ui.painter().galley(rect.min, galley.clone(), color);
                 if i == crow {
                     let pre = text.get(..ccol.min(text.len())).unwrap_or("");
@@ -1219,16 +1421,7 @@ fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
         });
         let bg = ui.interact(out.inner_rect, id.with("bg"), egui::Sense::click());
         clicked |= bg.clicked();
-        bg.context_menu(|ui| {
-            if ui.button("Copy All").clicked() {
-                ui.ctx().copy_text(scrollback_text(&core.console));
-                ui.close();
-            }
-            if ui.button("Clear").clicked() {
-                core.console.lines.clear();
-                ui.close();
-            }
-        });
+        bg.context_menu(|ui| extras::menu(ui, core));
     });
     if clicked {
         ui.memory_mut(|m| m.request_focus(id));
@@ -1239,11 +1432,6 @@ fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
 /// Keys, typed text and pastes for the input line.
 fn handle_keys(ui: &mut egui::Ui, core: &mut Core) {
     let events = ui.input(|i| i.events.clone());
-    let has_selection = ui
-        .ctx()
-        .plugin::<egui::text_selection::LabelSelectionState>()
-        .lock()
-        .has_selection();
     // Alt+B/F/D type a character too (on macOS Option+B is "∫"): drop it
     let mut skip_text = false;
     for ev in events {
@@ -1255,10 +1443,28 @@ fn handle_keys(ui: &mut egui::Ui, core: &mut Core) {
                 apply(core, Op::Insert(t));
             }
             egui::Event::Paste(t) => apply(core, Op::Insert(t)),
-            // Ctrl+C off macOS arrives as Copy: with nothing selected it cancels the line
-            egui::Event::Copy if !cfg!(target_os = "macos") && !has_selection => {
-                apply(core, Op::Cancel)
+            // selected output is copied by egui itself
+            egui::Event::Copy => {
+                if let Some(t) = core.console.selected_text() {
+                    ui.ctx().copy_text(t);
+                }
             }
+            egui::Event::Cut => {
+                if let Some(t) = core.console.cut() {
+                    ui.ctx().copy_text(t);
+                }
+            }
+            egui::Event::Key {
+                key: egui::Key::Escape,
+                pressed: true,
+                ..
+            } if core.console.find.is_some() => core.console.find = None,
+            egui::Event::Key {
+                key: egui::Key::F,
+                pressed: true,
+                modifiers,
+                ..
+            } if modifiers.command && modifiers.shift => core.console.open_find(),
             egui::Event::Key {
                 key,
                 pressed: true,

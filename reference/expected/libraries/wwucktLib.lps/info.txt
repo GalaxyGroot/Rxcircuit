@@ -1,7 +1,0 @@
-library_list: ::border_Asize ::border_Bsize ::zener ::schottky ::header1 ::header2 ::header3 ::DAC ::ADC ::LED ::FRDM_Board ::FRDM_board2 ::Header4 ::conn_1x16 ::conn_2x5 ::conn_2x8 ::header2-0.1 ::header3-0.1
-library_directory: Generic AnalogLib ASICedu {User Library}
-technology_list: {} analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
-technology_files: {} /out/libraries/wwucktLib.lps/.input/wwucktLib.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
-technology_name: 
-technology_match: exact
-technology_objects: border_Asize border_Bsize zener schottky header1 header2 header3 DAC ADC LED FRDM_Board FRDM_board2 Header4 conn_1x16 conn_2x5 conn_2x8 header2-0.1 header3-0.1

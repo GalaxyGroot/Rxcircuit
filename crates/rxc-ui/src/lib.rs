@@ -31,6 +31,8 @@ pub mod window;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_console;
+#[cfg(test)]
 mod tests_keys;
 #[cfg(test)]
 mod tests_menu;

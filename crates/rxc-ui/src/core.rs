@@ -179,6 +179,13 @@ impl Core {
             engine.set_two_button_mouse(true);
         }
         let mut script = Script::new(engine);
+        // what loading the startup fonts and libraries reports is not news in the console,
+        // problems are
+        if let Ok(mut e) = script.engine.try_borrow_mut() {
+            e.doc
+                .log
+                .retain(|m| m.contains("Error") || m.contains("Warn"));
+        }
         let out = Rc::new(RefCell::new(String::new()));
         let sink = out.clone();
         script.interp.set_output(Box::new(move |_c: &str, t: &str| {
@@ -247,8 +254,9 @@ impl Core {
     fn after(&mut self, r: Result<String, TclError>) -> Result<String, String> {
         let r = match r {
             Ok(v) => Ok(v),
+            // `exit` asks about unsaved changes, as `quit` does
             Err(TclError::Exit(_)) => {
-                self.quit = true;
+                self.ui_cmd(UiCmd::QuitCheck);
                 Ok(String::new())
             }
             Err(e) => Err(e.message()),
@@ -1259,6 +1267,19 @@ fn install_window_commands(it: &mut Interp, q: &Queue, engine: Rc<RefCell<Engine
         let f: rxc_tcl::CmdFn = Rc::new(move |_i: &mut Interp, _a: &[String]| push(&q, c.clone()));
         it.register(name, f);
     };
+    // the window has no one to type on stdin: reading it would freeze the window
+    for name in ["gets", "read", "chan"] {
+        let Some(real) = it.take_native(name) else {
+            continue;
+        };
+        let f: rxc_tcl::CmdFn = Rc::new(move |it: &mut Interp, a: &[String]| {
+            if a.iter().skip(1).any(|w| w == "stdin") {
+                return Err(TclError::msg("stdin cannot be read in the window"));
+            }
+            real(it, a)
+        });
+        it.register(name, f);
+    }
     it.register("exportpdf", export_pdf_command(engine));
     it.register(
         "help",
@@ -1274,6 +1295,9 @@ fn install_window_commands(it: &mut Interp, q: &Queue, engine: Rc<RefCell<Engine
     reg(it, "xcircuit::closewindow", UiCmd::QuitCheck);
     reg(it, "xcircuit::quit", UiCmd::QuitCheck);
     reg(it, "quit", UiCmd::QuitCheck);
+    // `quitnocheck` does not ask
+    reg(it, "quitnocheck", UiCmd::Quit);
+    reg(it, "xcircuit::quitnocheck", UiCmd::Quit);
     for name in dialogs::PROMPTS {
         let q = q.clone();
         let n = name.to_string();
