@@ -39,12 +39,13 @@ case "$(uname -s)" in
     STAGE="$DIST/$NAME"
     rm -rf "$STAGE" "$DIST/$NAME.zip"
     mkdir -p "$STAGE/lib"
-    cp "$OUT/rxcircuit.exe" "$STAGE/"
+    cp "$OUT/rxcircuit.exe" "$OUT/rxcircuit-gui.exe" "$STAGE/"
     cp -R "$ROOT/runtime/lib/." "$STAGE/lib/"
     cp "$ROOT/LICENSE" "$ROOT/README.md" "$STAGE/"
     cp "$HERE/windows/rxcircuit.ico" "$STAGE/"
-    # double-click launcher for the GUI (rxcircuit.exe alone is the command-line tool)
-    printf '@echo off\r\nstart "" "%%~dp0rxcircuit.exe" gui %%*\r\n' > "$STAGE/Rxcircuit.cmd"
+    # double-click rxcircuit-gui.exe for the window; rxcircuit.exe is the command-line tool.
+    # The .cmd stays for those who already use it.
+    printf '@echo off\r\nstart "" "%%~dp0rxcircuit-gui.exe" %%*\r\n' > "$STAGE/Rxcircuit.cmd"
     (cd "$DIST" && powershell -NoProfile -Command \
       "Compress-Archive -Path '$NAME' -DestinationPath '$NAME.zip' -Force")
     echo "== $DIST/$NAME.zip"

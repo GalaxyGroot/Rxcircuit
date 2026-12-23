@@ -5,10 +5,15 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+default-run = "rxcircuit"
 
 [[bin]]
 name = "rxcircuit"
 path = "src/main.rs"
+
+[[bin]]
+name = "rxcircuit-gui"
+path = "src/gui_main.rs"
 
 [dependencies]
 rxc-model.workspace = true
