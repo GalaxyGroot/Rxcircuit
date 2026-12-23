@@ -81,6 +81,9 @@ pub fn host(
     if let Some(p) = start.pos {
         b = b.with_position(p);
     }
+    if let Some(i) = crate::icon::app_icon() {
+        b = b.with_icon(i);
+    }
     let vid = egui::ViewportId::from_hash_of(&key);
     ctx.show_viewport_immediate(vid, b, |ui, class| {
         if std::env::var_os("RXC_UI_DEBUG").is_some() {

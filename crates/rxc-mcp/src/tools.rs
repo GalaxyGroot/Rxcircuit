@@ -1077,7 +1077,10 @@ fn menu_action(path: &str, tcl: &str) -> MenuAction {
             );
         }
         "Window > Pan" => return MenuAction::NeedsWindow("Use eval_tcl: pan ..."),
-        "File > New Window" | "File > XCircuit MCP" | "Options > Disable Toolbar" => {
+        "File > New Window"
+        | "File > Rxcircuit MCP Server"
+        | "File > XCircuit MCP"
+        | "Options > Disable Toolbar" => {
             return MenuAction::NeedsWindow("");
         }
         _ => {}

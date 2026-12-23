@@ -2250,7 +2250,7 @@
   },
   {
    "kind": "menu",
-   "name": "File > XCircuit MCP",
+   "name": "File > Rxcircuit MCP Server",
    "type": "checkbutton",
    "tcl": "xcircuit::remote::toggle",
    "run_with": "run_menu"

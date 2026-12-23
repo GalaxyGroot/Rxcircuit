@@ -162,7 +162,7 @@ pub fn action_for(path: &str, tcl: &str) -> Action {
         // a second editor window: another Rxcircuit process
         "File > New Window" => return Action::Ui(UiCmd::NewWindow),
         // the MCP server is `rxcircuit mcp` (stdio): show how to connect Claude Code
-        "File > XCircuit MCP" => return Action::Ui(UiCmd::McpInfo),
+        "File > Rxcircuit MCP Server" | "File > XCircuit MCP" => return Action::Ui(UiCmd::McpInfo),
         "Window > Page Directory" => return Action::Ui(UiCmd::PageDirectory),
         "Window > Library Directory" => return Action::Ui(UiCmd::LibraryDirectory),
         _ => {}

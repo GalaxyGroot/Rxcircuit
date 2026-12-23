@@ -603,6 +603,10 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
         if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
             out = Outcome::Run(String::new());
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if ui.button("Browse…").clicked() {
+            crate::browse::browse(d);
+        }
     });
     if !d.error.is_empty() {
         ui.colored_label(egui::Color32::RED, &d.error);
@@ -903,7 +907,7 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
             Dialog::File(f) => f.title.clone(),
             Dialog::Prompt(p) => p.title.clone(),
             Dialog::Help => "Help".into(),
-            Dialog::Mcp => "XCircuit MCP".into(),
+            Dialog::Mcp => "Rxcircuit MCP Server".into(),
             Dialog::Keys(_) => "Key Bindings".into(),
             Dialog::Pages => "Page Directory".into(),
             Dialog::Library { .. } => "Libraries".into(),
@@ -951,7 +955,9 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                              socket into a running window is not needed.",
                         );
                         ui.add_space(6.0);
-                        ui.strong("Register it with Claude Code once:");
+                        ui.strong(
+                            "Register it with Claude Code once (Rxcircuit keeps the path up to date):",
+                        );
                         ui.add(
                             egui::TextEdit::multiline(&mut cmd.as_str())
                                 .desired_rows(2)

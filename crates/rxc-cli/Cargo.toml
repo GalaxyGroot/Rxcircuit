@@ -28,3 +28,6 @@ rxc-ui.workspace = true
 
 [lints]
 workspace = true
+
+[build-dependencies]
+winresource = "0.1"

@@ -20,6 +20,7 @@ eframe.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 alacritty_terminal.workspace = true
+rfd = "0.15"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda.workspace = true

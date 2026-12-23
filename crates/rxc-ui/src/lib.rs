@@ -9,14 +9,19 @@
 //! undoable and scriptable; the drawing is the `rxc-render` raster renderer.
 
 pub mod app;
+#[cfg(not(target_arch = "wasm32"))]
+mod browse;
 pub mod console;
 pub mod core;
 pub mod dialogs;
+mod icon;
 pub mod keyedit;
 pub mod keyfile;
 pub mod keys;
 pub mod menus;
 pub mod native_menu;
+#[cfg(not(target_arch = "wasm32"))]
+mod register;
 pub mod state;
 pub mod terminal;
 pub mod view;
@@ -62,6 +67,12 @@ pub fn run(env: Env, opts: Options) -> Result<(), String> {
         console::submit(&mut core);
     }
     core.console.attach_history(console::default_history_path());
+    // not for screenshots, nor for development builds (they would take the registration over)
+    if opts.screenshot.is_none() && !cfg!(debug_assertions) {
+        if let Some(message) = register::refresh() {
+            core.status = message;
+        }
+    }
     let shot = opts.screenshot.clone().map(|path| Shot { path, frame: 8 });
     let app = App::new(core, shot);
     let result = app.shot_result.clone();
@@ -70,10 +81,14 @@ pub fn run(env: Env, opts: Options) -> Result<(), String> {
         Some(f) => format!("Rxcircuit: {f}"),
         None => "Rxcircuit".to_string(),
     };
+    let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_inner_size([w, h])
+        .with_title(title);
+    if let Some(i) = icon::app_icon() {
+        viewport = viewport.with_icon(i);
+    }
     let native = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
-            .with_inner_size([w, h])
-            .with_title(title),
+        viewport,
         ..Default::default()
     };
     // the menus go to the macOS menu bar, except for screenshots (they show the window's
@@ -113,3 +128,10 @@ fn no_window_tabs() {
 
 #[cfg(not(target_os = "macos"))]
 fn no_window_tabs() {}
+
+/// The command-line program that is running (the window is `rxcircuit gui`).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn cli_program() -> Option<String> {
+    let exe = std::env::current_exe().ok()?;
+    exe.to_str().map(str::to_string)
+}
