@@ -750,7 +750,12 @@ fn element(cx: &mut Cx, objv: &[String]) -> Res {
                 Ok(None)
             }
             8 => color(cx, &nv),
-            6 | 12 => Ok(None),
+            6 | 12 => {
+                // the "Snap" and "Exchange" key functions, on the selection
+                let name = if idx == 6 { "Snap" } else { "Exchange" };
+                with_ev!(cx, |e, ev| e.function(name, -1, ev));
+                Ok(None)
+            }
             11 | 10 => {
                 let all = nobjc == 2 && arg(&nv, 1) == "all";
                 if nobjc == 2 && !all {

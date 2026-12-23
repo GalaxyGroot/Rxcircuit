@@ -21,6 +21,11 @@ mod cmds_elem;
 mod cmds_misc;
 pub mod probes;
 
+/// A grid or snap spacing in the page's units (`measurestr`).
+pub fn measure(v: f32, page: &rxc_model::Page) -> String {
+    cmds_doc::measure_str(v, page).trim().to_string()
+}
+
 use rxc_engine::{Engine, Print};
 use rxc_model::params::{ExprEval, TCL_ERROR, TCL_OK, TCL_RETURN};
 use rxc_tcl::{Interp, TclError};

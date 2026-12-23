@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 mod convert;
+mod help;
 mod reference;
 mod script;
 
@@ -43,55 +44,44 @@ pub fn startup_doc(env: &Env) -> Doc {
     doc
 }
 
-const USAGE: &str = "\
-usage: rxcircuit <command> [arguments]
-
-  info <file.ps>                        page facts of a drawing
-  save <in.ps> <out.ps>                 load and save again (round trip)
-  convert <in.ps> <out> [options]       by the output extension: .ps/.eps (save), .svg,
-                                        .png, .pdf
-  svg <in.ps> <out.svg> [page]          SVG of a page (as xcircuit::svg)
-  png <in.ps> <out.png> [options]       raster image of a page
-  pdf <in.ps> <out.pdf> [page ...]      PDF of the given pages (default: all)
-  netlist <in.ps> <format> [out]        format: spice, flatspice, sim, flatsim, pcb;
-                                        out `-` is stdout, default <schematic>.<ext>;
-                                        `all`: the five in one session into dir [out]
-  run <script.tcl> [args ...]           run a Tcl script in batch with the xcircuit::
-                                        commands (::argv, ::argc set; `exit N` sets the
-                                        exit status)
-  eval <tcl>                            evaluate Tcl and print the result
-  mcp                                   MCP server on stdin/stdout (Claude Code)
-  gui [file] [--screenshot out.png] [--size WxH] [--eval tcl]
-                                        open the window (also: `rxcircuit <file>`);
-                                        --eval runs Tcl in its console at startup,
-                                        --screenshot saves the window after a few
-                                        frames and quits
-  reference <corpus-dir> <out-dir>      the reference output tree (refcheck.py compare),
-                                        with the gen_scripts.tcl cases in scripts/
-  help                                  this text
-  --version                             print the version
-
-options: --page N (1-based; default: the page the file opens on), --size WxH (pixels),
-         --dpi D (PNG; default 100), --full (SVG at 100% size)
-environment: XCIRCUIT_LIB_DIR  directory of XCircuit's libraries and fonts
-exit status: 0 success, 1 failure, 2 usage error (run/eval: the script's exit status)
-";
-
+/// No arguments: the overview, as an error.
 fn usage() -> ExitCode {
-    eprint!("{USAGE}");
+    eprint!("{}", help::overview());
     ExitCode::from(2)
 }
 
+/// Wrong arguments to command `name`.
+fn misused(name: &str) -> ExitCode {
+    if let Some(c) = help::find(name) {
+        eprintln!("rxcircuit: wrong arguments for \"{name}\"");
+        eprintln!("usage: {}", help::usage_line(c));
+        eprintln!("run `rxcircuit help {name}` for details");
+    }
+    ExitCode::from(2)
+}
+
+/// Print a help page.
+fn show(text: &str) -> ExitCode {
+    print!("{text}");
+    ExitCode::SUCCESS
+}
+
 /// The exit status of a conversion.
-fn finish(r: Result<(), convert::Fail>) -> ExitCode {
+fn finish(name: &str, r: Result<(), convert::Fail>) -> ExitCode {
     match r {
         Ok(()) => ExitCode::SUCCESS,
-        Err(f) => f.exit(),
+        Err(f) => f.exit(name),
     }
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
+    // help first: it needs no libraries, and it wins over the other arguments
+    if let Some(c) = args.get(1).and_then(|a| help::find(a)) {
+        if help::wanted(args.get(1..).unwrap_or_default()) {
+            return show(&help::page(c));
+        }
+    }
     let env = default_env();
     match args.get(1).map(String::as_str) {
         Some("--version" | "-V" | "version") if args.len() == 2 => {
@@ -163,10 +153,16 @@ fn main() -> ExitCode {
             }
         }
         Some("reference") if args.len() == 4 => reference::run(&env, &args[2], &args[3]),
-        Some("convert") => finish(convert::convert(&env, &args[2..], None)),
-        Some("svg") => finish(convert::convert(&env, &args[2..], Some(convert::Kind::Svg))),
-        Some("png") => finish(convert::convert(&env, &args[2..], Some(convert::Kind::Png))),
-        Some("netlist") => finish(convert::netlist(&env, &args[2..])),
+        Some("convert") => finish("convert", convert::convert(&env, &args[2..], None)),
+        Some("svg") => finish(
+            "svg",
+            convert::convert(&env, &args[2..], Some(convert::Kind::Svg)),
+        ),
+        Some("png") => finish(
+            "png",
+            convert::convert(&env, &args[2..], Some(convert::Kind::Png)),
+        ),
+        Some("netlist") => finish("netlist", convert::netlist(&env, &args[2..])),
         Some("run") if args.len() >= 3 => {
             script::run(env, script::Job::File(args[2].clone(), args[3..].to_vec()))
         }
@@ -184,11 +180,25 @@ fn main() -> ExitCode {
         }
         Some("gui") => gui(env, &args[2..]),
         Some(f) if args.len() == 2 && std::path::Path::new(f).is_file() => gui(env, &args[1..]),
-        Some("help" | "--help" | "-h") => {
-            print!("{USAGE}");
-            ExitCode::SUCCESS
-        }
-        _ => usage(),
+        Some("help" | "--help" | "-h") => match args.get(2..).unwrap_or_default() {
+            [] => show(&help::overview()),
+            [name] => match help::find(name) {
+                Some(c) => show(&help::page(c)),
+                None => {
+                    eprint!("{}", help::unknown(name));
+                    ExitCode::from(2)
+                }
+            },
+            _ => misused("help"),
+        },
+        Some(word) => match help::find(word) {
+            Some(c) => misused(c.name),
+            None => {
+                eprint!("{}", help::unknown(word));
+                ExitCode::from(2)
+            }
+        },
+        None => usage(),
     }
 }
 
@@ -203,14 +213,14 @@ fn gui(env: rxc_format::Env, args: &[String]) -> ExitCode {
                     opts.screenshot = Some(PathBuf::from(p));
                     i += 1;
                 }
-                None => return usage(),
+                None => return misused("gui"),
             },
             "--eval" => match args.get(i + 1) {
                 Some(t) => {
                     opts.eval.push(t.clone());
                     i += 1;
                 }
-                None => return usage(),
+                None => return misused("gui"),
             },
             "--size" => {
                 let size = args.get(i + 1).and_then(|s| {
@@ -225,11 +235,11 @@ fn gui(env: rxc_format::Env, args: &[String]) -> ExitCode {
                         opts.size = Some(s);
                         i += 1;
                     }
-                    None => return usage(),
+                    None => return misused("gui"),
                 }
             }
             f if opts.file.is_none() && !f.starts_with("--") => opts.file = Some(f.to_string()),
-            _ => return usage(),
+            _ => return misused("gui"),
         }
         i += 1;
     }

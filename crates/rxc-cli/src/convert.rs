@@ -18,11 +18,11 @@ pub enum Fail {
 }
 
 impl Fail {
-    pub fn exit(self) -> ExitCode {
+    pub fn exit(self, command: &str) -> ExitCode {
         match self {
             Fail::Usage(m) => {
                 eprintln!("rxcircuit: {m}");
-                eprintln!("run `rxcircuit help` for usage");
+                eprintln!("run `rxcircuit help {command}` for usage");
                 ExitCode::from(2)
             }
             Fail::Run(m) => {

@@ -12,6 +12,125 @@ use std::path::Path;
 mod common;
 use common::{bin, code, normalize, root, run, scratch};
 
+const COMMANDS: [&str; 14] = [
+    "info",
+    "save",
+    "convert",
+    "svg",
+    "png",
+    "pdf",
+    "netlist",
+    "run",
+    "eval",
+    "mcp",
+    "gui",
+    "reference",
+    "help",
+    "version",
+];
+
+fn text(b: &[u8]) -> String {
+    String::from_utf8_lossy(b).into_owned()
+}
+
+/// The overview: what the program is, how to start, where to learn more.
+#[test]
+fn help_overview() {
+    let o = run(&["help"]);
+    let s = text(&o.stdout);
+    assert_eq!(code(&o), 0);
+    assert!(o.stderr.is_empty());
+    assert!(
+        s.starts_with(&format!("rxcircuit {} - ", env!("CARGO_PKG_VERSION"))),
+        "{s}"
+    );
+    for part in [
+        "usage: rxcircuit <command>",
+        "Examples:",
+        "XCIRCUIT_LIB_DIR",
+        "Exit status:",
+        "rxcircuit help <command>",
+        "github.com/GalaxyGroot/Rxcircuit",
+    ] {
+        assert!(s.contains(part), "no {part}: {s}");
+    }
+    for line in s.lines() {
+        assert!(line.len() <= 80, "too wide: {line}");
+    }
+    for flag in ["-h", "--help"] {
+        assert_eq!(run(&[flag]).stdout, o.stdout, "{flag}");
+    }
+}
+
+/// `help <command>`, `<command> --help` and `<command> -h` give that command's page.
+#[test]
+fn help_per_command() {
+    for cmd in COMMANDS {
+        let o = run(&["help", cmd]);
+        let s = text(&o.stdout);
+        assert_eq!(code(&o), 0, "{cmd}: {}", text(&o.stderr));
+        assert!(s.starts_with(&format!("rxcircuit {cmd} - ")), "{cmd}: {s}");
+        assert!(
+            s.contains("usage: rxcircuit ") && s.contains("Examples:"),
+            "{s}"
+        );
+        for line in s.lines() {
+            assert!(line.len() <= 80, "{cmd}, too wide: {line}");
+        }
+        if cmd != "version" && cmd != "help" {
+            for flag in ["--help", "-h"] {
+                let f = run(&[cmd, flag]);
+                assert_eq!((code(&f), text(&f.stdout)), (0, s.clone()), "{cmd} {flag}");
+            }
+        }
+    }
+    // the flag wins over the other arguments
+    let o = run(&["netlist", "no-such.ps", "spice", "--help"]);
+    assert_eq!(code(&o), 0);
+    // a script's own --help reaches the script
+    let o = run(&["eval", "--help"]);
+    assert!(text(&o.stdout).starts_with("rxcircuit eval - "));
+    let d = scratch("help-argv");
+    let t = d.join("a.tcl");
+    std::fs::write(&t, "puts $::argv\n").unwrap();
+    let o = run(&["run", t.to_str().unwrap(), "--help"]);
+    assert_eq!(text(&o.stdout).trim(), "--help");
+}
+
+/// Wrong input says what was wrong, suggests the command and points to its help.
+#[test]
+fn help_on_mistakes() {
+    for args in [&["netlst", "x"][..], &["help", "netlst"]] {
+        let o = run(args);
+        let e = text(&o.stderr);
+        assert_eq!(code(&o), 2);
+        assert!(
+            e.starts_with("rxcircuit: unknown command \"netlst\""),
+            "{e}"
+        );
+        assert!(e.contains("Did you mean \"netlist\"?"), "{e}");
+        assert!(e.lines().count() <= 4, "{e}");
+    }
+    let e = text(&run(&["frobnicate"]).stderr);
+    assert!(!e.contains("Did you mean"), "{e}");
+    let e = text(&run(&["missing.ps"]).stderr);
+    assert!(
+        e.starts_with("rxcircuit: no such file \"missing.ps\""),
+        "{e}"
+    );
+    for (args, cmd) in [
+        (&["info"][..], "info"),
+        (&["eval"], "eval"),
+        (&["png", "a.ps", "b.png", "--bogus"], "png"),
+        (&["gui", "--bogus"], "gui"),
+    ] {
+        let o = run(args);
+        let e = text(&o.stderr);
+        assert_eq!(code(&o), 2, "{args:?}");
+        assert!(e.contains(&format!("rxcircuit help {cmd}")), "{e}");
+    }
+}
+
 #[test]
 fn usage_and_exit_codes() {
     let o = run(&[]);

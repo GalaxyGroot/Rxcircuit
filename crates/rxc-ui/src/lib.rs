@@ -21,6 +21,7 @@ pub mod keyfile;
 pub mod keys;
 pub mod menus;
 pub mod native_menu;
+pub mod rcfile;
 #[cfg(not(target_arch = "wasm32"))]
 mod register;
 pub mod state;
@@ -38,6 +39,8 @@ mod tests_keys;
 mod tests_menu;
 #[cfg(test)]
 mod tests_p8;
+#[cfg(test)]
+mod tests_rc;
 
 pub use app::{App, Shot};
 pub use core::Core;
@@ -61,10 +64,12 @@ pub struct Options {
 /// Open the window and run until it is closed.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn run(env: Env, opts: Options) -> Result<(), String> {
-    let mut core = Core::new(env, opts.file.as_deref());
-    // the user's key bindings, after the defaults
+    let mut core = Core::new(env, None);
+    // the user's startup file and key bindings, after the defaults (a screenshot run
+    // creates no file)
     core.keyfile = keyfile::default_path();
-    core.load_keyfile();
+    core.rcfile = rcfile::default_path();
+    core.start_up(opts.screenshot.is_none(), opts.file.as_deref());
     for t in &opts.eval {
         core.console.input = t.clone();
         console::submit(&mut core);

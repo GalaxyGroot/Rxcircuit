@@ -817,3 +817,54 @@ fn action_runs_the_editing_functions() {
         .iter()
         .any(|r| r.function == "Select Save"));
 }
+
+#[test]
+fn element_exchange_changes_the_drawing_order() {
+    let mut s = script();
+    ok(&mut s, "xcircuit::page make; xcircuit::page 2");
+    let a = ok(&mut s, "xcircuit::polygon make box {0 0} {64 64}");
+    let b = ok(&mut s, "xcircuit::polygon make box {96 0} {160 64}");
+    let order = |s: &mut Script| ok(s, "xcircuit::object parts");
+    assert!(order(&mut s).ends_with(&format!("{a} {b}")));
+    // one element goes to the top
+    ok(
+        &mut s,
+        &format!("xcircuit::select {a}; xcircuit::element exchange; xcircuit::deselect"),
+    );
+    assert!(
+        order(&mut s).ends_with(&format!("{b} {a}")),
+        "{}",
+        order(&mut s)
+    );
+}
+
+#[test]
+fn element_snap_moves_points_onto_the_grid() {
+    let mut s = script();
+    ok(&mut s, "xcircuit::page make; xcircuit::page 2");
+    let h = ok(&mut s, "xcircuit::polygon make 2 {3 5} {131 133}");
+    ok(
+        &mut s,
+        &format!("xcircuit::select {h}; xcircuit::element snap"),
+    );
+    assert_eq!(
+        ok(&mut s, &format!("xcircuit::polygon {h} points")),
+        "{0 0} {128 128}"
+    );
+}
+
+#[test]
+fn saving_a_page_clears_its_unsaved_mark() {
+    let mut s = script();
+    let f = scratch("changes")
+        .join("c.ps")
+        .to_string_lossy()
+        .into_owned();
+    ok(&mut s, "xcircuit::polygon make box {0 0} {64 64}");
+    assert_ne!(ok(&mut s, "xcircuit::page changes"), "0");
+    ok(&mut s, &format!("xcircuit::page save {{{f}}}"));
+    assert_eq!(ok(&mut s, "xcircuit::page changes"), "0");
+    // a later change marks it again
+    ok(&mut s, "xcircuit::polygon make box {96 0} {160 64}");
+    assert_ne!(ok(&mut s, "xcircuit::page changes"), "0");
+}

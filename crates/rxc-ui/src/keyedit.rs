@@ -154,6 +154,15 @@ impl Core {
     /// XCircuit's default bindings as the session started (with the mouse-button set
     /// chosen last): the bindings the user's changes are compared with.
     pub fn default_bindings(&self) -> KeyBindings {
+        // with the startup file's bindings, and the mouse-button set chosen since
+        if let Some(base) = &self.rc_bindings {
+            let mut base = base.clone();
+            let two = self.current_two_button();
+            if base.two_button != two {
+                base.set_mouse_buttons(two);
+            }
+            return base;
+        }
         match self.script.engine.try_borrow() {
             Ok(e) => e.default_key_bindings(),
             Err(_) => KeyBindings::defaults(),
@@ -162,15 +171,30 @@ impl Core {
 
     /// The bindings in effect.
     pub fn current_bindings(&self) -> KeyBindings {
-        let two_button = self
-            .script
+        KeyBindings {
+            list: self.bindings(),
+            two_button: self.current_two_button(),
+        }
+    }
+
+    fn current_two_button(&self) -> bool {
+        self.script
             .engine
             .try_borrow()
             .map(|e| e.keys.two_button)
-            .unwrap_or(false);
-        KeyBindings {
-            list: self.bindings(),
-            two_button,
+            .unwrap_or(false)
+    }
+
+    /// Go back to the bindings the key-binding file is applied to.
+    fn reset_to_default_bindings(&mut self) {
+        let base = self.rc_bindings.as_ref().map(|_| self.default_bindings());
+        let Ok(mut e) = self.script.engine.try_borrow_mut() else {
+            return;
+        };
+        e.reset_key_bindings();
+        if let Some(base) = base {
+            e.keys.list.retain(|b| b.window.is_some());
+            e.keys.list.extend(base.list);
         }
     }
 
@@ -178,9 +202,7 @@ impl Core {
     /// own: an error is reported with its line and the rest still runs).
     pub fn load_keyfile(&mut self) {
         self.keyfile_errors.clear();
-        if let Ok(mut e) = self.script.engine.try_borrow_mut() {
-            e.reset_key_bindings();
-        }
+        self.reset_to_default_bindings();
         let Some(path) = self.keyfile.clone() else {
             return;
         };
@@ -296,9 +318,7 @@ impl Core {
     /// Back to XCircuit's defaults for every function (in their original order), and
     /// the file without any binding changes (its comments and other lines stay).
     pub fn reset_all_keys(&mut self) -> Result<(), String> {
-        if let Ok(mut e) = self.script.engine.try_borrow_mut() {
-            e.reset_key_bindings();
-        }
+        self.reset_to_default_bindings();
         let _ = self.after_keys();
         self.save_keyfile(&Affected::All)
     }

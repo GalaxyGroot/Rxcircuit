@@ -611,3 +611,97 @@ fn export_pdf_from_the_file_menu() {
     let cmd = dialogs::fill_choices(&f.cmd, &bad.to_string_lossy(), &f.choices);
     assert!(c.eval(&cmd).is_err());
 }
+
+/// Open the window of `open` and press Apply with `value` and the choices set.
+fn apply_prompt(c: &mut Core, open: &str, value: &str, choices: &[(&str, &str)]) {
+    c.eval(open).unwrap();
+    let Some(Dialog::Prompt(p)) = c.dialogs.pop() else {
+        panic!("no prompt: {:?}", c.dialogs)
+    };
+    let mut set = p.choices.clone();
+    for (key, v) in choices {
+        set.iter_mut().find(|ch| ch.key == *key).unwrap().value = (*v).into();
+    }
+    c.eval(&dialogs::fill_choices(&p.cmd, value, &set)).unwrap();
+}
+
+#[test]
+fn modify_text_searches_and_replaces() {
+    let mut c = core(None);
+    let a = c
+        .eval("label make normal {{Text {node_in}}} {0 0}")
+        .unwrap();
+    let b = c
+        .eval("label make normal {{Text {node_out}}} {0 96}")
+        .unwrap();
+    let text = |c: &mut Core, h: &str| c.eval(&format!("label {h} text")).unwrap();
+    // only the selected label
+    c.eval(&format!("deselect; select {a}")).unwrap();
+    apply_prompt(
+        &mut c,
+        "xcircuit::textmod",
+        "node",
+        &[("%r", "net"), ("%m", "selected text")],
+    );
+    assert_eq!(text(&mut c, &a), "net_in");
+    assert_eq!(text(&mut c, &b), "node_out");
+    // every label of the page
+    apply_prompt(
+        &mut c,
+        "xcircuit::textmod",
+        "n",
+        &[("%r", "N"), ("%m", "all text in page")],
+    );
+    assert_eq!(text(&mut c, &a), "Net_in");
+    assert_eq!(text(&mut c, &b), "Node_out");
+}
+
+#[test]
+fn grid_units_show_in_the_readout() {
+    let mut c = core(None);
+    c.run_menu("Options > Grid > Units > Centimeters").unwrap();
+    let g = c.info().grid;
+    assert!(g.contains(" cm") && !g.contains(" in"), "{g}");
+    c.run_menu("Options > Grid > Units > Decimal Inches")
+        .unwrap();
+    let g = c.info().grid;
+    assert!(g.contains("0.167 in"), "{g}");
+    c.run_menu("Options > Grid > Units > Fractional Inches")
+        .unwrap();
+    let g = c.info().grid;
+    assert!(g.contains("1/6 in"), "{g}");
+}
+
+#[test]
+fn change_technology_takes_the_selected_object() {
+    let mut c = core(None);
+    select_param_instance(&mut c);
+    c.run_menu("Edit > Change Technology").unwrap();
+    assert!(
+        matches!(c.dialogs.last(), Some(Dialog::Prompt(_))),
+        "{:?}",
+        c.dialogs
+    );
+    // nothing that names an object is selected: the window still opens, empty
+    c.dialogs.clear();
+    c.eval("deselect").unwrap();
+    let h = c.eval("polygon make box {0 256} {64 320}").unwrap();
+    c.eval(&format!("deselect; select {h}")).unwrap();
+    c.run_menu("Edit > Change Technology").unwrap();
+    assert!(
+        matches!(c.dialogs.last(), Some(Dialog::Prompt(_))),
+        "{:?}",
+        c.dialogs
+    );
+}
+
+#[test]
+fn kern_takes_x_and_y() {
+    let mut c = core(None);
+    let h = c.eval("label make normal {{Text {AV}}} {0 0}").unwrap();
+    c.eval(&format!("deselect; select {h}")).unwrap();
+    assert!(c.function("Edit").is_ok());
+    apply_prompt(&mut c, "xcircuit::promptkern", "4,0", &[]);
+    let parts = c.eval(&format!("label {h} list")).unwrap();
+    assert!(parts.contains("Kern {4 0}"), "{parts}");
+}

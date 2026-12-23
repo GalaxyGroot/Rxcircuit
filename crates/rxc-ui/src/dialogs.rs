@@ -252,6 +252,11 @@ fn choices_ui(ui: &mut egui::Ui, core: &mut Core, choices: &mut [Choice], value:
                 ui.add_space(12.0);
             }
             ui.label(&ch.label);
+            // no options: free text
+            if ch.options.is_empty() {
+                ui.add(egui::TextEdit::singleline(&mut ch.value).desired_width(140.0));
+                continue;
+            }
             egui::ComboBox::from_id_salt(("rxc-choice", k))
                 .selected_text(ch.value.clone())
                 .show_ui(ui, |ui| {
@@ -304,6 +309,40 @@ fn prompt(core: &mut Core, label: &str, init: &str, cmd: &str) -> Dialog {
         choices: Vec::new(),
     })
 }
+
+/// Replace a pattern in the text of the selected labels or of every label on the page.
+/// (A copy of the procedure alone: sourcing `text.tcl` would replace Rxcircuit's own
+/// windows with the Tk ones.)
+// Ported from xcircuit lib/text.tcl (text_regexp)
+const SEARCH_REPLACE: &str = "apply {{searchstr replacestr mode} {
+  if {[string match select* $mode]} {
+    set partlist [select get]; set resel 1
+  } else {
+    deselect selected; set partlist [object parts]; set resel 0
+  }
+  config suspend true
+  undo series start
+  foreach j $partlist {
+    if {[element $j type] ne \"Label\"} continue
+    set newparts {}
+    set modified 0
+    foreach k [lindex [label $j list] 0] {
+      if {[lindex $k 0] eq \"Text\"} {
+        set tstring [lindex $k 1]
+        set newt [regsub [list $searchstr] $tstring $replacestr]
+        lappend newparts [lreplace $k 1 1 $newt]
+        if {$newt ne $tstring} {set modified 1}
+      } else {
+        lappend newparts $k
+      }
+    }
+    if {$modified} {label $j replace $newparts}
+  }
+  if {$resel} {catch {select $partlist}}
+  undo series end
+  refresh
+  config suspend false
+} ::xcircuit}";
 
 const LIBSCRIPT: &str = "source [file join $::XCIRCUIT_LIB_DIR";
 
@@ -436,12 +475,28 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             "",
             "xcircuit::parameter make substring %v",
         ),
-        "textmod" => prompt(
-            core,
-            "Label text:",
-            "xcircuit::label text",
-            "xcircuit::label text %v",
-        ),
+        "textmod" => {
+            // search and replace in the labels (`.textmod`, `text_regexp`)
+            let cmd = format!("{SEARCH_REPLACE} %v %r %m");
+            let entry = |label: &str, key, options: &[&str]| Choice {
+                label: label.into(),
+                key,
+                options: options.iter().map(|o| o.to_string()).collect(),
+                value: options.first().copied().unwrap_or_default().into(),
+                var: None,
+            };
+            let mut d = prompt(core, "Search for:", "", &cmd);
+            if let Dialog::Prompt(p) = &mut d {
+                p.title = "Modify text".into();
+            }
+            with_choices(
+                d,
+                vec![
+                    entry("Replace with:", "%r", &[]),
+                    entry("In:", "%m", &["selected text", "all text in page"]),
+                ],
+            )
+        }
         "promptnewfont" => prompt(core, "Font name:", "", "xcircuit::loadfont %v"),
         "promptmargin" => prompt(
             core,
@@ -542,6 +597,36 @@ fn changed_pages(core: &mut Core) -> Vec<String> {
 pub fn key_help(core: &mut Core) -> Dialog {
     let _ = core;
     Dialog::Keys(crate::keyedit::KeysDlg::default())
+}
+
+/// The logo, name and version at the top of the Help window.
+fn help_header(ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        let id = egui::Id::unique("rxc-help-logo");
+        let tex = ui
+            .ctx()
+            .data(|d| d.get_temp::<egui::TextureHandle>(id))
+            .or_else(|| {
+                let icon = crate::icon::app_icon()?;
+                let size = [icon.width as usize, icon.height as usize];
+                let image = egui::ColorImage::from_rgba_unmultiplied(size, &icon.rgba);
+                let smooth = egui::TextureOptions {
+                    mipmap_mode: Some(egui::TextureFilter::Linear),
+                    ..egui::TextureOptions::LINEAR
+                };
+                let tex = ui.ctx().load_texture("rxc-logo", image, smooth);
+                ui.ctx().data_mut(|d| d.insert_temp(id, tex.clone()));
+                Some(tex)
+            });
+        if let Some(tex) = tex {
+            ui.add(egui::Image::new(&tex).fit_to_exact_size(egui::Vec2::splat(56.0)));
+        }
+        ui.vertical(|ui| {
+            ui.heading("Rxcircuit");
+            ui.label(concat!("Version ", env!("CARGO_PKG_VERSION")));
+        });
+    });
+    ui.separator();
 }
 
 const HELP: &str = "\
@@ -1080,6 +1165,7 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                         o
                     }
                     Dialog::Help => {
+                        help_header(ui);
                         ui.label(HELP);
                         if ui.button("Key Bindings...").clicked() {
                             then = Some(Box::new(|c: &mut Core| c.ui_cmd(UiCmd::KeyHelp)));

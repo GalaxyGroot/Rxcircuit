@@ -8,9 +8,10 @@ use crate::console::Console;
 use crate::dialogs::{self, Dialog};
 use crate::menus::{self, Action};
 use crate::view::{URect, View};
+use crate::{keyfile, rcfile};
 use rxc_engine::tools::{Preview, Tool, ToolEvent, ToolResult, UiRequest, PRESSTIME_MS};
 use rxc_engine::{Engine, Env, InstRef};
-use rxc_model::SELECTCOLOR;
+use rxc_model::{CM, DEC_INCH, SELECTCOLOR};
 use rxc_render::{render_instance_view, view_matrix, Image};
 use rxc_script::{InterpEval, Script};
 use rxc_tcl::{Interp, TclError};
@@ -29,8 +30,11 @@ const MAX_OUTPUT: usize = 1 << 20;
 /// A window action requested by a menu, a Tcl command or an engine function.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiCmd {
-    /// Show or hide the toolbar (Options > Show/Hide Toolbar).
+    /// Show or hide the toolbar (Options > Toolbar > Hidden).
     ToggleToolbar,
+    /// Show the toolbar on the left (`true`) or right, and keep that side
+    /// (Options > Toolbar).
+    ToolbarSide(bool),
     /// Draw the grid as dots (true) or lines (false).
     GridStyle(bool),
     /// Open another Rxcircuit window (a new process: XCircuit's File > New Window).
@@ -95,6 +99,14 @@ pub struct Core {
     /// The rotate buttons' amount (`XCWinOps(rotateamount)`).
     pub rotateamount: i16,
     pub show_toolbar: bool,
+    /// The toolbar is on the left ([`crate::rcfile`]).
+    pub toolbar_left: bool,
+    /// The startup file ([`crate::rcfile`]); `None`: none is used.
+    pub rcfile: Option<std::path::PathBuf>,
+    /// Its errors, as "line N: message".
+    pub rc_errors: Vec<String>,
+    /// The key bindings after the startup file: what the key-binding file is applied to.
+    pub rc_bindings: Option<rxc_engine::keys::KeyBindings>,
     pub quit: bool,
     /// Move the pointer here (user coordinates), from the last event.
     pub warp: Option<(f64, f64)>,
@@ -212,6 +224,10 @@ impl Core {
             labeltype: Tool::Text,
             rotateamount: 15,
             show_toolbar: true,
+            toolbar_left: false,
+            rcfile: None,
+            rc_errors: Vec::new(),
+            rc_bindings: None,
             quit: false,
             warp: None,
             pointer: None,
@@ -225,14 +241,123 @@ impl Core {
         };
         // Bind the left button to selection (`xcircuit::button1action` is not run at
         // startup in the C program either: Button1 does "Select" by default).
+        match file {
+            Some(f) => c.load_file(f),
+            None => c.sync_view(true),
+        }
+        c
+    }
+
+    /// What a launch does after XCircuit's defaults: the startup file, the key-binding
+    /// file, then the drawing. A startup error stays in the status bar.
+    pub fn start_up(&mut self, create: bool, file: Option<&str>) {
+        self.load_rcfile(create);
+        self.load_keyfile();
         if let Some(f) = file {
-            let r = c.call(&["xcircuit::page", "load", f]);
-            if let Err(e) = r {
-                c.status = format!("{f}: {e}");
+            self.load_file(f);
+        }
+        if let (Some(path), Some(first)) = (&self.rcfile, self.rc_errors.first()) {
+            self.status = format!("{}: {first}", path.display());
+        }
+    }
+
+    /// Load the drawing the window was started with.
+    pub fn load_file(&mut self, f: &str) {
+        if let Err(e) = self.call(&["xcircuit::page", "load", f]) {
+            self.status = format!("{f}: {e}");
+        }
+        self.sync_view(true);
+    }
+
+    /// Run the startup file, each command on its own (an error is reported with its
+    /// line and the rest still runs). With `create`, a missing file is first written
+    /// with the settings explained. Call before [`Core::load_keyfile`].
+    pub fn load_rcfile(&mut self, create: bool) {
+        self.rc_errors.clear();
+        let Some(path) = self.rcfile.clone() else {
+            return;
+        };
+        let text = match keyfile::read(&path) {
+            Ok(Some(t)) => t,
+            Ok(None) if create => {
+                let keys = self.keyfile.as_ref().map(|p| p.display().to_string());
+                let t = rcfile::template(&keys.unwrap_or_default());
+                if let Err(e) = keyfile::write_atomic(&path, &t) {
+                    self.status = e;
+                }
+                t
+            }
+            Ok(None) => return,
+            Err(e) => {
+                self.status = e;
+                return;
+            }
+        };
+        // the startup file's own two commands, for as long as it runs
+        let settings: Rc<RefCell<(Option<bool>, Option<String>)>> = Rc::default();
+        let s = settings.clone();
+        self.script.interp.register(
+            "toolbar",
+            Rc::new(move |_i: &mut Interp, a: &[String]| {
+                let side = match a {
+                    [_, side] if side == "left" => true,
+                    [_, side] if side == "right" => false,
+                    _ => return Err(TclError::msg("toolbar: must be left or right")),
+                };
+                s.borrow_mut().0 = Some(side);
+                Ok(String::new())
+            }),
+        );
+        let s = settings.clone();
+        self.script.interp.register(
+            "keybindings",
+            Rc::new(move |_i: &mut Interp, a: &[String]| match a {
+                [_, file] => {
+                    s.borrow_mut().1 = Some(file.clone());
+                    Ok(String::new())
+                }
+                _ => Err(TclError::msg("usage: keybindings <file>")),
+            }),
+        );
+        let mut errors = Vec::new();
+        for (line, cmd) in keyfile::commands(&text) {
+            if let Err(e) = self.script.interp.eval_global(&cmd) {
+                errors.push(format!("line {line}: {}", e.message().trim_end()));
             }
         }
-        c.sync_view(true);
-        c
+        for name in ["toolbar", "keybindings"] {
+            let _ = self.script.interp.take_native(name);
+        }
+        let (side, keys) = settings.borrow().clone();
+        self.toolbar_left = side.unwrap_or(false);
+        if let Some(k) = keys {
+            self.keyfile = Some(rcfile::resolve(&k, &path));
+        }
+        self.run_queue();
+        self.collect();
+        self.rc_bindings = Some(self.current_bindings());
+        if let Some(first) = errors.first() {
+            self.status = format!("{}: {first}", path.display());
+            self.console
+                .output(&format!("{}:\n{}\n", path.display(), errors.join("\n")));
+        }
+        self.rc_errors = errors;
+    }
+
+    /// Put the toolbar on a side and write that to the startup file.
+    fn set_toolbar_side(&mut self, left: bool) {
+        self.show_toolbar = true;
+        self.toolbar_left = left;
+        let Some(path) = self.rcfile.clone() else {
+            return;
+        };
+        let saved = keyfile::read(&path).and_then(|old| {
+            let text = rcfile::with_toolbar(old.as_deref().unwrap_or_default(), left);
+            keyfile::write_atomic(&path, &text)
+        });
+        if let Err(e) = saved {
+            self.status = e;
+        }
     }
 
     // ------------------------------------------------------------------ commands
@@ -422,6 +547,7 @@ impl Core {
             UiCmd::PageDirectory => self.open(Dialog::Pages),
             UiCmd::Toolbar(b) => self.show_toolbar = b,
             UiCmd::ToggleToolbar => self.show_toolbar = !self.show_toolbar,
+            UiCmd::ToolbarSide(left) => self.set_toolbar_side(left),
             UiCmd::Quit => self.quit = true,
             UiCmd::QuitCheck => self.quitcheck(),
             UiCmd::Special => {
@@ -972,11 +1098,16 @@ impl Core {
             (InstRef::Elem { .. } | InstRef::Lib { .. }, Some(n)) => format!("Editing: {n}"),
             _ => name,
         };
+        // centimetres and decimal inches as the page asks; else fractions of an inch
+        let spacing = |v: f32| match pg {
+            Some(p) if matches!(p.coordstyle, CM | DEC_INCH) => rxc_script::measure(v, p),
+            _ => inches((v * pg.map_or(1.0, |p| p.outscale)) as f64),
+        };
         Info {
             grid: format!(
                 "Grid {} : Snap {}{}{}",
-                inches(grid as f64),
-                inches(snap as f64),
+                spacing(grid),
+                spacing(snap),
                 if e.settings.gridon { "" } else { " (grid off)" },
                 if e.settings.snapto { "" } else { " (snap off)" }
             ),

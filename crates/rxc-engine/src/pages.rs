@@ -95,10 +95,17 @@ impl Engine {
         let r = rxc_format::writer::savefile(&mut self.doc, &self.env, ev, 0, &outname);
         match &r {
             Ok(()) => {
-                let multipage = rxc_format::writer::pagetotals_total(&self.doc, page, ev)
-                    .iter()
-                    .filter(|&&c| c > 0)
-                    .count();
+                let saved = rxc_format::writer::pagetotals_total(&self.doc, page, ev);
+                // the pages now in the file have nothing unsaved
+                for (p, _) in saved.iter().enumerate().filter(|(_, &c)| c > 0) {
+                    let obj = self.doc.pages.get(p).and_then(|p| p.pageinst.as_ref());
+                    if let Some(id) = obj.map(|i| i.thisobject) {
+                        if let Some(o) = self.doc.obj_mut(id) {
+                            o.changes = 0;
+                        }
+                    }
+                }
+                let multipage = saved.iter().filter(|&&c| c > 0).count();
                 let s = if multipage > 1 { "s" } else { "" };
                 self.wprintf(format!("File {filename} saved ({multipage} page{s})."));
             }

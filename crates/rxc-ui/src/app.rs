@@ -230,7 +230,7 @@ impl App {
             self.install_native_menu(ctx);
         }
         let fonts = self.fonts.clone();
-        let show_toolbar = self.core.show_toolbar;
+        let toolbar = (self.core.show_toolbar, self.core.toolbar_left);
         let engine = self.core.script.engine.clone();
         let marks = self.text_marks();
         if let Some((m, _)) = &mut self.native {
@@ -242,7 +242,7 @@ impl App {
                     return Some(on);
                 }
                 let e = engine.try_borrow().ok()?;
-                menu_check_state(p, &e, show_toolbar)
+                menu_check_state(p, &e, toolbar)
             };
             m.sync_checks(&state);
             // single-key shortcuts must not take letters typed into a label or a field
@@ -425,7 +425,7 @@ impl App {
             return Some(on);
         }
         let e = self.core.script.engine.try_borrow().ok()?;
-        menu_check_state(path, &e, self.core.show_toolbar)
+        menu_check_state(path, &e, (self.core.show_toolbar, self.core.toolbar_left))
     }
 
     fn menu_bar(&mut self, ui: &mut egui::Ui) {
@@ -1267,7 +1267,12 @@ impl App {
                 .max(1.0) as usize;
             let cols = TOOLBAR.len().div_ceil(rows).max(1) as f32;
             let width = cols * (ICON + 2.0) + (cols - 1.0) * TOOL_GAP + 4.0 + 1.0;
-            egui::Panel::right("toolbar")
+            let panel = if self.core.toolbar_left {
+                egui::Panel::left("toolbar-left")
+            } else {
+                egui::Panel::right("toolbar")
+            };
+            panel
                 .resizable(false)
                 .exact_size(width)
                 .frame(egui::Frame::NONE.fill(fill).inner_margin(2))
@@ -1333,7 +1338,11 @@ fn coordstyle(e: &rxc_engine::Engine) -> i16 {
         .map_or(rxc_model::FRAC_INCH, |p| p.coordstyle)
 }
 
-fn menu_check_state(path: &str, e: &rxc_engine::Engine, show_toolbar: bool) -> Option<bool> {
+fn menu_check_state(
+    path: &str,
+    e: &rxc_engine::Engine,
+    (shown, left): (bool, bool),
+) -> Option<bool> {
     Some(match path {
         "Options > Grid > Grid On/Off" => e.settings.gridon,
         menus::GRID_LINE => !e.settings.grid_dots,
@@ -1345,7 +1354,9 @@ fn menu_check_state(path: &str, e: &rxc_engine::Engine, show_toolbar: bool) -> O
         "Options > Grid > Units > Internal Units" => coordstyle(e) == rxc_model::INTERNAL_INCHES,
         "Options > Grid > Axes On/Off" => e.settings.axeson,
         "Options > Snap-to > Snap On/Off" => e.settings.snapto,
-        "Options > Show/Hide Toolbar" => show_toolbar,
+        menus::TOOLBAR_RIGHT => shown && !left,
+        menus::TOOLBAR_LEFT => shown && left,
+        menus::TOOLBAR_ENTRY => !shown,
         "Options > Two-Button Mouse" => e.keys.two_button_mouse(),
         _ => return None,
     })

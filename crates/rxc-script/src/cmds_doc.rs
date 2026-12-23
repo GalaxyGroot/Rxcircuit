@@ -1973,7 +1973,7 @@ fn config(cx: &mut Cx, objv: &[String]) -> Res {
 }
 
 /// `measurestr` for a grid or snap spacing.
-fn measure_str(v: f32, pg: &Page) -> String {
+pub(crate) fn measure_str(v: f32, pg: &Page) -> String {
     match pg.coordstyle {
         CM => format!(
             "{:5.3} cm",

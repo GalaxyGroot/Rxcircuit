@@ -387,3 +387,15 @@ fn find_has_its_own_field() {
         "the input line has the keyboard again"
     );
 }
+
+#[test]
+fn the_system_clipboard_is_built_in() {
+    // without it egui keeps a clipboard of its own in each window: nothing typed with
+    // Ctrl+C reaches other programs, and Ctrl+V does not see what they copied
+    let manifest = include_str!("../../../Cargo.toml");
+    let eframe = manifest.lines().find(|l| l.starts_with("eframe = "));
+    assert!(
+        eframe.is_some_and(|l| l.contains("\"clipboard\"")),
+        "{eframe:?}"
+    );
+}

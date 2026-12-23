@@ -157,7 +157,9 @@ fn grid_style_and_toolbar_from_the_options_menu() {
     assert!(c.show_toolbar);
     c.run_menu("Options > Disable Toolbar").unwrap();
     assert!(!c.show_toolbar);
-    assert_eq!(app.menu_check("Options > Show/Hide Toolbar"), Some(true));
+    assert_eq!(app.menu_check("Options > Toolbar > Hidden"), Some(false));
+    assert_eq!(app.menu_check("Options > Toolbar > Right Side"), Some(true));
+    assert_eq!(app.menu_check("Options > Toolbar > Left Side"), Some(false));
 }
 
 #[test]
@@ -573,7 +575,7 @@ fn help_and_toolbar_entries_have_their_names_and_keys() {
         .into_iter()
         .map(|e| e.path)
         .collect();
-    for path in ["Options > Help", "Options > Show/Hide Toolbar"] {
+    for path in ["Options > Help", "Options > Toolbar > Hidden"] {
         assert!(paths.iter().any(|p| p == path), "{path}");
     }
     // no second shortcut on the menu entry itself
@@ -587,7 +589,7 @@ fn help_and_toolbar_entries_have_their_names_and_keys() {
     // the earlier names still work
     for (old, new) in [
         ("Options > Help!", "Options > Help"),
-        ("Options > Show Toolbar", "Options > Show/Hide Toolbar"),
+        ("Options > Show Toolbar", "Options > Toolbar > Hidden"),
     ] {
         assert_eq!(crate::menus::canonical_path(old), new);
     }

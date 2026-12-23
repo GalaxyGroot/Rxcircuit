@@ -158,13 +158,24 @@ fn toolbar_button(tcl: &str) -> Option<&'static str> {
 pub fn action_for(path: &str, tcl: &str) -> Action {
     match path {
         // a toggle (XCircuit's entry only disables the toolbar)
-        TOOLBAR_ALIAS | TOOLBAR_ENTRY => return Action::Ui(UiCmd::ToggleToolbar),
+        TOOLBAR_ALIAS | TOOLBAR_OLD_ENTRY | TOOLBAR_ENTRY => {
+            return Action::Ui(UiCmd::ToggleToolbar)
+        }
         // a second editor window: another Rxcircuit process
         "File > New Window" => return Action::Ui(UiCmd::NewWindow),
         // the MCP server is `rxcircuit mcp` (stdio): show how to connect Claude Code
         "File > Rxcircuit MCP Server" | "File > XCircuit MCP" => return Action::Ui(UiCmd::McpInfo),
         "Window > Page Directory" => return Action::Ui(UiCmd::PageDirectory),
         "Window > Library Directory" => return Action::Ui(UiCmd::LibraryDirectory),
+        // only object instances have a name: with anything else selected the window
+        // opens with the field empty, instead of an error
+        "Edit > Change Technology" => {
+            return Action::Tcl(
+                "xcircuit::prompttargettech \
+                 [expr {[catch {element selected object} o] ? {} : $o}]"
+                    .into(),
+            )
+        }
         _ => {}
     }
     if let Some(t) = label_tool(tcl) {
@@ -180,7 +191,7 @@ pub fn action_for(path: &str, tcl: &str) -> Action {
 }
 
 /// The check-button entries (their state is shown in the menus).
-pub const CHECK_ENTRIES: [&str; 11] = [
+pub const CHECK_ENTRIES: [&str; 13] = [
     "Options > Grid > Grid On/Off",
     GRID_LINE,
     GRID_DOT,
@@ -190,7 +201,9 @@ pub const CHECK_ENTRIES: [&str; 11] = [
     "Options > Grid > Units > Internal Units",
     "Options > Grid > Axes On/Off",
     "Options > Snap-to > Snap On/Off",
-    "Options > Show/Hide Toolbar",
+    TOOLBAR_RIGHT,
+    TOOLBAR_LEFT,
+    TOOLBAR_ENTRY,
     "Options > Two-Button Mouse",
 ];
 
@@ -373,7 +386,7 @@ pub fn canonical_path(path: &str) -> String {
         TCL_CONSOLE_ENTRY.to_string()
     } else if path == "Options > Help!" {
         "Options > Help".to_string()
-    } else if path == TOOLBAR_ALIAS || path == "Options > Show Toolbar" {
+    } else if [TOOLBAR_ALIAS, TOOLBAR_OLD_ENTRY, "Options > Show Toolbar"].contains(&path) {
         TOOLBAR_ENTRY.to_string()
     } else if let Some(rest) = path.strip_prefix(UNITS_ALIAS) {
         format!("{UNITS_ENTRY}{rest}")
@@ -390,10 +403,13 @@ pub const UNITS_ENTRY: &str = "Options > Grid > Units";
 pub const GRID_LINE: &str = "Options > Grid > Grid Type > Line";
 pub const GRID_DOT: &str = "Options > Grid > Grid Type > Dot";
 
-/// XCircuit's Options > Disable Toolbar, shown as a show/hide toggle; the old path still
-/// works (scripts, MCP `run_menu`).
+/// XCircuit's Options > Disable Toolbar, shown as the Options > Toolbar submenu; the old
+/// paths still show and hide (scripts, MCP `run_menu`).
 pub const TOOLBAR_ALIAS: &str = "Options > Disable Toolbar";
-pub const TOOLBAR_ENTRY: &str = "Options > Show/Hide Toolbar";
+pub const TOOLBAR_OLD_ENTRY: &str = "Options > Show/Hide Toolbar";
+pub const TOOLBAR_ENTRY: &str = "Options > Toolbar > Hidden";
+pub const TOOLBAR_RIGHT: &str = "Options > Toolbar > Right Side";
+pub const TOOLBAR_LEFT: &str = "Options > Toolbar > Left Side";
 
 /// All menu entries without font families: see [`entries_with`].
 pub fn entries() -> Vec<MenuEntry> {
@@ -413,6 +429,17 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
             // the Style and Encoding menus follow the Font menu (`wrapper.tcl`)
             if !e.name.starts_with("Text > Font > ") && families.is_none() {
                 out.extend(styles.take().unwrap_or_default());
+            }
+            // the two sides of the toolbar go before "Hidden"
+            if e.name == TOOLBAR_ALIAS {
+                for (path, left) in [(TOOLBAR_RIGHT, false), (TOOLBAR_LEFT, true)] {
+                    out.push(MenuEntry {
+                        path: path.into(),
+                        action: Action::Ui(UiCmd::ToolbarSide(left)),
+                        keys: Vec::new(),
+                        catalog: false,
+                    });
+                }
             }
             out.push(MenuEntry {
                 path: canonical_path(&e.name),
