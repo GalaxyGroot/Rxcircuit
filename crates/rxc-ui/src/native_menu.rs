@@ -905,8 +905,17 @@ mod tests {
             .filter(|i| i.check)
             .map(|i| i.path.as_str())
             .collect();
-        // the check buttons and the four styles (no fonts loaded: no families, encodings)
-        assert_eq!(checks.len(), menus::CHECK_ENTRIES.len() + 4, "{checks:?}");
+        // the check buttons offered here, the four styles, and the script and line
+        // marks (no fonts loaded: no families, encodings)
+        let offered = menus::CHECK_ENTRIES
+            .iter()
+            .filter(|p| leaves.iter().any(|i| i.path == **p))
+            .count();
+        assert_eq!(
+            checks.len(),
+            offered + 4 + menus::TEXT_MARKS.len(),
+            "{checks:?}"
+        );
         // every entry works now: no "(n/a)" marks
         let nw = find("File > New Window");
         assert!(nw.is_some_and(|i| i.label.starts_with("New Window") && !i.label.contains("n/a")));

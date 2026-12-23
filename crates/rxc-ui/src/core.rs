@@ -28,7 +28,7 @@ const MAX_OUTPUT: usize = 1 << 20;
 /// A window action requested by a menu, a Tcl command or an engine function.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiCmd {
-    /// Show or hide the toolbar (Options > Show Toolbar).
+    /// Show or hide the toolbar (Options > Show/Hide Toolbar).
     ToggleToolbar,
     /// Draw the grid as dots (true) or lines (false).
     GridStyle(bool),
@@ -1222,6 +1222,12 @@ fn install_window_commands(it: &mut Interp, q: &Queue) {
         let f: rxc_tcl::CmdFn = Rc::new(move |_i: &mut Interp, _a: &[String]| push(&q, c.clone()));
         it.register(name, f);
     };
+    it.register(
+        "help",
+        Rc::new(|_i: &mut Interp, a: &[String]| {
+            crate::help_cmd::help(a.get(1..).unwrap_or_default()).map_err(TclError::msg)
+        }),
+    );
     reg(it, "xcircuit::raiseconsole", UiCmd::Console);
     reg(it, "xcircuit::raiseterminal", UiCmd::Terminal);
     reg(it, "xcircuit::helpwindow", UiCmd::Help);

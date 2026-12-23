@@ -569,3 +569,15 @@ fn dialogs_fall_back_to_embedded_windows() {
         .is_some());
     assert_eq!(app.core.dialogs.len(), 10);
 }
+
+#[test]
+fn only_saving_dialogs_ask_for_a_name() {
+    let mut c = core(None);
+    for (menu, saves) in [("promptloadfile", false), ("promptsavepage", true)] {
+        c.eval(&format!("xcircuit::{menu}")).unwrap();
+        let Some(Dialog::File(f)) = c.dialogs.pop() else {
+            panic!("no file dialog for {menu}: {:?}", c.dialogs)
+        };
+        assert_eq!(f.saves(), saves, "{}", f.cmd);
+    }
+}

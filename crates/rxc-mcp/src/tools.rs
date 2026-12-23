@@ -558,7 +558,12 @@ impl Tools {
         if !found {
             return Err(format!("Can't find file {path}"));
         }
-        let ev = self.session.call(&["xcircuit::page", "load", path]);
+        let mut ev = self.session.call(&["xcircuit::page", "load", path]);
+        // `page load` only prints why a file could not be read
+        if ev.output.contains("Error:") && !ev.output.contains("Loaded file") {
+            ev.ok = false;
+            ev.result = format!("Could not load {path}");
+        }
         reply(ev, Some(format!("loaded {path}")))
     }
 
@@ -731,6 +736,19 @@ impl Tools {
             .join(" > ");
         let allow_dialog = a.opt_bool("allow_dialog")?.unwrap_or(false);
         let cat = self.catalog()?;
+        let path = RENAMED
+            .iter()
+            .find(|(w, _)| *w == path)
+            .map_or(path, |(_, c)| c.to_string());
+        if let Some(&(name, script)) = WINDOW_ENTRIES.iter().find(|(n, _)| *n == path) {
+            let Some(script) = script else {
+                return Err(format!(
+                    "{name} needs a window, and an MCP session has none (see the CLI: rxcircuit gui)."
+                ));
+            };
+            let ev = self.session.eval(script);
+            return reply(ev, Some(format!("invoked {name}")));
+        }
         let Some(e) = cat.find(&path, Some(2)) else {
             return Err(format!("no menu entry \"{path}\" (see list_live menus)"));
         };
@@ -761,10 +779,13 @@ impl Tools {
                 if ev.ok {
                     reply(ev, Some(format!("invoked {path}")))
                 } else {
-                    Err(with_output(
-                        &format!("{path}: {}", ev.result),
-                        &ev.output,
-                    ))
+                    // on a library page `netlist` fails without a message (as XCircuit does)
+                    let why = if ev.result.is_empty() && path.starts_with("Netlist > ") {
+                        "there is no netlist for a library page: show a drawing page first (eval_tcl: xcircuit::page goto 1)"
+                    } else {
+                        &ev.result
+                    };
+                    Err(with_output(&format!("{path}: {why}"), &ev.output))
                 }
             }
             MenuAction::NeedsWindow(hint) => Err(format!(
@@ -822,6 +843,10 @@ impl Tools {
                         };
                         format!("{}{note}", e.name)
                     })
+                    .chain(WINDOW_ENTRIES.iter().map(|(n, script)| match script {
+                        Some(_) => n.to_string(),
+                        None => format!("{n} (needs a window)"),
+                    }))
                     .collect()
             }
         };
@@ -1027,6 +1052,67 @@ enum MenuAction {
     NeedsWindow(&'static str),
 }
 
+/// Menu names of the Rxcircuit window that are not the catalog's: (window, catalog).
+const RENAMED: [(&str, &str); 5] = [
+    ("Options > Help!", "Options > Help"),
+    ("Options > Show Toolbar", "Options > Disable Toolbar"),
+    ("Options > Show/Hide Toolbar", "Options > Disable Toolbar"),
+    ("File > Terminal > Tcl Console", "File > Tcl Console"),
+    (
+        "Options > Grid > Units > Drawing Scale",
+        "Options > Grid > Grid type/display > Drawing Scale",
+    ),
+];
+
+/// Entries of the Rxcircuit window that the catalog does not list, with the script each
+/// runs; `None` for those that only act on a window.
+const WINDOW_ENTRIES: [(&str, Option<&str>); 14] = [
+    (
+        "Options > Grid > Grid On/Off",
+        Some("if {[xcircuit::config grid]} {xcircuit::config grid off} else {xcircuit::config grid on}"),
+    ),
+    (
+        "Options > Grid > Axes On/Off",
+        Some("if {[xcircuit::config axis]} {xcircuit::config axis off} else {xcircuit::config axis on}"),
+    ),
+    (
+        "Options > Snap-to > Snap On/Off",
+        Some("if {[xcircuit::config snap]} {xcircuit::config snap off} else {xcircuit::config snap on}"),
+    ),
+    (
+        "Options > Grid > Double Snap",
+        Some("xcircuit::config snap spacing [expr {2 * [xcircuit::config snap space]}]"),
+    ),
+    (
+        "Options > Grid > Halve Snap",
+        Some("xcircuit::config snap spacing [expr {[xcircuit::config snap space] / 2.0}]"),
+    ),
+    (
+        "Options > Grid > Units > Decimal Inches",
+        Some("xcircuit::config coordstyle {decimal inches}"),
+    ),
+    (
+        "Options > Grid > Units > Fractional Inches",
+        Some("xcircuit::config coordstyle {fractional inches}"),
+    ),
+    (
+        "Options > Grid > Units > Centimeters",
+        Some("xcircuit::config coordstyle centimeters"),
+    ),
+    (
+        "Options > Grid > Units > Internal Units",
+        Some("xcircuit::config coordstyle {internal units}"),
+    ),
+    ("Options > Grid > Grid Type > Line", None),
+    ("Options > Grid > Grid Type > Dot", None),
+    ("Options > Key Bindings...", None),
+    ("File > Terminal > Shell", None),
+    (
+        "Netlist > Unhighlight Connectivity",
+        Some("xcircuit::netlist unhighlight"),
+    ),
+];
+
 const NEED_SELECTION: &str =
     "if {[select] == 0} {error {nothing is selected: select elements first (eval_tcl: select <handles>, or select get); without a window the interactive mode is not available}}";
 
@@ -1077,6 +1163,17 @@ fn menu_action(path: &str, tcl: &str) -> MenuAction {
             );
         }
         "Window > Pan" => return MenuAction::NeedsWindow("Use eval_tcl: pan ..."),
+        "Text > Parameterize" => {
+            return MenuAction::NeedsWindow(
+                "Use eval_tcl: xcircuit::parameter make substring <name>.",
+            );
+        }
+        "Text > Modify Text..." => {
+            return MenuAction::NeedsWindow("Use eval_tcl: xcircuit::label text <text>.");
+        }
+        "Options > Elements > Color > Add New Color" => {
+            return MenuAction::NeedsWindow("Use eval_tcl: xcircuit::color add <#rrggbb>.");
+        }
         "File > New Window"
         | "File > Rxcircuit MCP Server"
         | "File > XCircuit MCP"

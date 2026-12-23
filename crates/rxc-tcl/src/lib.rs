@@ -23,6 +23,7 @@ mod value;
 pub use interp::Interp;
 pub use list::{format_list, parse_list};
 pub use parse::is_complete;
+pub use value::parse_int;
 
 use std::fmt;
 

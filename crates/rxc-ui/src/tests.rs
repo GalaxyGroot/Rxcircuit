@@ -157,7 +157,7 @@ fn grid_style_and_toolbar_from_the_options_menu() {
     assert!(c.show_toolbar);
     c.run_menu("Options > Disable Toolbar").unwrap();
     assert!(!c.show_toolbar);
-    assert_eq!(app.menu_check("Options > Show Toolbar"), Some(true));
+    assert_eq!(app.menu_check("Options > Show/Hide Toolbar"), Some(true));
 }
 
 #[test]
@@ -565,4 +565,268 @@ fn selection_is_drawn_in_the_select_color() {
     // rendering restores the colors
     c.eval("deselect").unwrap();
     assert_eq!(colored(&c.render(400, 300, 1.0)), before);
+}
+
+#[test]
+fn help_and_toolbar_entries_have_their_names_and_keys() {
+    let paths: Vec<String> = crate::menus::entries()
+        .into_iter()
+        .map(|e| e.path)
+        .collect();
+    for path in ["Options > Help", "Options > Show/Hide Toolbar"] {
+        assert!(paths.iter().any(|p| p == path), "{path}");
+    }
+    // no second shortcut on the menu entry itself
+    for e in crate::menus::entries() {
+        if e.path == "Options > Help" {
+            assert!(e.keys.is_empty(), "{:?}", e.keys);
+        }
+    }
+    let c = core(None);
+    assert_eq!(c.function_keys("Help"), ["?"]);
+    // the earlier names still work
+    for (old, new) in [
+        ("Options > Help!", "Options > Help"),
+        ("Options > Show Toolbar", "Options > Show/Hide Toolbar"),
+    ] {
+        assert_eq!(crate::menus::canonical_path(old), new);
+    }
+}
+
+#[test]
+fn punctuation_keys_show_as_characters() {
+    for (name, shown) in [
+        ("question", "?"),
+        ("bar", "|"),
+        ("percent", "%"),
+        ("Control_less", "Ctrl+<"),
+        ("h", "h"),
+        ("F1", "F1"),
+        ("space", "space"),
+        ("KP_Add", "KP_Add"),
+    ] {
+        assert_eq!(crate::menus::pretty_key(name), shown, "{name}");
+    }
+}
+
+#[test]
+fn two_button_mouse_is_offered_on_macos_only() {
+    let shown = crate::menus::entries()
+        .iter()
+        .any(|e| e.path == "Options > Two-Button Mouse");
+    assert_eq!(shown, cfg!(target_os = "macos"));
+}
+
+#[test]
+fn text_style_groups_mark_what_is_in_effect() {
+    let app = crate::app::App::new(core(None), None);
+    for (path, on) in [
+        ("Text > Style > Normalscript", true),
+        ("Text > Style > Subscript", false),
+        ("Text > Style > No Line", true),
+        ("Text > Style > Underline", false),
+    ] {
+        assert_eq!(app.menu_check(path), Some(on), "{path}");
+    }
+}
+
+#[test]
+fn menus_are_divided_as_xcircuits() {
+    let tree = crate::menus::tree(&crate::menus::entries());
+    // every dividing line has its entry
+    let mut paths = Vec::new();
+    fn walk(n: &crate::menus::Node, path: String, out: &mut Vec<String>) {
+        for c in &n.children {
+            walk(c, format!("{path} > {}", c.label), out);
+        }
+        out.push(path);
+    }
+    for r in &tree {
+        walk(r, r.label.clone(), &mut paths);
+    }
+    for p in crate::menus::DIVIDED {
+        assert!(paths.iter().any(|x| x == p), "{p}");
+    }
+    let last = |menu: &str| {
+        let root = tree.iter().find(|n| n.label == menu);
+        root.and_then(|r| r.children.last())
+            .map(|n| n.label.clone())
+    };
+    assert_eq!(last("File").as_deref(), Some("Quit"));
+    assert_eq!(last("Text").as_deref(), Some("Make Text"));
+}
+
+#[test]
+fn refresh_lists_the_space_key_only() {
+    let c = core(None);
+    assert_eq!(c.function_keys("Redraw"), ["space"]);
+}
+
+#[test]
+fn the_pan_tool_drags_the_view() {
+    use rxc_engine::tools::{CursorShape, Mods, ToolEvent};
+    for held in [false, true] {
+        let mut c = core(None);
+        c.run_menu("Window > Pan").unwrap();
+        let before = c.view;
+        let mods = Mods::default();
+        c.event(ToolEvent::Motion { x: 0.0, y: 0.0 });
+        assert_eq!(c.preview.cursor, CursorShape::Hand, "a hand once chosen");
+        c.event(ToolEvent::Press {
+            x: 0.0,
+            y: 0.0,
+            button: 1,
+            mods,
+        });
+        if held {
+            c.event(ToolEvent::Hold);
+        }
+        c.event(ToolEvent::Motion { x: 320.0, y: 160.0 });
+        assert!(c.preview.pan.is_some(), "dragging");
+        c.event(ToolEvent::Release {
+            x: 320.0,
+            y: 160.0,
+            button: 1,
+            mods,
+        });
+        assert!(c.preview.pan.is_none(), "the drag ended");
+        assert!(c.view != before, "the view moved (held: {held})");
+    }
+}
+
+#[test]
+fn move_has_no_menu_shortcut_of_its_own() {
+    let entries = crate::menus::entries();
+    let mv = entries.iter().find(|e| e.path == "Edit > Move");
+    assert!(mv.is_some_and(|e| e.keys.is_empty()));
+}
+
+#[test]
+fn the_console_has_help() {
+    let mut c = core(None);
+    let all = c.eval("help").unwrap();
+    assert!(
+        all.contains("config") && all.contains("help <name>"),
+        "{all}"
+    );
+    assert!(c.eval("help wire").unwrap().contains("usage:"));
+    let functions = c.eval("help functions").unwrap();
+    assert!(functions.contains("Rotate") && !functions.contains("Redo, Undo"));
+    assert!(c.eval("help menus").unwrap().contains("File > Quit"));
+    assert!(c.eval("help zzzz").unwrap().contains("Nothing found"));
+}
+
+#[test]
+fn the_console_and_the_shell_have_their_keys() {
+    let entries = crate::menus::entries();
+    let keys = |path: &str| {
+        let e = entries.iter().find(|e| e.path == path);
+        e.map(|e| e.keys.clone()).unwrap_or_default()
+    };
+    // the console opens with %, the engine's "Prompt" binding
+    assert!(keys("File > Terminal > Tcl Console").is_empty());
+    assert_eq!(core(None).function_keys("Prompt"), ["%"]);
+    assert_eq!(keys("File > Terminal > Shell"), ["Ctrl+t"]);
+}
+
+#[test]
+fn escape_leaves_the_pan_tool() {
+    use rxc_engine::tools::{CursorShape, Mods, ToolEvent};
+    let ways = [
+        ToolEvent::Cancel,
+        ToolEvent::Key {
+            name: "Escape".into(),
+            mods: Mods::default(),
+        },
+    ];
+    for way in ways {
+        let mut c = core(None);
+        c.run_menu("Window > Pan").unwrap();
+        c.event(ToolEvent::Motion { x: 0.0, y: 0.0 });
+        assert_eq!(c.preview.cursor, CursorShape::Hand);
+        c.event(way.clone());
+        assert_eq!(c.preview.cursor, CursorShape::Default, "{way:?}");
+    }
+}
+
+#[test]
+fn the_right_button_drags_the_page_with_the_pan_tool() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(core(None), None);
+    app.core.run_menu("Window > Pan").unwrap();
+    let at = egui::pos2(500.0, 380.0);
+    let to = egui::pos2(560.0, 420.0);
+    let right = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Secondary,
+        pressed,
+        modifiers: egui::Modifiers::default(),
+    };
+    frame(&ctx, &mut app, vec![]);
+    frame(&ctx, &mut app, vec![egui::Event::PointerMoved(at)]);
+    frame(&ctx, &mut app, vec![]);
+    let before = app.core.view;
+    frame(&ctx, &mut app, vec![right(at, true)]);
+    frame(&ctx, &mut app, vec![egui::Event::PointerMoved(to)]);
+    let during = app.core.view;
+    assert!(during.x0 < before.x0, "dragged right: {during:?}");
+    assert!(during.y0 > before.y0, "dragged down: {during:?}");
+    frame(&ctx, &mut app, vec![right(to, false)]);
+    frame(&ctx, &mut app, vec![egui::Event::PointerMoved(at)]);
+    assert!(app.core.view == during, "released: the page stays");
+}
+
+#[test]
+fn pan_has_the_p_key_only() {
+    assert_eq!(core(None).function_keys("Pan"), ["p"]);
+    let entries = crate::menus::entries();
+    let pan = entries.iter().find(|e| e.path == "Window > Pan");
+    assert!(pan.is_some_and(|e| e.keys.is_empty()));
+}
+
+#[test]
+fn the_p_key_chooses_the_pan_tool() {
+    use rxc_engine::tools::{CursorShape, Mods, ToolEvent};
+    let mut c = core(None);
+    c.event(ToolEvent::Motion { x: 320.0, y: 160.0 });
+    let before = c.view;
+    let key = |name: &str| ToolEvent::Key {
+        name: name.into(),
+        mods: Mods::default(),
+    };
+    c.event(key("p"));
+    assert_eq!(c.preview.cursor, CursorShape::Hand);
+    assert!(c.view == before, "the page stays where it is");
+    c.event(key("Escape"));
+    assert_eq!(c.preview.cursor, CursorShape::Default);
+}
+
+#[test]
+fn every_menu_shortcut_can_be_pressed() {
+    let named: Vec<String> = egui::Key::ALL
+        .iter()
+        .filter_map(|k| crate::keys::key_name(*k))
+        .collect();
+    for e in crate::menus::entries() {
+        for k in &e.keys {
+            let c = crate::menus::Combo::parse(k);
+            assert!(c.is_some(), "{}: {k} is not a shortcut", e.path);
+            let c = c.unwrap();
+            assert!(named.contains(&c.key), "{}: no key sends {k}", e.path);
+            // the GUI library takes these for the clipboard; only copy is passed on
+            let clipboard = c.ctrl && !c.alt && !c.shift && (c.key == "x" || c.key == "v");
+            assert!(!clipboard, "{}: {k} never arrives", e.path);
+        }
+    }
+}
+
+#[test]
+fn copy_shortcut_and_zoom_keys_work() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(core(None), None);
+    frame(&ctx, &mut app, vec![]);
+    assert!(!ctx.options(|o| o.zoom_with_keyboard));
+    app.core.status.clear();
+    frame(&ctx, &mut app, vec![egui::Event::Copy]);
+    assert!(app.core.status.contains("Copy"), "{}", app.core.status);
 }

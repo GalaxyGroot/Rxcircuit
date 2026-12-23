@@ -43,6 +43,16 @@ const LEGIT_ERRORS: &[(&str, &str, &str, &str)] = &[
     ),
 ];
 
+/// Lines that differ from the C XCircuit by a decision in docs/plan.md:
+/// (case, file, C line, our line).
+const DECIDED: &[(&str, &str, &str, &str)] = &[(
+    // Pan is bound to p only, not the arrow keys
+    "keybindings",
+    "steps.tsv",
+    "func:Pan\tok\tDown, Up, Right, Left, p",
+    "func:Pan\tok\tp",
+)];
+
 /// Accepted while `netlist make` is missing from rxc-script (P6-2): (case, step, result).
 const PENDING: &[(&str, &str, &str)] = &[(
     "pcbout",
@@ -133,7 +143,8 @@ fn compare_with_reference(case: &str, r: &Run, exp: &Path) -> Vec<String> {
         let (g, w) = (normalize(got.as_bytes()), normalize(&want));
         if g != w {
             for (i, (a, b)) in g.lines().zip(w.lines()).enumerate() {
-                if a != b {
+                let decided = DECIDED.contains(&(case, f.as_str(), b, a));
+                if a != b && !decided {
                     diffs.push(format!(
                         "{case}/{f}:{}\n    C:    {b}\n    Rust: {a}",
                         i + 1

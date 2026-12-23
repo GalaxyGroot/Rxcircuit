@@ -902,3 +902,99 @@ fn server_fuzz() {
         }
     }
 }
+
+#[test]
+fn saving_and_loading_that_fail_are_errors() {
+    let d = scratch("audit-files");
+    let mut t = T::new();
+    let (_, err) = t.call("open_file", a(&[("path", &example("analog1.ps"))]));
+    assert!(!err);
+    let missing = d.join("no").join("x.ps").to_string_lossy().into_owned();
+    let (text, err) = t.call("save_file", a(&[("path", &missing)]));
+    assert!(err, "{text}");
+    let bad = d.join("bad.ps");
+    std::fs::write(&bad, "not a drawing\n").unwrap();
+    let (text, err) = t.call("open_file", a(&[("path", &bad.to_string_lossy())]));
+    assert!(err, "{text}");
+}
+
+#[test]
+fn the_sleep_limit_has_no_way_round() {
+    let mut t = T::new();
+    for script in [
+        "after 0x3A98",
+        "::rxc_mcp::after 15000",
+        "gets stdin",
+        "::gets stdin",
+    ] {
+        let start = std::time::Instant::now();
+        let (text, err) = t.call("eval_tcl", a(&[("script", script)]));
+        assert!(err, "{script}: {text}");
+        assert!(start.elapsed().as_secs() < 5, "{script}");
+    }
+}
+
+#[test]
+fn menu_entries_of_the_window_and_the_catalog() {
+    let mut t = T::new();
+    for path in [
+        "File > Load Dependencies",
+        "Options > Grid > Grid On/Off",
+        "Options > Grid > Double Snap",
+        "Options > Grid > Units > Centimeters",
+    ] {
+        let (text, err) = t.call("run_menu", a(&[("path", path)]));
+        assert!(!err, "{path}: {text}");
+    }
+    for path in [
+        "Text > Parameterize",
+        "Text > Modify Text...",
+        "Options > Elements > Color > Add New Color",
+        "Options > Show/Hide Toolbar",
+        "File > Terminal > Shell",
+    ] {
+        let (text, err) = t.call("run_menu", a(&[("path", path)]));
+        assert!(err && text.contains("needs a window"), "{path}: {text}");
+    }
+    for path in ["Options > Help!", "Netlist > Unhighlight Connectivity"] {
+        let (text, _) = t.call("run_menu", a(&[("path", path)]));
+        assert!(!text.contains("no menu entry"), "{path}: {text}");
+    }
+}
+
+#[test]
+fn catalog_keyboard_keys_are_bound() {
+    let mut t = T::new();
+    let cat = catalog::Catalog::embedded().unwrap();
+    for name in [
+        "Push",
+        "Pop",
+        "Move",
+        "Sim",
+        "SPICE",
+        "PCB",
+        "SPICE Flat",
+        "Pan",
+    ] {
+        let script = format!("xcircuit::bindkey -func {{{name}}}");
+        let (live, _) = t.call("eval_tcl", a(&[("script", &script)]));
+        for key in cat.find(name, None).unwrap().list("keys") {
+            let key = key.split(' ').next().unwrap().replace('+', "_");
+            if !key.contains("Mouse") {
+                assert!(live.contains(&key), "{name}: {key} not in {live}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_netlist_menu_on_a_library_page_says_why() {
+    let mut t = T::new();
+    for path in ["Window > Next Library", "Netlist > Write SPICE netlist"] {
+        let (text, err) = t.call("run_menu", a(&[("path", path)]));
+        assert_eq!(err, path.starts_with("Netlist"), "{path}: {text}");
+        if err {
+            assert!(text.contains("library page"), "{text}");
+        }
+    }
+}

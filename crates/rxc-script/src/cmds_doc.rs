@@ -347,7 +347,12 @@ fn page(cx: &mut Cx, objv: &[String]) -> Res {
                     }
                 }
             };
-            let _ = with_ev!(cx, |e, ev| e.save_page(pageno, &filename, ev));
+            // Rxcircuit: a file that was not written is an error (XCircuit only prints)
+            if let Err(m) = with_ev!(cx, |e, ev| e.save_page(pageno, &filename, ev)) {
+                if m.starts_with("Can't open file") {
+                    return err(m);
+                }
+            }
         }
         8 => {
             let linktype = if rest == 2 {

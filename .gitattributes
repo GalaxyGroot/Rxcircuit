@@ -1,3 +1,7 @@
+# Every text file is checked out with LF: a Windows checkout would otherwise turn it into
+# CRLF, and tests read files byte for byte. The rules below override this one.
+* text=auto eol=lf
+
 # Byte-exact files: the parity tests compare against them, so no line-ending conversion
 # (Windows checkouts would otherwise turn LF into CRLF).
 reference/**  -text

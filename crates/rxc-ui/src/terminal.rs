@@ -15,6 +15,9 @@
 
 use eframe::egui;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod symbols;
+
 /// The terminal window's state (in [`crate::Core`]).
 #[derive(Default)]
 pub struct TerminalPanel {
@@ -702,6 +705,7 @@ mod pty {
     pub(super) fn body(ui: &mut egui::Ui, panel: &mut TerminalPanel) -> bool {
         let id = egui::Id::unique("rxc-terminal-grid");
         let ctx = ui.ctx().clone();
+        super::symbols::add_once(&ctx);
         let font = egui::FontId::monospace(FONT_SIZE);
         let (cw, ch) = ui.fonts_mut(|f| (f.glyph_width(&font, 'M'), f.row_height(&font)));
         let (cw, ch) = (cw.max(1.0), ch.max(1.0));

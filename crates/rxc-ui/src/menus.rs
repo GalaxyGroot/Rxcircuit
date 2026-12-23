@@ -190,7 +190,7 @@ pub const CHECK_ENTRIES: [&str; 11] = [
     "Options > Grid > Units > Internal Units",
     "Options > Grid > Axes On/Off",
     "Options > Snap-to > Snap On/Off",
-    "Options > Show Toolbar",
+    "Options > Show/Hide Toolbar",
     "Options > Two-Button Mouse",
 ];
 
@@ -348,6 +348,9 @@ impl FontMenus {
 
 /// Whether a menu entry is a check or radio button (its state shows in the menus).
 pub fn is_check(path: &str) -> bool {
+    if TEXT_MARKS.iter().any(|(p, _)| *p == path) {
+        return true;
+    }
     CHECK_ENTRIES.contains(&path)
         || (path.starts_with("Text > Font > ") && path != "Text > Font > Add New Font")
         || STYLES
@@ -368,7 +371,9 @@ pub const SHELL_ENTRY: &str = "File > Terminal > Shell";
 pub fn canonical_path(path: &str) -> String {
     if path == TCL_CONSOLE_ALIAS {
         TCL_CONSOLE_ENTRY.to_string()
-    } else if path == TOOLBAR_ALIAS {
+    } else if path == "Options > Help!" {
+        "Options > Help".to_string()
+    } else if path == TOOLBAR_ALIAS || path == "Options > Show Toolbar" {
         TOOLBAR_ENTRY.to_string()
     } else if let Some(rest) = path.strip_prefix(UNITS_ALIAS) {
         format!("{UNITS_ENTRY}{rest}")
@@ -388,7 +393,7 @@ pub const GRID_DOT: &str = "Options > Grid > Grid Type > Dot";
 /// XCircuit's Options > Disable Toolbar, shown as a show/hide toggle; the old path still
 /// works (scripts, MCP `run_menu`).
 pub const TOOLBAR_ALIAS: &str = "Options > Disable Toolbar";
-pub const TOOLBAR_ENTRY: &str = "Options > Show Toolbar";
+pub const TOOLBAR_ENTRY: &str = "Options > Show/Hide Toolbar";
 
 /// All menu entries without font families: see [`entries_with`].
 pub fn entries() -> Vec<MenuEntry> {
@@ -420,7 +425,7 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
                 out.push(MenuEntry {
                     path: SHELL_ENTRY.into(),
                     action: Action::Ui(UiCmd::Terminal),
-                    keys: Vec::new(),
+                    keys: vec!["Ctrl+t".into()],
                     catalog: false,
                 });
             }
@@ -472,12 +477,15 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
         keys: Vec::new(),
         catalog: false,
     });
-    out.push(MenuEntry {
-        path: "Options > Two-Button Mouse".into(),
-        action: Action::Ui(UiCmd::TwoButtonMouse),
-        keys: Vec::new(),
-        catalog: false,
-    });
+    // for Mac trackpads and mice without a middle button: offered on macOS only
+    if cfg!(target_os = "macos") {
+        out.push(MenuEntry {
+            path: "Options > Two-Button Mouse".into(),
+            action: Action::Ui(UiCmd::TwoButtonMouse),
+            keys: Vec::new(),
+            catalog: false,
+        });
+    }
     out.push(MenuEntry {
         path: "Options > Key Bindings...".into(),
         action: Action::Ui(UiCmd::KeyHelp),
@@ -513,7 +521,7 @@ pub fn engine_function(path: &str) -> Option<&'static str> {
         "Edit > Rotate/Flip > Rescale" => "Rescale",
         "Text > Make Text" => "Text",
         "Text > Insert > Character" => "Special",
-        "Options > Help!" => "Help",
+        "Options > Help" => "Help",
         "Options > Snap-to > Snap On/Off" => "Snap To",
         "Options > Grid > Double Snap" => "Double Snap",
         "Options > Grid > Halve Snap" => "Halve Snap",
@@ -590,11 +598,112 @@ impl Combo {
 
 /// An engine key binding (`bindkey` name, as `Control_Shift_z`) as menus show it.
 pub fn pretty_key(k: &str) -> String {
-    k.replace("Control_", "Ctrl+")
+    symbol_key(k)
+        .replace("Control_", "Ctrl+")
         .replace("Shift_", "Shift+")
         .replace("Alt_", "Alt+")
         .replace("Hold_", "Hold+")
         .replace("Capslock_", "Caps+")
+}
+
+/// A key name with its punctuation name shown as the character (`question` is `?`, also
+/// after modifiers). For display only: `bindkey` keeps the names.
+pub fn symbol_key(k: &str) -> String {
+    let at = k.rfind(['_', '+']).map_or(0, |i| i + 1);
+    let (mods, name) = k.split_at(at);
+    let symbol = u8::try_from(rxc_engine::keys::string_to_key(name))
+        .ok()
+        .filter(|c| c.is_ascii_punctuation());
+    match symbol {
+        Some(c) if name.len() > 1 => format!("{mods}{}", char::from(c)),
+        _ => k.to_string(),
+    }
+}
+
+/// The script and line entries of Text > Style, as (path, value of the text cursor's
+/// `script` or `line_style`); the first three are scripts.
+pub const TEXT_MARKS: [(&str, u8); 6] = [
+    ("Text > Style > Subscript", 1),
+    ("Text > Style > Superscript", 2),
+    ("Text > Style > Normalscript", 0),
+    ("Text > Style > Underline", 1),
+    ("Text > Style > Overline", 2),
+    ("Text > Style > No Line", 0),
+];
+
+/// Menu entries (and submenus) with a dividing line above them, as XCircuit's menus
+/// have (`wrapper.tcl`).
+pub const DIVIDED: [&str; 24] = [
+    "File > Read XCircuit File",
+    "File > Load Dependencies",
+    "File > Library Manager",
+    "File > Clear Page",
+    "File > Rxcircuit MCP Server",
+    "File > Quit",
+    "Edit > Delete",
+    "Edit > Change Technology",
+    "Edit > Make User Object",
+    "Edit > Rotate/Flip > Rotate CW 90",
+    "Edit > Rotate/Flip > Rotate CCW 90",
+    "Text > Modify Text...",
+    "Text > Make Text",
+    "Text > Style > Subscript",
+    "Text > Style > Underline",
+    "Options > Grid",
+    "Options > Key Bindings...",
+    "Options > Grid > Grid On/Off",
+    "Options > Grid > Double Snap",
+    "Options > Grid > Grid Type",
+    "Options > Elements > Parameters",
+    "Window > Library Directory",
+    "Window > Page Directory",
+    "Netlist > Write SPICE netlist",
+];
+
+/// The state of a `TEXT_MARKS` entry for the text cursor's (script, line style).
+pub fn text_mark(path: &str, now: (u8, u8)) -> Option<bool> {
+    let i = TEXT_MARKS.iter().position(|(p, _)| *p == path)?;
+    let now = if i < 3 { now.0 } else { now.1 };
+    TEXT_MARKS.get(i).map(|(_, v)| *v == now)
+}
+
+/// Whether a dividing line goes above `path`, which follows `previous` in its menu.
+pub fn starts_group(previous: &str, path: &str) -> bool {
+    // the font families follow "Add New Font"
+    DIVIDED.contains(&path) || previous == "Text > Font > Add New Font"
+}
+
+/// Entries the catalog lists out of XCircuit's menu order: (menu, entry, the entry it
+/// follows; "" puts it last).
+const MOVED: [(&str, &str, &str); 6] = [
+    ("File", "Import", "Load Dependencies"),
+    ("File", "Export", "Import"),
+    ("Text", "Modify Text...", ""),
+    ("Text", "Make Text", ""),
+    ("Netlist", "Convert Label To...", "Make Global Pin"),
+    (
+        "Netlist",
+        "Unhighlight Connectivity",
+        "Highlight Connectivity",
+    ),
+];
+
+fn reorder(roots: &mut [Node]) {
+    for (menu, label, after) in MOVED {
+        let Some(root) = roots.iter_mut().find(|n| n.label == menu) else {
+            continue;
+        };
+        let Some(from) = root.children.iter().position(|c| c.label == label) else {
+            continue;
+        };
+        let node = root.children.remove(from);
+        let to = root
+            .children
+            .iter()
+            .position(|c| c.label == after)
+            .map_or(root.children.len(), |i| i + 1);
+        root.children.insert(to, node);
+    }
 }
 
 /// A menu tree node.
@@ -659,6 +768,7 @@ pub fn tree(entries: &[MenuEntry]) -> Vec<Node> {
             node = n;
         }
     }
+    reorder(&mut roots);
     roots
 }
 

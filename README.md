@@ -52,7 +52,7 @@ cargo xtask ci    # formatting, lint, tests, layering and licence checks
 | `crates/` | the program, split into layers from geometry up to the CLI and window |
 | `runtime/` | XCircuit's fonts, symbol libraries and Tcl scripts |
 | `reference/` | [test drawings and expected output](reference/README.md) from the C XCircuit |
-| `docs/` | [design decisions and roadmap](docs/plan.md), [Tcl compatibility](docs/tcl-compat.md) |
+| `docs/` | [Tcl compatibility](docs/tcl-compat.md) |
 | `packaging/` | build scripts for release packages |
 
 ## Credits and license

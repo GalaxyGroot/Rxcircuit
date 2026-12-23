@@ -79,6 +79,13 @@ pub struct FileDlg {
     pub replaces_page: bool,
 }
 
+impl FileDlg {
+    /// Whether the command writes the chosen file.
+    pub(crate) fn saves(&self) -> bool {
+        self.cmd.split_whitespace().any(|w| w == "save")
+    }
+}
+
 /// A one-value prompt (`.dialog`).
 #[derive(Clone, Debug)]
 pub struct PromptDlg {
@@ -232,8 +239,15 @@ fn with_choices(mut d: Dialog, choices: Vec<Choice>) -> Dialog {
 }
 
 fn choices_ui(ui: &mut egui::Ui, core: &mut Core, choices: &mut [Choice], value: &mut String) {
-    for (k, ch) in choices.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+    if choices.is_empty() {
+        return;
+    }
+    // side by side, in one row
+    ui.horizontal(|ui| {
+        for (k, ch) in choices.iter_mut().enumerate() {
+            if k > 0 {
+                ui.add_space(12.0);
+            }
             ui.label(&ch.label);
             egui::ComboBox::from_id_salt(("rxc-choice", k))
                 .selected_text(ch.value.clone())
@@ -250,8 +264,8 @@ fn choices_ui(ui: &mut egui::Ui, core: &mut Core, choices: &mut [Choice], value:
                         }
                     }
                 });
-        });
-    }
+        }
+    });
 }
 
 fn file(title: &str, exts: &str, cmd: &str) -> Dialog {
@@ -563,55 +577,99 @@ enum Outcome {
     RunOverPage(String),
 }
 
+/// Height of the file list in a file dialog.
+const FILE_LIST_HEIGHT: f32 = 96.0;
+
 fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
     let mut out = Outcome::Keep;
     ui.horizontal(|ui| {
         if ui.button("Up").clicked() {
             if let Some(p) = d.dir.parent() {
                 d.dir = p.to_path_buf();
+                d.name.clear();
             }
         }
-        ui.label(d.dir.to_string_lossy().to_string());
+        // a long path is cut short (the whole of it on hover), not widening the window
+        let path = d.dir.to_string_lossy().to_string();
+        ui.add(egui::Label::new(path).truncate());
     });
-    let (dirs, files) = list_dir(d);
-    egui::ScrollArea::vertical()
-        .max_height(260.0)
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            for n in &dirs {
-                if ui.selectable_label(false, format!("{n}/")).clicked() {
+    let (dirs, mut files) = list_dir(d);
+    // a chosen file shows even when the list's filter would hide it
+    if !d.saves() && !d.name.is_empty() && !files.contains(&d.name) && d.dir.join(&d.name).is_file()
+    {
+        files.insert(0, d.name.clone());
+    }
+    // the list in its own box, as a list view: names run down, then on into the next
+    // column, and the list scrolls sideways
+    egui::Frame::group(ui.style()).show(ui, |ui| {
+        // (the mouse wheel scrolls it too)
+        ui.style_mut().always_scroll_the_only_direction = true;
+        egui::ScrollArea::horizontal()
+            .max_height(FILE_LIST_HEIGHT)
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.set_min_height(FILE_LIST_HEIGHT);
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                let gap = ui.spacing().item_spacing.y;
+                let row = ui.spacing().interact_size.y + gap;
+                let rows = (((FILE_LIST_HEIGHT + gap) / row) as usize).max(1);
+                // folders first, marked with "/"
+                let entries: Vec<(&String, bool)> = dirs
+                    .iter()
+                    .map(|n| (n, true))
+                    .chain(files.iter().map(|n| (n, false)))
+                    .collect();
+                let mut enter = None;
+                ui.horizontal_top(|ui| {
+                    for column in entries.chunks(rows) {
+                        ui.vertical(|ui| {
+                            for &(n, is_dir) in column {
+                                if is_dir {
+                                    if ui.selectable_label(false, format!("{n}/")).clicked() {
+                                        enter = Some(n.clone());
+                                    }
+                                    continue;
+                                }
+                                let r = ui.selectable_label(d.name == *n, n);
+                                if r.clicked() {
+                                    d.name = n.clone();
+                                }
+                                if r.double_clicked() {
+                                    d.name = n.clone();
+                                    out = Outcome::Run(String::new());
+                                }
+                            }
+                        });
+                        ui.add_space(8.0);
+                    }
+                });
+                if let Some(n) = enter {
                     d.dir = d.dir.join(n);
+                    d.name.clear();
                 }
-            }
-            for n in &files {
-                let r = ui.selectable_label(d.name == *n, n);
-                if r.clicked() {
-                    d.name = n.clone();
-                }
-                if r.double_clicked() {
-                    d.name = n.clone();
-                    out = Outcome::Run(String::new());
-                }
-            }
-        });
+            });
+    });
     ui.checkbox(&mut d.all, "Show all files");
     let mut name = d.name.clone();
     choices_ui(ui, core, &mut d.choices, &mut name);
-    ui.horizontal(|ui| {
-        ui.label("File:");
-        let r = ui.text_edit_singleline(&mut d.name);
-        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-            out = Outcome::Run(String::new());
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        if ui.button("Browse…").clicked() {
-            crate::browse::browse(d);
-        }
-    });
+    // only saving needs a name that is not in the list
+    if d.saves() {
+        ui.horizontal(|ui| {
+            ui.label("File:");
+            let r = ui.text_edit_singleline(&mut d.name);
+            if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                out = Outcome::Run(String::new());
+            }
+        });
+    }
     if !d.error.is_empty() {
         ui.colored_label(egui::Color32::RED, &d.error);
     }
     ui.horizontal(|ui| {
+        #[cfg(not(target_arch = "wasm32"))]
+        if ui.button("Browse…").clicked() {
+            crate::browse::browse(d);
+        }
         if ui.button("Okay").clicked() {
             out = Outcome::Run(String::new());
         }
@@ -642,11 +700,35 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
     out
 }
 
+/// The grid's look, with the snap spacing (the dots follow the finer of grid and snap).
+/// Applies at once, as Options > Grid > Grid Type does.
+fn grid_type_ui(ui: &mut egui::Ui, core: &mut Core) {
+    let Ok(dots) = core
+        .script
+        .engine
+        .try_borrow()
+        .map(|e| e.settings.grid_dots)
+    else {
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.label("Grid type:");
+        for (label, value) in [("Line", false), ("Dot", true)] {
+            if ui.radio(dots == value, label).clicked() {
+                core.ui_cmd(crate::core::UiCmd::GridStyle(value));
+            }
+        }
+    });
+}
+
 fn prompt_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut PromptDlg) -> Outcome {
     let mut out = Outcome::Keep;
     ui.label(&d.label);
     let r = ui.text_edit_singleline(&mut d.value);
     choices_ui(ui, core, &mut d.choices, &mut d.value);
+    if d.cmd.starts_with("xcircuit::config snap spacing") {
+        grid_type_ui(ui, core);
+    }
     let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     if !d.error.is_empty() {
         ui.colored_label(egui::Color32::RED, &d.error);
@@ -1092,9 +1174,17 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                             }
                         });
                         ui.add_space(2.0);
-                        // the lists fill the window's height, above a one-line status
-                        let list_h = (ui.available_height() - 52.0).max(120.0);
-                        ui.horizontal_top(|ui| {
+                        // the columns take the window's height above the one-line status
+                        let status_h = ui.text_style_height(&egui::TextStyle::Body)
+                            + 6.0 // the separator
+                            + 2.0 * ui.spacing().item_spacing.y;
+                        let row = egui::vec2(
+                            ui.available_width(),
+                            (ui.available_height() - status_h).max(120.0),
+                        );
+                        let top = egui::Layout::left_to_right(egui::Align::Min);
+                        ui.allocate_ui_with_layout(row, top, |ui| {
+                            ui.set_min_height(row.y);
                             // libraries (the library directory)
                             ui.vertical(|ui| {
                                 ui.set_width(text_column_width(
@@ -1106,7 +1196,7 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                                 ui.strong("Libraries");
                                 egui::ScrollArea::vertical()
                                     .id_salt("rxc-libmgr-libs")
-                                    .max_height(list_h)
+                                    .max_height(ui.available_height())
                                     .show(ui, |ui| {
                                         for (i, n) in libs.iter().enumerate() {
                                             let c = counts.get(i).copied().unwrap_or(0);
@@ -1141,8 +1231,8 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                                     .id_salt("rxc-libmgr-list")
                                     // fill the column: the bar sits at its right edge,
                                     // right next to the preview
-                                    .auto_shrink([false, true])
-                                    .max_height(list_h - 22.0)
+                                    .auto_shrink([false, false])
+                                    .max_height(ui.available_height())
                                     .show(ui, |ui| {
                                         if objs.is_empty() {
                                             ui.weak("(empty library)");
@@ -1173,7 +1263,12 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                                 match &shown {
                                     Some(n) => {
                                         ui.strong(short_name(n)).on_hover_text(n);
-                                        let side = ui.available_width().clamp(120.0, 400.0);
+                                        let below = ui.spacing().interact_size.y
+                                            + 2.0 * ui.spacing().item_spacing.y;
+                                        let side = ui
+                                            .available_width()
+                                            .min(ui.available_height() - below)
+                                            .clamp(120.0, 400.0);
                                         library_preview(ui, core, *lib, n, side);
                                         if let Some(sname) = &selected {
                                             if ui
@@ -1197,9 +1292,20 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                         ui.separator();
                         let lib_name = libs.get(*lib).cloned().unwrap_or_default();
                         match hovered.as_ref().or(selected.as_ref()) {
-                            Some(n) => ui.weak(format!("{n}  —  in {lib_name}")),
-                            None => ui.weak(
-                                "Click an object to see it; double-click or Place puts it in the drawing.",
+                            Some(n) => ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(format!("{n}  —  in {lib_name}")).weak(),
+                                )
+                                .truncate(),
+                            ),
+                            None => ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(
+                                        "Click an object to see it; double-click or Place puts it in the drawing.",
+                                    )
+                                    .weak(),
+                                )
+                                .truncate(),
                             ),
                         };
                         ui.ctx().data_mut(|d| match &selected {

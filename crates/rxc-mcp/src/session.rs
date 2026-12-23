@@ -86,7 +86,9 @@ impl Session {
         // Defaults of the Tk wrapper's options used by menu scripts (wrapper.tcl).
         let _ = script.interp.eval_global(
             "if {![info exists ::XCOps(forcenets)]} {set ::XCOps(forcenets) 0}\n\
-             if {![info exists ::XCOps(spiceend)]} {set ::XCOps(spiceend) true}",
+             if {![info exists ::XCOps(spiceend)]} {set ::XCOps(spiceend) true}\n\
+             if {![info exists ::XCOps(technology)]} {set ::XCOps(technology) (user)}\n\
+             if {![info exists ::XCOps(library)]} {set ::XCOps(library) User}",
         );
         Session { script, out }
     }
@@ -180,29 +182,24 @@ fn install_guards(it: &mut Interp) {
     ] {
         it.register(name, refuse(EXIT_REFUSED));
     }
-    let _ = it.eval_global("namespace eval ::rxc_mcp {}");
     for name in ["gets", "read", "chan"] {
-        let saved = format!("::rxc_mcp::{name}");
-        if it.eval_global(&format!("rename ::{name} {saved}")).is_err() {
+        let Some(real) = it.take_native(name) else {
             continue;
-        }
+        };
         let f: rxc_tcl::CmdFn = Rc::new(move |it: &mut Interp, a: &[String]| {
             if a.iter().skip(1).any(|w| w == "stdin") {
                 return Err(TclError::msg(
                     "stdin is the MCP channel: reading it is disabled for remote clients",
                 ));
             }
-            let mut w = Vec::with_capacity(a.len());
-            w.push(saved.clone());
-            w.extend(a.iter().skip(1).cloned());
-            it.call(&w)
+            real(it, a)
         });
         it.register(name, f);
     }
-    if it.eval_global("rename ::after ::rxc_mcp::after").is_ok() {
+    if let Some(real) = it.take_native("after") {
         let f: rxc_tcl::CmdFn = Rc::new(move |it: &mut Interp, a: &[String]| {
             if a.len() == 2 {
-                if let Some(ms) = a.get(1).and_then(|s| s.trim().parse::<i64>().ok()) {
+                if let Some(ms) = a.get(1).and_then(|s| rxc_tcl::parse_int(s)) {
                     if ms > MAX_SLEEP_MS {
                         return Err(TclError::msg(format!(
                             "after: sleeps longer than {MAX_SLEEP_MS} ms are disabled for remote clients"
@@ -210,10 +207,7 @@ fn install_guards(it: &mut Interp) {
                     }
                 }
             }
-            let mut w = Vec::with_capacity(a.len());
-            w.push("::rxc_mcp::after".to_string());
-            w.extend(a.iter().skip(1).cloned());
-            it.call(&w)
+            real(it, a)
         });
         it.register("after", f);
     }

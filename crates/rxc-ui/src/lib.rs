@@ -14,6 +14,7 @@ mod browse;
 pub mod console;
 pub mod core;
 pub mod dialogs;
+mod help_cmd;
 mod icon;
 pub mod keyedit;
 pub mod keyfile;

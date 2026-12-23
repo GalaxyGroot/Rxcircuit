@@ -8,6 +8,9 @@
 use eframe::egui;
 use std::hash::Hash;
 
+/// Empty space under a dialog window's content, in points.
+const BOTTOM_SPACE: f32 = 4.0;
+
 /// Where a dialog window was last (outer position, inner size), kept for the session.
 #[derive(Clone, Copy, Debug)]
 struct Placement {
@@ -100,7 +103,15 @@ pub fn host(
             .show(ui, |ui| {
                 egui::ScrollArea::both()
                     .auto_shrink([false, false])
-                    .show(ui, |ui| body(ui))
+                    .show(ui, |ui| {
+                        // content that fills the window leaves the bottom space too
+                        let room =
+                            ui.available_height() - BOTTOM_SPACE - ui.spacing().item_spacing.y;
+                        ui.set_max_height(room.max(0.0));
+                        body(ui);
+                        // room under the last row, so buttons do not touch the edge
+                        ui.add_space(BOTTOM_SPACE);
+                    })
                     .content_size
             })
             .inner;
@@ -108,7 +119,8 @@ pub fn host(
         // the layout has settled
         if let Some(n) = ui.ctx().data(|d| d.get_temp::<u8>(fid)) {
             if n == 0 {
-                let margin = egui::vec2(16.0, 12.0);
+                // the panel's inner margin (8 on each side)
+                let margin = egui::vec2(16.0, 16.0);
                 let want = (content + margin)
                     .max(egui::vec2(200.0, 60.0))
                     .min(egui::vec2(size[0], size[1]));

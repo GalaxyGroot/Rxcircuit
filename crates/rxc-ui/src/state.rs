@@ -497,7 +497,13 @@ impl Core {
             if b.function != func || (b.keywstate >> 16) & 0x1f00 != 0 {
                 continue;
             }
-            let k = crate::menus::pretty_key(&rxc_engine::keys::key_to_string(b.keywstate));
+            let name = rxc_engine::keys::key_to_string(b.keywstate);
+            // the dedicated Redo and Undo keys of old workstation keyboards: bound as
+            // in XCircuit, but not listed (they read as the Undo and Redo commands)
+            if name == "Redo" || name == "Undo" {
+                continue;
+            }
+            let k = crate::menus::pretty_key(&name);
             if !out.contains(&k) {
                 out.push(k);
             }

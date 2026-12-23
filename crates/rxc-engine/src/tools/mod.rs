@@ -44,6 +44,7 @@ use crate::{
     MOVE_MODE, NORMAL_MODE, TEXT_MODE,
 };
 use rxc_model::params::ExprEval;
+use rxc_model::StringPart;
 use rxc_model::*;
 
 pub use draw::Cyc;
@@ -229,6 +230,10 @@ pub struct TextCursor {
     /// character and every control part counts as one position, including those of
     /// the parameter values the label shows.
     pub pos: usize,
+    /// The script in effect at the cursor: 0 normal, 1 subscript, 2 superscript.
+    pub script: u8,
+    /// The line in effect at the cursor: 0 none, 1 underline, 2 overline.
+    pub line_style: u8,
     /// The part of the label's own string at the cursor (for a position inside a
     /// parameter value: the parameter's `ParamStart`); None at the end of the string.
     pub part: Option<usize>,
@@ -504,7 +509,29 @@ impl Engine {
         }
     }
 
+    /// Rxcircuit: Escape puts the Pan tool away, so the left button
+    /// does what it did at the start.
+    fn leaves_pan_tool(&mut self, ev: &ToolEvent) -> bool {
+        let leaving = match ev {
+            ToolEvent::Cancel => true,
+            ToolEvent::Key { name, .. } => name == "Escape",
+            _ => false,
+        };
+        leaving && self.is_pan_tool(keys::string_to_key("Button1"))
+    }
+
     fn tool_event_inner(&mut self, ev: ToolEvent, eval: &mut dyn ExprEval) -> bool {
+        if self.leaves_pan_tool(&ev) {
+            if self.eventmode == PAN_MODE {
+                self.tool.pressmode = 0;
+                self.invoke("Cancel", -1, self.cursor, eval);
+            }
+            let b1 = keys::string_to_key("Button1");
+            self.keys
+                .list
+                .retain(|b| !(b.keywstate == b1 && b.window.is_some()));
+            return true;
+        }
         match ev {
             ToolEvent::Press { x, y, button, mods } => {
                 let Some(p) = to_user(x, y) else { return false };
@@ -512,6 +539,12 @@ impl Engine {
                 let ks = button_state(button, mods);
                 if ks == 0 {
                     return false;
+                }
+                // Rxcircuit: the Pan tool drags from the press on; a held press is not
+                // taken for the "hold" gesture
+                if self.eventmode == NORMAL_MODE && self.is_pan_tool(ks) {
+                    self.tool.pressmode = ks;
+                    return self.eventdispatch(ks, p, eval);
                 }
                 // keyhandler: a binding of the "hold" key state starts the press timer
                 if self.globals.hold && self.boundfunction(ks | HOLD).is_some() {
@@ -548,6 +581,15 @@ impl Engine {
                     return r;
                 }
                 self.pointer_motion(p, eval);
+                // a click without a drag leaves panning on, until a second click
+                if self.eventmode == PAN_MODE && self.tool.pressmode != 0 {
+                    let o = self.tool.origin;
+                    let d =
+                        (f32::from(p.x) - f32::from(o.x)).hypot(f32::from(p.y) - f32::from(o.y));
+                    if d <= (4.0 / self.view_scale()).max(1.0) {
+                        self.tool.pressmode = 0;
+                    }
+                }
                 let r = if self.tool.pressmode != 0
                     && (ks & BUTTONS) == (self.tool.pressmode & BUTTONS)
                 {
@@ -931,6 +973,13 @@ impl Engine {
                         self.tool.origin = p;
                     }
                     true
+                } else if value == 7 {
+                    // choose the Pan tool; in the middle of drawing, center instead
+                    if self.eventmode == NORMAL_MODE {
+                        self.set_button1(&Tool::Pan)
+                    } else {
+                        self.request(name, 0, p)
+                    }
                 } else {
                     self.request(name, value, p)
                 }
@@ -1374,6 +1423,11 @@ impl Engine {
         r.is_ok()
     }
 
+    /// Whether `keywstate` is bound to panning by dragging ("Pan" with value 6).
+    fn is_pan_tool(&mut self, keywstate: i32) -> bool {
+        self.boundfunction(keywstate) == Some((keys::string_to_func("Pan", None), 6))
+    }
+
     fn preview(&mut self, eval: &mut dyn ExprEval) -> Preview {
         let mut pv = Preview::default();
         let m = self.eventmode;
@@ -1384,6 +1438,8 @@ impl Engine {
             TEXT_MODE | ETEXT_MODE | CATTEXT_MODE => CursorShape::Text,
             EPOLY_MODE | EARC_MODE | ESPLINE_MODE | EPATH_MODE => CursorShape::Edit,
             PAN_MODE => CursorShape::Hand,
+            // a hand while the left button pans
+            NORMAL_MODE if self.is_pan_tool(keys::string_to_key("Button1")) => CursorShape::Hand,
             _ => CursorShape::Default,
         };
         if self.tool.live.is_some() {
@@ -1544,6 +1600,19 @@ impl Engine {
                 },
                 None => (None, false, -1),
             };
+        // the last script and line controls before the cursor
+        let (mut script, mut line_style) = (0, 0);
+        for (_, p) in slots.iter().take(hit.map_or(slots.len(), |(k, _)| k)) {
+            match p {
+                StringPart::NormalScript => script = 0,
+                StringPart::Subscript => script = 1,
+                StringPart::Superscript => script = 2,
+                StringPart::NoLine => line_style = 0,
+                StringPart::Underline => line_style = 1,
+                StringPart::Overline => line_style = 2,
+                _ => {}
+            }
+        }
         let line = self.text_cursor_line(tp, eval);
         let te = self.textend as i32;
         let end_line = if te > 0 && te < tp {
@@ -1554,6 +1623,8 @@ impl Engine {
         Some(TextCursor {
             label: i,
             pos: self.textpos,
+            script,
+            line_style,
             part,
             in_param,
             offset,

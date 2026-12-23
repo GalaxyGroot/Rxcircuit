@@ -447,6 +447,22 @@ impl Interp {
     }
 
     /// Does a command with this name exist (resolved from the global namespace)?
+    /// Remove a native command and hand it over, so a wrapper registered under its name
+    /// is the only way to reach it.
+    pub fn take_native(&mut self, name: &str) -> Option<CmdFn> {
+        let full = format!("::{}", name.trim_start_matches("::"));
+        let (ns, tail) = split_qual(&full);
+        let ns = norm_ns(ns.unwrap_or("::"));
+        let cmds = &mut self.nss.get_mut(&ns)?.cmds;
+        if !matches!(cmds.get(tail), Some(Command::Native(_))) {
+            return None;
+        }
+        match cmds.remove(tail) {
+            Some(Command::Native(f)) => Some(f),
+            _ => None,
+        }
+    }
+
     pub fn has_command(&self, name: &str) -> bool {
         self.resolve_cmd(name).is_some()
     }

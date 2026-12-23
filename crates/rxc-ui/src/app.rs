@@ -22,6 +22,9 @@ const TOOL_GAP: f32 = 1.0;
 /// Frames to wait for a requested screenshot before giving up.
 const SHOT_TIMEOUT_FRAMES: u64 = 600;
 
+/// The size of the hand drawn as the pointer, in points.
+const PALM_SIZE: f32 = 24.0;
+
 /// A screenshot request: where to save, and the frame to take it at.
 #[derive(Clone, Debug)]
 pub struct Shot {
@@ -42,6 +45,8 @@ pub struct App {
     canvas_rect: Rect,
     /// A button is down in the canvas (events go to the engine until it is released).
     pressing: bool,
+    /// Where the pointer was, while the right button drags the page (Pan tool).
+    right_drag: Option<Pos2>,
     frame: u64,
     shot: Option<Shot>,
     shot_image: Arc<Mutex<Option<Arc<egui::ColorImage>>>>,
@@ -88,6 +93,7 @@ impl App {
             icons_loaded: false,
             canvas_rect: Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0)),
             pressing: false,
+            right_drag: None,
             frame: 0,
             shot,
             shot_image: Arc::new(Mutex::new(None)),
@@ -226,10 +232,14 @@ impl App {
         let fonts = self.fonts.clone();
         let show_toolbar = self.core.show_toolbar;
         let engine = self.core.script.engine.clone();
+        let marks = self.text_marks();
         if let Some((m, _)) = &mut self.native {
             let state = |p: &str| -> Option<bool> {
                 if let Some(c) = fonts.check(p) {
                     return Some(c);
+                }
+                if let Some(on) = menus::text_mark(p, marks) {
+                    return Some(on);
                 }
                 let e = engine.try_borrow().ok()?;
                 menu_check_state(p, &e, show_toolbar)
@@ -292,6 +302,12 @@ impl App {
             .map(|e| e.path.clone())
     }
 
+    /// The toolbar's hand icon (the Pan tool's).
+    fn palm(&self) -> Option<egui::TextureId> {
+        let i = TOOLBAR.iter().position(|t| t.name == "pn")?;
+        self.icons.get(i)?.as_ref().map(egui::TextureHandle::id)
+    }
+
     fn load_icons(&mut self, ctx: &egui::Context) {
         if self.icons_loaded {
             return;
@@ -342,7 +358,15 @@ impl App {
         &self.title
     }
 
-    fn menu_node(&mut self, ui: &mut egui::Ui, n: &Node) {
+    /// The menu path of node `n` in the menu at `parent`.
+    fn node_path(&self, parent: &str, n: &Node) -> String {
+        match n.entry.and_then(|i| self.entries.get(i)) {
+            Some(e) => e.path.clone(),
+            None => format!("{parent} > {}", n.label),
+        }
+    }
+
+    fn menu_node(&mut self, ui: &mut egui::Ui, n: &Node, path: &str) {
         if let Some(i) = n.entry {
             let Some(e) = self.entries.get(i).cloned() else {
                 return;
@@ -371,17 +395,34 @@ impl App {
             }
         } else {
             ui.menu_button(n.label.as_str(), |ui| {
+                let mut previous = String::new();
                 for c in &n.children {
-                    self.menu_node(ui, c);
+                    let path = self.node_path(path, c);
+                    if menus::starts_group(&previous, &path) {
+                        ui.separator();
+                    }
+                    self.menu_node(ui, c, &path);
+                    previous = path;
                 }
             });
         }
+    }
+
+    /// The script and line style at the text cursor (normal when not typing).
+    fn text_marks(&self) -> (u8, u8) {
+        self.core
+            .preview
+            .text_cursor
+            .map_or((0, 0), |t| (t.script, t.line_style))
     }
 
     /// The on/off state of a check-button menu entry.
     pub fn menu_check(&self, path: &str) -> Option<bool> {
         if let Some(c) = self.fonts.check(path) {
             return Some(c);
+        }
+        if let Some(on) = menus::text_mark(path, self.text_marks()) {
+            return Some(on);
         }
         let e = self.core.script.engine.try_borrow().ok()?;
         menu_check_state(path, &e, self.core.show_toolbar)
@@ -391,7 +432,7 @@ impl App {
         egui::MenuBar::new().ui(ui, |ui| {
             let tree = self.tree.clone();
             for n in &tree {
-                self.menu_node(ui, n);
+                self.menu_node(ui, n, &n.label);
             }
         });
     }
@@ -704,6 +745,29 @@ impl App {
         let mut results: Vec<ToolResult> = Vec::new();
         for ev in events {
             match ev {
+                // with the Pan tool the right button drags the page along as it moves
+                egui::Event::PointerMoved(p) if self.right_drag.is_some() => {
+                    if let Some(last) = self.right_drag.replace(p) {
+                        let (a, b) = (self.to_user(last), self.to_user(p));
+                        self.core.view.pan(a.0 - b.0, a.1 - b.1);
+                    }
+                }
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Secondary,
+                    pressed: false,
+                    ..
+                } if self.right_drag.is_some() => self.right_drag = None,
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Secondary,
+                    pressed: true,
+                    ..
+                } if self.core.preview.cursor == CursorShape::Hand
+                    && rect.contains(pos)
+                    && resp.hovered() =>
+                {
+                    self.right_drag = Some(pos);
+                }
                 egui::Event::PointerMoved(p) if rect.contains(p) || self.pressing => {
                     let (x, y) = self.to_user(p);
                     results.push(self.core.event(ToolEvent::Motion { x, y }));
@@ -742,6 +806,20 @@ impl App {
                         }
                     };
                     results.push(self.core.event(e));
+                }
+                // Ctrl+C (Cmd+C) arrives as this, not as a key: run the entry it is on
+                egui::Event::Copy if !typing => {
+                    let combo = menus::Combo {
+                        ctrl: true,
+                        alt: false,
+                        shift: false,
+                        key: "c".into(),
+                    };
+                    if let Some(path) = self.accel_entry(&combo) {
+                        egui::Popup::close_all(&ctx);
+                        let res = self.core.run_menu(&path);
+                        self.report(res);
+                    }
                 }
                 egui::Event::Text(t) if !typing && over && !menu_open => {
                     let text_mode = matches!(self.core.mode, 8 | 11 | 16);
@@ -1116,15 +1194,34 @@ impl App {
                 CursorShape::Copy => egui::CursorIcon::Copy,
                 CursorShape::Text => egui::CursorIcon::Text,
                 CursorShape::Edit => egui::CursorIcon::PointingHand,
+                // drawn below where the toolbar's icon is at hand
                 CursorShape::Hand => egui::CursorIcon::Grab,
             };
-            ui.ctx().set_cursor_icon(icon);
+            // Windows has no hand that grabs (it shows a four-arrow cursor), so the
+            // toolbar's palm follows the pointer instead
+            let palm = (self.core.preview.cursor == CursorShape::Hand)
+                .then(|| self.palm())
+                .flatten()
+                .zip(resp.interact_pointer_pos().or(resp.hover_pos()));
+            if let Some((t, at)) = palm {
+                painter.image(
+                    t,
+                    Rect::from_center_size(at, egui::Vec2::splat(PALM_SIZE)),
+                    Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                    Color32::WHITE,
+                );
+                ui.ctx().set_cursor_icon(egui::CursorIcon::None);
+            } else {
+                ui.ctx().set_cursor_icon(icon);
+            }
         }
     }
 
     /// One frame of the whole window (also run headless by the tests).
     pub fn frame_ui(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        // Ctrl+= and Ctrl+- zoom the drawing (menu shortcuts), not the whole interface
+        ctx.options_mut(|o| o.zoom_with_keyboard = false);
         self.frame += 1;
         if self.frame == 1 && self.shot.is_some() {
             // a screenshot shows the main window only: draw the dialogs inside it
@@ -1248,7 +1345,7 @@ fn menu_check_state(path: &str, e: &rxc_engine::Engine, show_toolbar: bool) -> O
         "Options > Grid > Units > Internal Units" => coordstyle(e) == rxc_model::INTERNAL_INCHES,
         "Options > Grid > Axes On/Off" => e.settings.axeson,
         "Options > Snap-to > Snap On/Off" => e.settings.snapto,
-        "Options > Show Toolbar" => show_toolbar,
+        "Options > Show/Hide Toolbar" => show_toolbar,
         "Options > Two-Button Mouse" => e.keys.two_button_mouse(),
         _ => return None,
     })

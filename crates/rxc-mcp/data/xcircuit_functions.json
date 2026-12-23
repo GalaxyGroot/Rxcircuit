@@ -1435,7 +1435,6 @@
    "usage": "xcircuit::action Help [value]",
    "description": "Display the window of help information and key bindings.",
    "keys": [
-    "h",
     "question"
    ],
    "run_with": "run_function"
@@ -1489,11 +1488,7 @@
    "usage": "xcircuit::action Pan [value]",
    "description": "Change the view of the current page. There are various modes, including here, center, left, right, up, down, and follow. Pan center changes the view such that the point nearest the cursor becomes the center point of the window. Pan up, down, right, and left change the view by one-half page in the indicated direction.",
    "keys": [
-    "Down (value 4)",
-    "Left (value 1)",
-    "Right (value 2)",
-    "Up (value 3)",
-    "p (value 0)"
+    "p (value 7)"
    ],
    "run_with": "run_function"
   },
@@ -1587,7 +1582,6 @@
    "usage": "xcircuit::action Pop [value]",
    "description": "Return from editing an object (return from the last push).",
    "keys": [
-    "Ctrl+u",
     "less"
    ],
    "run_with": "run_function"
@@ -1598,7 +1592,6 @@
    "usage": "xcircuit::action Push [value]",
    "description": "Edit the object represented by the selected object instance, or the object instance closest to the cursor. The current page is pushed onto a stack, and the object becomes the current page.",
    "keys": [
-    "Ctrl+d",
     "greater"
    ],
    "run_with": "run_function"
@@ -1688,7 +1681,8 @@
    "usage": "xcircuit::action Move [value]",
    "description": "Move the selected elements or element nearest the cursor. This function is normally handled by the mouse button press, not the Move binding.",
    "keys": [
-    "Hold+Mouse1"
+    "Hold+Mouse1",
+    "Alt+m"
    ],
    "run_with": "run_function",
    "note": "acts at the mouse pointer / may need the mouse"
@@ -1844,7 +1838,6 @@
    "usage": "xcircuit::action Cancel [value]",
    "description": "General-purpose cancelation function, normally associated with mouse button 3.",
    "keys": [
-    "BackSpace",
     "Escape",
     "Mouse3"
    ],
@@ -2012,7 +2005,6 @@
    "usage": "xcircuit::action {Cancel Last} [value]",
    "description": "",
    "keys": [
-    "BackSpace",
     "Mouse3"
    ],
    "run_with": "run_function"
@@ -2022,10 +2014,7 @@
    "name": "Sim",
    "usage": "xcircuit::action Sim [value]",
    "description": "Generate a .sim (flat) netlist from the current page schematic, especially for use with the IRSIM simulator and the netgen and gemini LVS netlist comparators.",
-   "keys": [
-    "Alt+d",
-    "Ctrl+y"
-   ],
+   "keys": [],
    "run_with": "run_function"
   },
   {
@@ -2033,10 +2022,7 @@
    "name": "SPICE",
    "usage": "xcircuit::action SPICE [value]",
    "description": "Generate a .spc (hierarchical) netlist from the current page schematic. The format is compatible with Berkeley spice3 and tclspice.",
-   "keys": [
-    "Alt+a",
-    "Ctrl+s"
-   ],
+   "keys": [],
    "run_with": "run_function"
   },
   {
@@ -2044,10 +2030,7 @@
    "name": "PCB",
    "usage": "xcircuit::action PCB [value]",
    "description": "Generate a .pcbnet netlist from the current page schematic. This format is compatible with the pcb layout program.",
-   "keys": [
-    "Alt+p",
-    "Ctrl+b"
-   ],
+   "keys": [],
    "run_with": "run_function"
   },
   {
@@ -2055,10 +2038,7 @@
    "name": "SPICE Flat",
    "usage": "xcircuit::action {SPICE Flat} [value]",
    "description": "Generate a .fspc (flattened) SPICE netlist from the current page schematic.",
-   "keys": [
-    "Alt+f",
-    "Ctrl+S"
-   ],
+   "keys": [],
    "run_with": "run_function"
   },
   {
@@ -2189,10 +2169,7 @@
    "type": "command",
    "tcl": "xcircuit::raiseconsole",
    "run_with": "run_menu",
-   "opens_dialog": true,
-   "keys": [
-    "Ctrl+t"
-   ]
+   "opens_dialog": true
   },
   {
    "kind": "menu",
@@ -2409,10 +2386,7 @@
    "name": "Edit > Move",
    "type": "command",
    "tcl": "${window}.mainframe.toolbar.bmv invoke",
-   "run_with": "run_menu",
-   "keys": [
-    "Ctrl+x"
-   ]
+   "run_with": "run_menu"
   },
   {
    "kind": "menu",
@@ -2900,14 +2874,11 @@
   },
   {
    "kind": "menu",
-   "name": "Options > Help!",
+   "name": "Options > Help",
    "type": "command",
    "tcl": "xcircuit::helpwindow",
    "run_with": "run_menu",
-   "opens_dialog": true,
-   "keys": [
-    "F1"
-   ]
+   "opens_dialog": true
   },
   {
    "kind": "menu",
@@ -3032,10 +3003,7 @@
    "name": "Window > Pan",
    "type": "command",
    "tcl": "$XCOps(focus).mainframe.toolbar.bpn invoke",
-   "run_with": "run_menu",
-   "keys": [
-    "Ctrl+period"
-   ]
+   "run_with": "run_menu"
   },
   {
    "kind": "menu",

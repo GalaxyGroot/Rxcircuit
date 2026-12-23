@@ -134,7 +134,7 @@ pub fn key_conflicts(k: &KeyBindings, key: i32, function: i32) -> (Vec<String>, 
 
 /// A binding as the window shows it: the `bindkey` key name, and the value if any.
 pub fn chip_text(key: i32, value: i16) -> String {
-    let k = key_to_string(key);
+    let k = crate::menus::symbol_key(&key_to_string(key));
     if value == -1 {
         k
     } else {
@@ -539,9 +539,11 @@ pub fn keys_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut KeysDlg) {
                 }
                 if !filter.is_empty()
                     && !name.to_lowercase().contains(&filter)
-                    && !keys
-                        .iter()
-                        .any(|b| key_to_string(b.0).to_lowercase() == filter)
+                    && !keys.iter().any(|b| {
+                        let name = key_to_string(b.0);
+                        crate::menus::symbol_key(&name).to_lowercase() == filter
+                            || name.to_lowercase() == filter
+                    })
                 {
                     continue;
                 }
