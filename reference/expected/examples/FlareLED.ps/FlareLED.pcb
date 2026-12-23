@@ -1,0 +1,60 @@
+ext71       U3-3   
+ext70       U3-1   
+ext69       U1-9   
+ext68       U1-16   
+ext67       U1-5   
+ext66       U1-10   
+ext65       U2-28   
+ext64       U2-27   
+ext63       U2-4   
+ext62       U2-3   
+ext61       X1-4   
+ext60       X1-1   
+ext59       J3-8   
+ext58       J3-7   
+ext57       J2-3   
+ext56       U5-13   
+ext55       U5-12   
+ext54       U5-3   
+ext53       U5-2   
+ext52       U5-1   
+int1        U5-16   X1-3   
+int6        U6-6   J3-4   
+int7        U6-5   J3-3   
+int9        U6-1   U4-4   R5-1   
+int10       U4-6   R4-1   R2-2   
+int12       U7-3   R1-2   
+int5        U6-8   J3-1   R3-2   
+int14       U6-7   J3-2   R3-1   
+int16       U5-5   X1-2   C5-1   
+Vdd         U5-14   C5-2   
+int17       U5-15   U2-26   
+int18       U5-6   U2-25   
+int19       U5-7   U2-24   
+int20       U5-8   U2-23   
+int21       U5-9   U2-22   
+int22       U5-11   U2-21   
+int23       U5-10   U2-20   
+int24       U5-17   U6-3   
+int25       U5-18   U6-2   
+int26       U2-12   U2-13   
+int27       U2-10   U2-11   
+int29       U7-5   C3-2   
+int31       U7-8   C6-2   
+int2        U2-2   U1-8   U1-1   U1-2   U1-15   C1-1   
+int32       J2-2   U1-3   
+int33       J2-1   U1-4   
+int34       U1-13   J1-1   
+int35       U1-14   J1-2   
+int36       U2-5   J1-3   
+int37       U2-1   U1-12   
+int11       U7-2   U7-6   U2-16   C4-2   C3-1   
+int41       U5-4   U4-3   R5-2   
+int42       U4-1   C2-1   
+int4        J3-9   U1-7   U1-11   R6-2   R4-2   
+int13       U7-1   U7-7   U2-15   U2-17   C6-1   R1-1   U3-6   
+int44       U3-2   U3-5   
+int45       R6-1   U3-4   
+GND         U6-4   U7-4   J3-5   J3-6   U2-6   U2-7   U2-8   U2-9   U2-14   \
+              U2-18   U2-19   U4-2   U4-5   U1-6   R2-1   C4-1   C2-2   \
+              C1-2   

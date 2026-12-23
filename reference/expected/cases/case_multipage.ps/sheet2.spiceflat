@@ -1,0 +1,4 @@
+*SPICE (flattened) circuit "sheet2" from XCircuit v3.10 rev 46
+
+R1 shared GND 1.0K
+.end

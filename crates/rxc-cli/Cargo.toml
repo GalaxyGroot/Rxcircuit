@@ -1,0 +1,25 @@
+[package]
+name = "rxc-cli"
+description = "Rxcircuit L7: command-line tool (convert, netlist, svg, script)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "rxcircuit"
+path = "src/main.rs"
+
+[dependencies]
+rxc-model.workspace = true
+rxc-format.workspace = true
+rxc-render.workspace = true
+rxc-netlist.workspace = true
+rxc-script.workspace = true
+rxc-engine.workspace = true
+rxc-tcl.workspace = true
+rxc-mcp.workspace = true
+rxc-ui.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+# Only what the reference build needs (BuildKit reads <Dockerfile>.dockerignore).
+*
+!src/
+!build_win32/
+!scripts/
+!platform/
+!Rxcircuit/reference/
+Rxcircuit/reference/expected/
+Rxcircuit/reference/out/
+**/.DS_Store
+Rxcircuit/reference/cases_out/

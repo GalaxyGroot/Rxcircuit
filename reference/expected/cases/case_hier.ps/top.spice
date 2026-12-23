@@ -1,0 +1,11 @@
+*SPICE circuit <top> from XCircuit v3.10 rev 46
+
+.subckt inv out in
+M1 out in GND GND nmos
+M2 out in Vdd Vdd pmos
+.ends
+
+X1 Y int3 inv
+X2 int3 A inv
+
+.end

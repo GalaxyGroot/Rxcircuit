@@ -1,0 +1,15 @@
+.subckt samp bias out in.p in.m
+p int6 Vdd int6
+n in.m int5 out
+n in.p int5 int6
+p int6 Vdd out
+n bias GND int5
+.ends
+
+c Output GND
+c int6 GND
+c int5 GND
+X1 Bias Output int6 Output samp
+X2 Bias int6 int5 int6 samp
+X3 Bias int5 Input int5 samp
+

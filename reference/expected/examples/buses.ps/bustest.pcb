@@ -1,0 +1,10 @@
+dVdd        U3-1   U2-4   U1-4   
+mynet(7)    U3-2   
+mynet(6)    U3-3   
+mynet(5)    U3-4   
+mynet(0)    U3-9   R1-1   
+mynet(3)    U3-6   U1-3   
+mynet(4)    U3-5   C1-1   U1-2   
+mynet(2)    U3-7   U2-3   
+mynet(1)    U3-8   U2-2   
+GND         U3-10   R1-2   U2-1   C1-2   U1-1   

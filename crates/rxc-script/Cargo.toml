@@ -1,0 +1,18 @@
+[package]
+name = "rxc-script"
+description = "Rxcircuit L5: xcircuit:: Tcl commands on the engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rxc-geom.workspace = true
+rxc-model.workspace = true
+rxc-text.workspace = true
+rxc-format.workspace = true
+rxc-engine.workspace = true
+rxc-tcl.workspace = true
+
+[lints]
+workspace = true

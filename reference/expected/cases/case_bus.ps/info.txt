@@ -1,0 +1,9 @@
+page_filename: /out/cases/case_bus.ps/.input/case_bus.ps
+page_label: bus
+page_bbox: {-200 -200} {200 0}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: eps
+page_links: 1
+page_list: 1

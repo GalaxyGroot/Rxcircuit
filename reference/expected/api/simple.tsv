@@ -1,0 +1,1 @@
+0	skip:simple	skip	creates a Tk window (top-level command, not in the xcircuit namespace); not probed in batch

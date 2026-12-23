@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="xcclock" width="6.08in" height="4in"  viewBox="-6 -6 1174 774">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/xcclock.ps/.input/xcclock.ps" Page 1
+</desc>
+<g stroke="black">
+<g transform="matrix(   1    0   -0    1 128 576)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Today is: Tue Dec 22 03:26:42 UTC 2026</tspan>
+</text></g>
+<path d="M0,768 L0,0 1168,0 1168,768 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1  16 352)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-style="oblique" font-size="40" ><tspan x="0" y="-240">Do this in the TCL console:</tspan><tspan x="0" y="-200"></tspan><tspan x="0" y="-160"></tspan><tspan stroke="none" font-family="Courier" font-size="40" ><tspan x="0" y="-160">  proc timedrefresh {} {</tspan></tspan><tspan x="0" y="-120">    refresh;</tspan><tspan x="0" y="-80">    after 1000 timedrefresh</tspan><tspan x="0" y="-40">  }</tspan><tspan x="0" y="0">  timedrefresh</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1  16  48)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="0" y="0">The XCircuit clock</tspan>
+</text></g>
+<path d="M112,608 L112,512 960,512 960,608 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+</g>
+</svg>

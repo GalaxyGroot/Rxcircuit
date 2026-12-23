@@ -1,0 +1,5 @@
+*SPICE (flattened) circuit "bustest" from XCircuit v3.10 rev 46
+
+C1 mynet(4) GND 1.0p
+R1 mynet(0) GND 1.0k
+.end

@@ -1,0 +1,2 @@
+0	noargs	error	Usage: standardaction <button_num> up|down [<keystate>] | or standardaction <keycode> up|down [<keystate>] | 
+1	bad_button	error	standardaction needs a window (not available in batch mode)

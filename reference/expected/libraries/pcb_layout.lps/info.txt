@@ -1,0 +1,7 @@
+library_list: new_pcb::polarized new_pcb::pin new_pcb::cap300 new_pcb::cap200 new_pcb::resistor new_pcb::res300 new_pcb::regulator new_pcb::pin1 new_pcb::sip8 new_pcb::sip10 new_pcb::clock8 new_pcb::dip8 new_pcb::dip14 new_pcb::dip16 new_pcb::dip20 new_pcb::dip24n new_pcb::dip28n new_pcb::dip40 new_pcb::dio_port new_pcb::pga68 new_pcb::pga44
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: new_pcb analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: new_pcb /out/libraries/pcb_layout.lps/.input/pcb_layout.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: new_pcb
+technology_match: exact
+technology_objects: polarized pin cap300 cap200 resistor res300 regulator pin1 sip8 sip10 clock8 dip8 dip14 dip16 dip20 dip24n dip28n dip40 dio_port pga68 pga44

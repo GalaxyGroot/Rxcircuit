@@ -1,0 +1,33 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Loaded file: /out/cases/case_params.ps/.input/case_params.ps (1 page)
+File /out/cases/case_params.ps/.input/case_params.ps saved (1 page).
+Saved page as SVG format file "/out/cases/case_params.ps/page.svg"
+spice netlist saved as params.spice
+flatspice netlist saved as params.spiceflat
+sim netlist saved as params.sim
+flatsim netlist saved as params.simflat
+pcb netlist saved as params.pcb

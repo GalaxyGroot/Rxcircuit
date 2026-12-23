@@ -1,0 +1,9 @@
+page_filename: /out/cases/case_multipage.ps/.input/case_multipage.ps
+page_label: sheet1
+page_bbox: {-32 -128} {32 125}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: full
+page_links: 3
+page_list: 1 2 3

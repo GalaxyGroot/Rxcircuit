@@ -1,0 +1,10 @@
+NET1        X_3/M_3-D   X_3/M_2-S   
+NET2        X_2/M_3-D   X_2/M_2-S   
+Vdd         X_3/M_4-S   X_3/M_1-S   X_2/M_4-S   X_2/M_1-S   X_1/M_1-S   
+GND         X_3/M_3-S   X_2/M_3-S   X_1/M_2-S   
+int6        X_2/M_2-G   X_2/M_1-G   X_1/M_2-D   X_1/M_1-D   
+Pin.1       X_1/M_2-G   X_1/M_1-G   
+Pin.3       X_3/M_4-G   X_3/M_3-G   
+Pin.2       X_3/M_2-G   X_3/M_1-G   X_2/M_4-G   X_2/M_3-G   
+Pin.4       X_2/M_4-D   X_2/M_2-D   X_2/M_1-D   
+Pin.5       X_3/M_4-D   X_3/M_2-D   X_3/M_1-D   

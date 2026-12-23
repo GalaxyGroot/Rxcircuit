@@ -1,0 +1,8 @@
+start	ok	3.10
+source	error	invalid command name "xcircuit::xschema"
+library_dir	ok	Generic AnalogLib ASICedu {User Library}
+library_list	ok	
+boxedit	ok	rhomboidy
+colorscheme	ok	inverse
+label_family	ok	Times-Roman
+key_backspace	ok	Text Delete

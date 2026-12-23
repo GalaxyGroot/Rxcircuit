@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="bustest" width="7.31in" height="5.39in"  viewBox="-6 -6 1410 1040">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/buses.ps/.input/buses.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M305,758 L561,758 561,86 597,86 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 597  86)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="10" y="14">mynet(0:7)</tspan>
+</text></g>
+<path d="M577,598 L1057,598 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M577,518 L945,518 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M577,438 L865,438 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 537 438)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-167" y="14">mynet(0)</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 537 518)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-195" y="14">mynet(1:2)</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 537 598)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-203" y="14">mynet(4:3)</tspan>
+</text></g>
+<path d="M577,678 L865,678 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 537 678)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-170" y="14">mynet(4)</tspan>
+</text></g>
+<path d="M65,854 L65,614 305,614 305,854 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 177 694)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-61" y="13">test_ic</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 289 758)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-174" y="14">rdata(7:0)</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 177 630)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="26">VDD</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 177 838)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="0">GND</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1  49 742)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-49" y="13">U3</tspan>
+</text></g>
+<path d="M145,582 L209,582 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M177,582 L177,614 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9 177 574)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-39" y="0">+5</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="6" y="0">V</tspan></tspan>
+</text></g>
+<path d="M177,854 L177,886 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M145,886 L209,886 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M159,900 L195,900 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M173,914 L181,914 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M865,438 L865,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M897,198 L925,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1025,198 L997,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M997,198 L991,212 979,184 967,212 955,184 943,212 931,184 925,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(-8.18265e-12 -0.7  0.7 -8.18265e-12 977 230)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-111" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-32" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix(-8.18265e-12 -0.7  0.7 -8.18265e-12 945 230)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-53" y="14">R?</tspan>
+</text></g>
+<path d="M897,198 L865,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1025,198 L1073,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1073,230 L1073,262 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1041,262 L1105,262 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1055,276 L1091,276 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1069,290 L1077,290 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1057,550 L1057,342 1281,342 1281,550 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1169 438)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-42" y="13">IC#2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1073 438)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">d</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1169 534)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="0">GND</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1169 358)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="26">VDD</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1297 438)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">U2</tspan>
+</text></g>
+<path d="M865,854 L865,796 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M865,726 L865,784 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M897,784 L833,784 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M835,802 A74,74 0 0,1 895,802 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1   -0   -0    1 817 790)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-105" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<path d="M865,678 L865,726 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M865,854 L865,886 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M833,886 L897,886 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M847,900 L883,900 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M861,914 L869,914 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1121,902 L1121,694 1345,694 1345,902 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1233 790)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-42" y="13">IC#2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1137 790)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">d</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1233 886)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="0">GND</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1233 710)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-43" y="26">VDD</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1361 790)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">U1</tspan>
+</text></g>
+<path d="M1057,598 L1057,790 1121,790 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M945,518 L945,438 1057,438 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1233,902 L1233,934 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1201,934 L1265,934 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1215,948 L1251,948 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1229,962 L1237,962 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1169,550 L1169,582 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1137,582 L1201,582 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1151,596 L1187,596 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1165,610 L1173,610 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1137,310 L1201,310 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1169,310 L1169,342 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9 1169 302)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-39" y="0">+5</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="6" y="0">V</tspan></tspan>
+</text></g>
+<path d="M1201,662 L1265,662 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1233,662 L1233,694 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9 1233 654)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-39" y="0">+5</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="6" y="0">V</tspan></tspan>
+</text></g>
+<path d="M1073,230 L1073,198 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M561,430 L577,438 561,446 z" fill="#000000" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M561,510 L577,518 561,526 z" fill="#000000" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M561,590 L577,598 561,606 z" fill="#000000" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M561,670 L577,678 561,686 z" fill="#000000" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 113 158)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(0)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 190)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(1)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 222)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(2)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 254)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(3)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 286)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(4)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 318)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(5)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 350)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(6)</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 113 382)" fill="#ff0000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="10" y="14">mynet(7)</tspan>
+</text></g>
+<path d="M81,414 L81,126 257,126 257,414 z" fill="none" style="stroke-dasharray:4,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7  77 102)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="-40">Try connectivity (Alt-w)</tspan><tspan x="0" y="0">on each of the pin labels below.</tspan>
+</text></g>
+<path d="M629,362 L587,404 " fill="none" stroke-width="1.6" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M598,404 C588,408 585,410 573,418 C581,406 583,403 587,393 C590,398 593,401 598,404 " fill="#000000" stroke="none" />
+<g transform="matrix( 0.7    0   -0  0.7 637 346)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="-120">subnets are</tspan><tspan x="0" y="-80">defined by the</tspan><tspan x="0" y="-40">labels in the "tap"</tspan><tspan x="0" y="0">symbol.</tspan>
+</text></g>
+<path d="M413,347 L443,399 " fill="none" stroke-width="1.6" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M446,388 C447,400 448,402 453,417 C443,405 441,403 432,396 C438,395 442,393 446,388 " fill="#000000" stroke="none" />
+<g transform="matrix( 0.7    0   -0  0.7 405 326)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-136" y="-40">These labels are</tspan><tspan x="-136" y="0">for reference.</tspan>
+</text></g>
+<path d="M888,52 L830,67 " fill="none" stroke-width="1.6" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M839,73 C829,71 826,71 810,72 C824,66 827,65 835,57 C835,64 836,68 839,73 " fill="#000000" stroke="none" />
+<g transform="matrix( 0.7    0   -0  0.7 913 102)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="-120">The bus name and dimensions can be</tspan><tspan x="0" y="-80">spelled out explicitly.  However, it is</tspan><tspan x="0" y="-40">also valid to write "mynet" here, or</tspan><tspan x="0" y="0">nothing at all.</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7  49 1030)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">XCircuit bus notation tutorial&#8212;buses.ps</tspan>
+</text></g>
+</g>
+</svg>

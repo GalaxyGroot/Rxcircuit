@@ -1,0 +1,5 @@
+n int2 GND int2
+n int2 GND Vout
+r Vdd Vout
+r Vdd int2
+

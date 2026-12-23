@@ -1,0 +1,2 @@
+0	after_make	ok	1
+1	series	error	wrong # args: should be "xcircuit::undo [series <start|end>"

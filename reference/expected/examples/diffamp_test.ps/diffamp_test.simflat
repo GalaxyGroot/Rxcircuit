@@ -1,0 +1,27 @@
+| sim circuit "diffamp_test:1" from XCircuit v3.10 rev 46
+n ext11 ampl_test_3/int15 GND 0.18u 1u -1328 -192
+n ext11 ampl_test_3/ext19 GND 0.18u 1u -1152 -192
+p Voutp GND ampl_test_3/::halfamp_1/int6 0.18u 1u -16 0
+n ampl_test_3/int9 ampl_test_3/::halfamp_1/int4 GND 0.18u 1u -448 -256
+p int4 ampl_test_3/int12 ampl_test_3/::halfamp_1/int4
+p ampl_test_3/::halfamp_1/int6 ampl_test_3/::halfamp_1/int4 ampl_test_3/::halfamp_1/int4
+n ampl_test_3/::halfamp_1/int4 Voutp GND 0.18u 1u 128 -96
+p ampl_test_3/ext19 ampl_test_3/::halfamp_1/int6 Vdd 0.18u 1u -16 320
+p ampl_test_3/ext19 Voutp Vdd 0.18u 1u 128 320
+p ampl_test_3/int15 ampl_test_3/int15 Vdd 0.18u 1u -1328 384
+p ampl_test_3/ext19 ampl_test_3/ext19 Vdd 0.18u 1u -1152 224
+p Voutm GND ampl_test_3/::halfamp_2/int6 0.18u 1u -16 0
+n ampl_test_3/int9 ampl_test_3/::halfamp_2/int4 GND 0.18u 1u -448 -256
+p Vinse ampl_test_3/int12 ampl_test_3/::halfamp_2/int4
+p ampl_test_3/::halfamp_2/int6 ampl_test_3/::halfamp_2/int4 ampl_test_3/::halfamp_2/int4
+n ampl_test_3/::halfamp_2/int4 Voutm GND 0.18u 1u 128 -96
+p ampl_test_3/ext19 ampl_test_3/::halfamp_2/int6 Vdd 0.18u 1u -16 320
+p ampl_test_3/ext19 Voutm Vdd 0.18u 1u 128 320
+r ampl_test_3/Vcmin Voutm
+p ampl_test_3/int15 ampl_test_3/int10 Vdd 0.18u 1u 752 384
+p int4 ampl_test_3/int10 ampl_test_3/int8
+p ampl_test_3/Vcmin ampl_test_3/int10 ampl_test_3/int9
+n ampl_test_3/int9 ampl_test_3/int9 GND 0.18u 1u 640 -352
+n ampl_test_3/int8 ampl_test_3/int8 GND 0.18u 1u 864 -352
+r Voutp ampl_test_3/Vcmin
+p ampl_test_3/int15 ampl_test_3/int12 Vdd 0.18u 1u -256 384

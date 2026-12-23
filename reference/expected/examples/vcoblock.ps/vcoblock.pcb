@@ -1,0 +1,8 @@
+int1        X_1/analog::source_1-ext2   analog::diode_2-d.p   \
+              analog::diode_1-d.p   
+int2        Q_3-B   Q_2-C   Q_2-B   analog::diode_1-d.m   
+GND         Q_1-E   C_1-b   
+int6        X_1/analog::source_1-ext1   
+int3        Q_3-C   C_1-t   analog::diode_2-d.m   
+int10       Q_1-B   
+int4        Q_3-E   Q_2-E   Q_1-C   

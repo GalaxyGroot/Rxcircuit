@@ -1,0 +1,7 @@
+*SPICE circuit <params> from XCircuit v3.10 rev 46
+
+R1 ext4 GND 220
+R2 Vdd GND 4.7k
+R3 Vdd GND 1.0k
+
+.end

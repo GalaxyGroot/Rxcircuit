@@ -1,0 +1,4 @@
+0	offset	error	handle is identified by leading H and hexidecimal value only
+1	selected_kw	ok	2
+2	by_handle	ok	2
+3	nothing	error	handle is identified by leading H and hexidecimal value only

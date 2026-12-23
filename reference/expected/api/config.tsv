@@ -1,0 +1,9 @@
+0	grid	ok	true
+1	snap	ok	true
+2	axis	ok	true
+3	coordstyle	ok	internal units
+4	buschar	ok	\(
+5	manhattan	ok	false
+6	fontnames_n	ok	0
+7	set_grid	ok	false
+8	bad	error	bad option "nosuchoption": must be axis, axes, grid, snap, bbox, editinplace, pinpositions, pinattach, clipmasks, boxedit, pathedit, linewidth, colorscheme, coordstyle, drawingscale, manhattan, centering, filter, buschar, backup, search, focus, init, delete, windownames, hold, database, suspend, technologies, fontnames, or debug

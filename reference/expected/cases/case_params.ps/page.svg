@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="params" width="2.52in" height="2.63in"  viewBox="-6 -6 489 511">
+<desc>
+XCircuit Version 3.10
+File "/out/cases/case_params.ps/.input/case_params.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M42,189 L42,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M42,317 L42,289 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M42,289 L56,283 28,271 56,259 28,247 56,235 28,223 42,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11  74 285)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11  10 269)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M242,189 L242,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M242,317 L242,289 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M242,289 L256,283 228,271 256,259 228,247 256,235 228,223 242,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11 274 285)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">4.7<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="81" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11 210 269)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M442,189 L442,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M442,317 L442,289 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M442,289 L456,283 428,271 456,259 428,247 456,235 428,223 442,217 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11 474 285)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">220<tspan dx="7"></tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="85" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix(-1.90928e-11 -0.7  0.7 -1.90928e-11 410 269)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M42,189 L42,125 242,125 242,189 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M242,317 L242,381 442,381 442,317 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M42,61 L42,29 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M10,29 L74,29 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9  42  23)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-36" y="0">Vdd</tspan>
+</text></g>
+<path d="M42,125 L42,61 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M442,445 L442,477 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M410,477 L474,477 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M424,491 L460,491 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M438,505 L446,505 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M442,317 L442,445 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M42,317 L42,381 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M42,381 L42,413 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M10,413 L74,413 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M24,427 L60,427 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M38,441 L46,441 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+</g>
+</svg>

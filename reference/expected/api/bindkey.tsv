@@ -1,0 +1,4 @@
+0	lookup_key	ok	Rotate
+1	lookup_func	ok	r, R, o, O
+2	bind_new	ok	Zoom In
+3	bad_function	ok	

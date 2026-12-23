@@ -1,0 +1,7 @@
+library_list: 
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: digital
+technology_match: basename
+technology_objects: nand nor invert and or buffer xor xnor 5V battery passtrans LED

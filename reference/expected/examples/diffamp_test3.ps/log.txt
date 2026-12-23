@@ -1,0 +1,51 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Error: parameter value 387 cannot be parsed!
+Error: parameter value 1.2 cannot be parsed!
+Error: parameter value 21 cannot be parsed!
+Error: parameter value 3 cannot be parsed!
+Error: parameter value 21 cannot be parsed!
+Error: parameter value 3 cannot be parsed!
+Error: parameter value 21 cannot be parsed!
+Error: parameter value 3 cannot be parsed!
+Error: parameter value 21 cannot be parsed!
+Error: parameter value 16.5 cannot be parsed!
+Error: parameter value 21 cannot be parsed!
+Error: parameter value 16.5 cannot be parsed!
+Loaded file: /out/examples/diffamp_test3.ps/.input/diffamp_test3.ps (2 pages)
+File /out/examples/diffamp_test3.ps/.input/diffamp_test3.ps saved (2 pages).
+Saved page as SVG format file "/out/examples/diffamp_test3.ps/page.svg"
+spice netlist saved as diffamp_test.spice
+flatspice netlist saved as diffamp_test.spiceflat
+sim netlist saved as diffamp_test.sim
+flatsim netlist saved as diffamp_test.simflat
+pcb netlist saved as diffamp_test.pcb
+Saved page as SVG format file "/out/examples/diffamp_test3.ps/page@2.svg"
+spice netlist saved as ampl_test.spice
+flatspice netlist saved as ampl_test.spiceflat
+sim netlist saved as ampl_test.sim
+flatsim netlist saved as ampl_test.simflat
+pcb netlist saved as ampl_test.pcb

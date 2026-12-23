@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="border" width="7.5in" height="10in"  viewBox="-6 -6 1446 1926">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/border.ps/.input/border.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M96,24 L96,0 1344,0 1344,24 z" fill="#7d7d7d" stroke="none" />
+<path d="M0,1824 L0,96 24,96 24,1824 z" fill="#7d7d7d" stroke="none" />
+<path d="M1416,96 L1416,1824 1440,1824 1440,96 z" fill="#7d7d7d" stroke="none" />
+<path d="M0,1825 L0,1824 C0,1877 43,1920 96,1920 L96,1896 C57,1896 24,1863 24,1824 z" fill="#7d7d7d" stroke="none" />
+<path d="M0,96 C0,43 43,0 96,0 L96,24 C57,24 24,57 24,96 z" fill="#7d7d7d" stroke="none" />
+<path d="M1440,1824 C1440,1877 1397,1920 1344,1920 L1344,1896 C1383,1896 1416,1863 1416,1824 z" fill="#7d7d7d" stroke="none" />
+<path d="M1440,96 C1440,43 1397,0 1344,0 L1344,24 C1383,24 1416,57 1416,96 z" fill="#7d7d7d" stroke="none" />
+<path d="M1344,1920 L1344,1896 96,1896 96,1920 z" fill="#7d7d7d" stroke="none" />
+<path d="M96,0 L1344,0 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,24 L1344,24 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1416,96 L1416,1824 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1416,96 A72,72 0 0,0 1344,24 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1440,96 A96,96 0 0,0 1344,0 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1440,96 L1440,1824 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1344,1896 A72,72 0 0,0 1416,1824 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1344,1920 A96,96 0 0,0 1440,1824 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,24 A72,72 0 0,0 24,96 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,0 A96,96 0 0,0 0,96 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M24,96 L24,1824 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M0,96 L0,1824 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,1920 L1344,1920 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,1896 L1344,1896 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M24,1824 A72,72 0 0,0 96,1896 " fill="none" stroke-width="4" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M0,1824 A96,96 0 0,0 96,1920 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+</g>
+</svg>

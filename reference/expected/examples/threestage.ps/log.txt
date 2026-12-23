@@ -1,0 +1,39 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Loaded file: /out/examples/threestage.ps/.input/threestage.ps (2 pages)
+File /out/examples/threestage.ps/.input/threestage.ps saved (2 pages).
+Saved page as SVG format file "/out/examples/threestage.ps/page.svg"
+spice netlist saved as threestage.spice
+flatspice netlist saved as threestage.spiceflat
+sim netlist saved as threestage.sim
+flatsim netlist saved as threestage.simflat
+pcb netlist saved as threestage.pcb
+Saved page as SVG format file "/out/examples/threestage.ps/page@2.svg"
+spice netlist saved as samp.spice
+flatspice netlist saved as samp.spiceflat
+sim netlist saved as samp.sim
+flatsim netlist saved as samp.simflat
+pcb netlist saved as samp.pcb

@@ -1,0 +1,199 @@
+### dict 0: dict create a 1 b 2
+dict create a 1 b 2
+>>>
+rc=0 a 1 b 2
+
+### dict 1: dict create a 1 a 2
+dict create a 1 a 2
+>>>
+rc=0 a 2
+
+### dict 2: dict create
+dict create
+>>>
+rc=0 
+
+### dict 3: dict get {a 1 b 2} b
+dict get {a 1 b 2} b
+>>>
+rc=0 2
+
+### dict 4: dict get {a 1 b 2} z
+dict get {a 1 b 2} z
+>>>
+rc=1 key "z" not known in dictionary
+
+### dict 5: dict get {a {x 1 y 2}} a y
+dict get {a {x 1 y 2}} a y
+>>>
+rc=0 2
+
+### dict 6: dict get {a 1 b 2}
+dict get {a 1 b 2}
+>>>
+rc=0 a 1 b 2
+
+### dict 7: dict get {a 1 a 2}
+dict get {a 1 a 2}
+>>>
+rc=0 a 2
+
+### dict 8: dict exists {a 1} a
+dict exists {a 1} a
+>>>
+rc=0 1
+
+### dict 9: dict exists {a 1} b
+dict exists {a 1} b
+>>>
+rc=0 0
+
+### dict 10: dict exists {a {b 1}} a b
+dict exists {a {b 1}} a b
+>>>
+rc=0 1
+
+### dict 11: dict exists {a {b 1}} a c
+dict exists {a {b 1}} a c
+>>>
+rc=0 0
+
+### dict 12: dict keys {a 1 b 2 c 3}
+dict keys {a 1 b 2 c 3}
+>>>
+rc=0 a b c
+
+### dict 13: dict keys {apple 1 banana 2 avocado 3} a*
+dict keys {apple 1 banana 2 avocado 3} a*
+>>>
+rc=0 apple avocado
+
+### dict 14: dict values {a 1 b 2}
+dict values {a 1 b 2}
+>>>
+rc=0 1 2
+
+### dict 15: dict size {a 1 b 2}
+dict size {a 1 b 2}
+>>>
+rc=0 2
+
+### dict 16: dict size {}
+dict size {}
+>>>
+rc=0 0
+
+### dict 17: dict merge {a 1 b 2} {b 3 c 4}
+dict merge {a 1 b 2} {b 3 c 4}
+>>>
+rc=0 a 1 b 3 c 4
+
+### dict 18: dict remove {a 1 b 2 c 3} b
+dict remove {a 1 b 2 c 3} b
+>>>
+rc=0 a 1 c 3
+
+### dict 19: dict remove {a 1} z
+dict remove {a 1} z
+>>>
+rc=0 a 1
+
+### dict 20: dict replace {a 1 b 2} b 3 c 4
+dict replace {a 1 b 2} b 3 c 4
+>>>
+rc=0 a 1 b 3 c 4
+
+### dict 21: dict filter {a 1 b 2 ab 3} key a*
+dict filter {a 1 b 2 ab 3} key a*
+>>>
+rc=0 a 1 ab 3
+
+### dict 22: dict filter {a 1 b 2 c 3} value {[23]}
+dict filter {a 1 b 2 c 3} value {[23]}
+>>>
+rc=0 b 2 c 3
+
+### dict 23: dict get {a 1 b} a
+dict get {a 1 b} a
+>>>
+rc=1 missing value to go with key
+
+### dict 24: dict frob {} [manual]
+dict frob {}
+>>>
+rc=1 unknown or ambiguous subcommand "frob": must be append, create, exists, filter, for, get, incr, info, keys, lappend, map, merge, remove, replace, set, size, unset, update, values, or with
+
+### dict 25: dict get {a "x y" b {}} a
+dict get {a "x y" b {}} a
+>>>
+rc=0 x y
+
+### dict set
+dict set d a 1; dict set d b 2; dict set d a 3; set d
+>>>
+rc=0 a 3 b 2
+
+### dict set nested
+dict set d x y 1; dict set d x z 2; set d
+>>>
+rc=0 x {y 1 z 2}
+
+### dict unset
+set d {a 1 b 2}; dict unset d a; set d
+>>>
+rc=0 b 2
+
+### dict unset nested
+set d {a {x 1 y 2}}; dict unset d a x; set d
+>>>
+rc=0 a {y 2}
+
+### dict append lappend incr
+set d {}; dict append d s ab; dict append d s cd; dict lappend d l x; dict lappend d l "y z"; dict incr d n; dict incr d n 5; set d
+>>>
+rc=0 s abcd l {x {y z}} n 6
+
+### dict for
+set r {}; dict for {k v} {a 1 b 2} { lappend r $k=$v }; set r
+>>>
+rc=0 a=1 b=2
+
+### dict for break
+set r {}; dict for {k v} {a 1 b 2 c 3} { if {$k eq "b"} break; lappend r $k }; set r
+>>>
+rc=0 a
+
+### dict map [v90]
+dict map {k v} {a 1 b 2} { expr {$v * 10} }
+>>>
+rc=0 a 10 b 20
+
+### dict filter script
+dict filter {a 1 b 2 c 3} script {k v} { expr {$v > 1} }
+>>>
+rc=0 b 2 c 3
+
+### dict with
+set d {x 1 y 2}; dict with d { set z [expr {$x + $y}]; set x 10 }; list $z $d
+>>>
+rc=0 3 {x 10 y 2}
+
+### dict update
+set d {a 1 b 2}; dict update d a va b vb { set va 100; unset vb }; set d
+>>>
+rc=0 a 100
+
+### dict order preserved
+dict keys [dict create z 1 a 2 m 3]
+>>>
+rc=0 z a m
+
+### dict odd
+dict size {a 1 b}
+>>>
+rc=1 missing value to go with key
+
+### dict incr bad
+set d {a x}; dict incr d a
+>>>
+rc=1 expected integer but got "x"

@@ -1,0 +1,6 @@
+p Out Vdd ext9 0.18u 1u -288 256
+p Out Vdd Out 0.18u 1u -64 256
+n Bias GND int5
+n V2 int5 Out 0.18u 1u -64 128
+n V1 ext9 int5 0.18u 1u -288 128
+

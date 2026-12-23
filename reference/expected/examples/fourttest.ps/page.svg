@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="fourttest" width="3.5in" height="3.13in"  viewBox="-6 -6 550 607">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/fourttest.ps/.input/fourttest.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M96,285 L160,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M128,349 L128,313 96,313 96,257 128,257 128,221 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M84,313 L84,257 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M84,285 L64,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 144 301)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="26">W<tspan x="40">=1u</tspan></tspan><tspan x="0" y="66"><tspan dx="7">L</tspan><tspan x="40">=0.18u</tspan></tspan><tspan x="0" y="106">M<tspan x="40"></tspan><tspan x="40">=1</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 144 241)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">M?</tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 144 261)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">nfet</tspan>
+</text></g>
+<path d="M384,285 L320,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,221 L352,257 384,257 384,313 352,313 352,349 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M396,257 L396,313 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M396,285 L416,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 336 269)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-156" y="-80">W<tspan x="-116">=1u</tspan></tspan><tspan x="-156" y="-40"><tspan dx="7">L</tspan><tspan x="-116">=0.18u</tspan></tspan><tspan x="-156" y="0">M<tspan x="-116"></tspan><tspan x="-116">=1</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 336 329)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-60" y="14">M?</tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 336 309)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-64" y="13">nfet</tspan>
+</text></g>
+<path d="M160,285 L320,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,285 L160,349 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M128,349 L352,349 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="160" cy="285" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="160" cy="349" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="240" cy="349" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M240,349 L240,413 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M240,541 L240,505 208,505 208,449 240,449 240,413 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M196,505 L196,449 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M196,477 L176,477 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M240,541 L240,573 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M208,573 L272,573 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M222,587 L258,587 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M236,601 L244,601 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M64,285 L0,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M416,285 L480,285 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M176,477 L112,477 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 112 477)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-87" y="13">Bias</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 285)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-54" y="13">V1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 480 285)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="10" y="13">V2</tspan>
+</text></g>
+<path d="M320,157 L384,157 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M308,129 L308,185 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M292,157 L288,157 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,93 L352,129 320,129 320,185 352,185 352,221 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="300" cy="157" rx="8" ry="8" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 368 141)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="-80">W<tspan x="40">=1u</tspan></tspan><tspan x="0" y="-40"><tspan dx="7">L</tspan><tspan x="40">=0.18u</tspan></tspan><tspan x="0" y="0">M<tspan dx="7">=</tspan><tspan dx="7">1</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 368 201)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="28">M?</tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 368 181)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="26">pfet</tspan>
+</text></g>
+<path d="M160,157 L96,157 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M172,129 L172,185 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M188,157 L192,157 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M128,93 L128,129 160,129 160,185 128,185 128,221 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="180" cy="157" rx="8" ry="8" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 112 141)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-156" y="-80">W<tspan x="-116">=1u</tspan></tspan><tspan x="-156" y="-40"><tspan dx="7">L</tspan><tspan x="-116">=0.18u</tspan></tspan><tspan x="-156" y="0">M<tspan dx="7">=</tspan><tspan dx="7">1</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 112 201)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-60" y="28">M?</tspan>
+</text></g>
+<g transform="matrix( 0.7 -5.4551e-12 5.4551e-12  0.7 112 181)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-66" y="26">pfet</tspan>
+</text></g>
+<path d="M96,157 L96,93 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M384,157 L384,93 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M96,93 L384,93 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="352" cy="93" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="128" cy="93" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="240" cy="93" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M240,93 L240,61 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M240,61 L240,29 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M208,29 L272,29 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9 240  23)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-36" y="0">Vdd</tspan>
+</text></g>
+<path d="M192,157 L288,157 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M240,157 L240,221 352,221 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,221 L544,221 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 544 221)" fill="#ff0000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="10" y="13">Out</tspan>
+</text></g>
+<ellipse cx="240" cy="157" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="352" cy="221" rx="6" ry="6" fill="#000000" stroke="none" />
+</g>
+</svg>

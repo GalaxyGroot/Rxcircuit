@@ -1,0 +1,12 @@
+*SPICE circuit <vcoblock> from XCircuit v3.10 rev 46
+
+.subckt analog::isource i.m i.p
+.ends
+
+X1 int1 int6 analog::isource
+C1 int3 GND 1.0P
+Q1 int4 int10 GND npn
+Q2 int2 int2 int4 npn
+Q3 int3 int2 int4 npn
+
+.end

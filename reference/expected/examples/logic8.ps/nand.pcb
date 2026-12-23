@@ -1,0 +1,6 @@
+ext13       M_3-D   M_2-S   
+GND         M_3-S   
+Vdd         M_4-S   M_1-S   
+Out         M_4-D   M_2-D   M_1-D   
+In.1        M_2-G   M_1-G   
+In.2        M_4-G   M_3-G   

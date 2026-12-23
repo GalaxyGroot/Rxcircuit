@@ -1,0 +1,9 @@
+page_filename: /out/examples/prelude.ps/.input/prelude.ps
+page_label: prelude
+page_bbox: {239 96} {3840 4862}
+page_size: 8.472222328186035 x 10.98611068725586 in
+page_scale: 0.4000000059604645
+page_orientation: 0
+page_encapsulation: full
+page_links: 1
+page_list: 1

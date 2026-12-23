@@ -1,0 +1,7 @@
+0	make	ok	{0 0} {100 0} {100 100}
+1	make_box	ok	{0 0} {50 0} {50 50} {0 50}
+2	number	ok	2
+3	wrong_count	error	wrong # args: should be "xcircuit::polygon N {x1 y1}...{xN yN}"
+4	box_bad	error	Box must have 2 or 4 points
+5	bad_point	ok	<h1>
+6	border	ok	solid unclosed 1.0

@@ -1,0 +1,7 @@
+0	write_bad	ok	
+1	write_noargs	error	wrong # args: should be "xcircuit::netlist write format [extension] [spice_end] [-option]"
+2	write_spice	ok	1
+3	make	ok	globals {{{Font Times-Roman} {Text Vdd}} -1 {{Font Times-Roman} {Text GND}} -2} circuit {{name analog::nmos handle <h1> ports {3 3 2 2 1 1} devices {{{{Font Times-Roman} {Text {spice:M%i %pD %pG %pS GND nmos}}} {{Font Times-Roman} {Text {sim:n %pG %pS %pD}}}}} nets {3 {{Font Times-Roman} {Text D}} 2 {{Font Times-Roman} {Text S}} 1 {{Font Times-Roman} {Text G}}}} {name analog::pmos handle <h2> ports {3 3 2 2 1 1} devices {{{{Font Times-Roman} {Text {spice:M%i %pD %pG %pS Vdd pmos}}} {{Font Times-Roman} {Text {sim:p %pG %pS %pD}}}}} nets {3 {{Font Times-Roman} {Text G}} 2 {{Font Times-Roman} {Text D}} 1 {{Font Times-Roman} {Text S}}}} {name inv handle <h3> calls {{name analog::nmos ports {3 4 2 -2 1 3}} {name analog::pmos ports {3 3 2 4 1 -1}}} devices {{} {}} nets {4 {{Font Helvetica} {Text out}} 3 {{Font Helvetica} {Text in}}}}}
+4	parse_spice	ok	
+5	autonumber	ok	
+6	bad_option	error	bad option "nosuchoption": must be write, highlight, unhighlight, goto, get, select, parse, position, make, connect, unconnect, autonumber, ratsnest, or update

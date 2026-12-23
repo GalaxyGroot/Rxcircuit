@@ -1,0 +1,5 @@
+*SPICE (flattened) circuit "analog2" from XCircuit v3.10 rev 46
+
+R1 int1 ext3 1.0K
+C1 int1 GND 1.0P
+.end

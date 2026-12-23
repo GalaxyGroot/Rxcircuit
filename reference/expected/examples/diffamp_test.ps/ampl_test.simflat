@@ -1,0 +1,27 @@
+| sim circuit "ampl_test" from XCircuit v3.10 rev 46
+n Vbias int15 GND 0.18u 1u -1328 -192
+n Vbias ext19 GND 0.18u 1u -1152 -192
+p Voutp GND ::halfamp_1/int6 0.18u 1u -16 0
+n int9 ::halfamp_1/int4 GND 0.18u 1u -448 -256
+p Vinp int12 ::halfamp_1/int4
+p ::halfamp_1/int6 ::halfamp_1/int4 ::halfamp_1/int4
+n ::halfamp_1/int4 Voutp GND 0.18u 1u 128 -96
+p ext19 ::halfamp_1/int6 Vdd 0.18u 1u -16 320
+p ext19 Voutp Vdd 0.18u 1u 128 320
+p int15 int15 Vdd 0.18u 1u -1328 384
+p ext19 ext19 Vdd 0.18u 1u -1152 224
+p Voutn GND ::halfamp_2/int6 0.18u 1u -16 0
+n int9 ::halfamp_2/int4 GND 0.18u 1u -448 -256
+p Vinn int12 ::halfamp_2/int4
+p ::halfamp_2/int6 ::halfamp_2/int4 ::halfamp_2/int4
+n ::halfamp_2/int4 Voutn GND 0.18u 1u 128 -96
+p ext19 ::halfamp_2/int6 Vdd 0.18u 1u -16 320
+p ext19 Voutn Vdd 0.18u 1u 128 320
+r Vcmin Voutn
+p int15 int10 Vdd 0.18u 1u 752 384
+p Vcmref int10 int8
+p Vcmin int10 int9
+n int9 int9 GND 0.18u 1u 640 -352
+n int8 int8 GND 0.18u 1u 864 -352
+r Voutp Vcmin
+p int15 int12 Vdd 0.18u 1u -256 384

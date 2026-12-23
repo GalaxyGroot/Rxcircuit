@@ -1,0 +1,6 @@
+0	get_default	ok	transparent unfilled
+1	solid	ok	transparent unfilled
+2	percent	ok	transparent unfilled
+3	opaque	ok	transparent unfilled
+4	unfilled	ok	transparent unfilled
+5	bad	error	Fill value should be 0 to 100

@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rxc-geom",
+    "crates/rxc-model",
+    "crates/rxc-text",
+    "crates/rxc-format",
+    "crates/rxc-render",
+    "crates/rxc-netlist",
+    "crates/rxc-engine",
+    "crates/rxc-tcl",
+    "crates/rxc-script",
+    "crates/rxc-mcp",
+    "crates/rxc-ui",
+    "crates/rxc-cli",
+    "xtask",
+]
+default-members = ["crates/rxc-cli"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+rxc-geom = { path = "crates/rxc-geom" }
+rxc-model = { path = "crates/rxc-model" }
+rxc-text = { path = "crates/rxc-text" }
+rxc-format = { path = "crates/rxc-format" }
+rxc-render = { path = "crates/rxc-render" }
+rxc-netlist = { path = "crates/rxc-netlist" }
+rxc-engine = { path = "crates/rxc-engine" }
+rxc-tcl = { path = "crates/rxc-tcl" }
+rxc-script = { path = "crates/rxc-script" }
+rxc-mcp = { path = "crates/rxc-mcp" }
+rxc-ui = { path = "crates/rxc-ui" }
+# third-party (reviewed in `cargo xtask licences`)
+pdf-writer = "0.16"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+# the macOS menu bar (rxc-ui, macOS only)
+muda = { version = "0.22", default-features = false }
+# macOS window behaviour (already used by muda): dialogs are windows, not tabs
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
+# the shell terminal window (rxc-ui, native only): terminal emulation and the PTY
+alacritty_terminal = { version = "0.26", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+field_reassign_with_default = "allow"
+too_many_arguments = "allow"
+# Ported C switch statements keep their shape
+collapsible_match = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2

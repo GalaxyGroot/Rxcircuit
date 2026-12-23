@@ -1,0 +1,25 @@
+start	ok	3.10
+key:r	ok	Rotate
+key:R	ok	Rotate
+key:o	ok	Rotate
+key:O	ok	Rotate
+key:x	ok	Unselect
+key:X	ok	Exchange
+key:d	ok	Delete, Delete Point
+key:D	ok	Library Delete
+key:c	ok	Copy, Library Copy
+key:C	ok	Library Duplicate
+key:e	ok	Edit, Library Edit, Next Point
+key:E	ok	Library Edit
+key:Control_l	ok	<unbound>
+key:Return	ok	Text Return
+key:space	ok	Redraw
+func:Rotate	ok	r, R, o, O
+func:Delete	ok	d, Delete
+func:Copy	ok	c
+func:Edit	ok	e
+func:Redraw	ok	Undo, Redo, space
+func:Zoom In	ok	Z
+func:Zoom Out	ok	z
+func:Pan	ok	Down, Up, Right, Left, p
+func:Text Return	ok	Shift_Button1, Button2, Button1, Return

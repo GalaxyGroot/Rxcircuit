@@ -1,0 +1,7 @@
+library_list: analoglib2::Capacitor analoglib2::Polarized analoglib2::Resistor analoglib2::Inductor analog::inductor analoglib2::Transformer analoglib2::Vsource analoglib2::Isource analoglib2::ACsource analoglib2::nMOS analoglib2::pMOS analoglib2::nMOS4 analoglib2::pMOS4 analoglib2::NPN analoglib2::PNP analoglib2::Diode
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 /out/libraries/analoglib2.lps/.input/analoglib2.lps analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: analoglib2
+technology_match: exact
+technology_objects: sinusoid Capacitor Polarized Resistor Inductor Transformer Vsource Isource ACsource nMOS pMOS nMOS4 pMOS4 NPN PNP Diode

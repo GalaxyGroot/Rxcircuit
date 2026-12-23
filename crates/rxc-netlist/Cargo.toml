@@ -1,0 +1,18 @@
+[package]
+name = "rxc-netlist"
+description = "Rxcircuit L3: connectivity and SPICE/sim/pcb netlists"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rxc-geom.workspace = true
+rxc-model.workspace = true
+rxc-text.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rxc-format.workspace = true

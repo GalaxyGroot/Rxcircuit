@@ -1,0 +1,28 @@
+dpi=100
+ghostscript=10.02.1
+rsvg-convert=2.58.0
+cases/case_bus.ps	ps_pages=1	svg_pages=1	ok
+cases/case_elements.ps	ps_pages=1	svg_pages=1	ok
+cases/case_globals.ps	ps_pages=1	svg_pages=1	ok
+cases/case_hier.ps	ps_pages=2	svg_pages=2	ok
+cases/case_multipage.ps	ps_pages=3	svg_pages=3	ok
+cases/case_pagesetup.ps	ps_pages=1	svg_pages=1	ok
+cases/case_params.ps	ps_pages=1	svg_pages=1	ok
+cases/case_text.ps	ps_pages=1	svg_pages=1	ok
+examples/FlareLED.ps	ps_pages=1	svg_pages=1	ok
+examples/USAflag.ps	ps_pages=1	svg_pages=1	ok
+examples/analog1.ps	ps_pages=1	svg_pages=1	ok
+examples/analog2.ps	ps_pages=1	svg_pages=1	ok
+examples/border.ps	ps_pages=1	svg_pages=1	ok
+examples/buses.ps	ps_pages=1	svg_pages=1	ok
+examples/diffamp_test.ps	ps_pages=2	svg_pages=2	ok
+examples/diffamp_test2.ps	ps_pages=2	svg_pages=2	ok
+examples/diffamp_test3.ps	ps_pages=2	svg_pages=2	ok
+examples/envelope.ps	ps_pages=1	svg_pages=1	ok
+examples/fourttest.ps	ps_pages=1	svg_pages=1	ok
+examples/logic8.ps	ps_pages=3	svg_pages=3	ok
+examples/prelude.ps	ps_pages=1	svg_pages=1	ok
+examples/threestage.ps	ps_pages=2	svg_pages=2	ok
+examples/vcoblock.ps	ps_pages=1	svg_pages=1	ok
+examples/xcclock.ps	ps_pages=1	svg_pages=1	ok
+total ps_png=33 svg_png=33 failed=0

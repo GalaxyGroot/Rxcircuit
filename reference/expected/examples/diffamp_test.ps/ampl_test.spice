@@ -1,0 +1,29 @@
+*SPICE circuit <ampl_test> from XCircuit v3.10 rev 46
+
+.subckt ::halfamp GND Vdd ext11 ext8 ext9 ext2 ext1 ext7
+M1 GND ext2 int6 avdd pfet W=1u L=0.18u M=1
+M2 int4 ext11 GND agnd nfet w=1u l=0.18u m=1
+M6 int4 ext7 ext9 ext8 pmos W=294 L=3
+M7 int4 int6 int4 int4 pmos W=73.2 L=35.2
+M3 ext2 int4 GND agnd nfet w=1u l=0.18u m=1
+M4 int6 ext1 Vdd avdd pfet W=1u L=0.18u M=1
+M5 ext2 ext1 Vdd avdd pfet W=1u L=0.18u M=1
+.ends
+
+.subckt ampl_test Vbias Vcmref Voutp Voutn Vinp Vinn
+M1 int15 Vbias GND agnd nfet w=1u l=0.18u m=1
+M2 ext19 Vbias GND agnd nfet w=1u l=0.18u m=1
+X1 GND Vdd int9 int12 int12 Voutp ext19 Vinp ::halfamp
+M3 int15 int15 Vdd avdd pfet W=1u L=0.18u M=1
+M4 ext19 ext19 Vdd avdd pfet W=1u L=0.18u M=1
+X2 GND Vdd int9 int12 int12 Voutn ext19 Vinn ::halfamp
+R1 Vcmin Voutn 1.0k
+M5 int10 int15 Vdd avdd pfet W=1u L=0.18u M=1
+M9 int8 Vcmref int10 int10 pmos W=126 L=1.2
+MA int9 Vcmin int10 int10 pmos W=126 L=1.2
+M6 int9 int9 GND agnd nfet w=1u l=0.18u m=1
+M7 int8 int8 GND agnd nfet w=1u l=0.18u m=1
+R2 Voutp Vcmin 1.0k
+M8 int12 int15 Vdd avdd pfet W=1u L=0.18u M=1
+
+.end

@@ -1,0 +1,19 @@
+| sim circuit "threestage" from XCircuit v3.10 rev 46
+c Output GND
+c int6 GND
+c int5 GND
+p samp_1/int6 Vdd samp_1/int6
+n Output samp_1/int5 Output
+n int6 samp_1/int5 samp_1/int6
+p samp_1/int6 Vdd Output
+n Bias GND samp_1/int5
+p samp_2/int6 Vdd samp_2/int6
+n int6 samp_2/int5 int6
+n int5 samp_2/int5 samp_2/int6
+p samp_2/int6 Vdd int6
+n Bias GND samp_2/int5
+p samp_3/int6 Vdd samp_3/int6
+n int5 samp_3/int5 int5
+n Input samp_3/int5 samp_3/int6
+p samp_3/int6 Vdd int5
+n Bias GND samp_3/int5

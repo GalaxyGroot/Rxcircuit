@@ -1,0 +1,26 @@
+NET1        X_3/X_2/M_3-G   X_3/X_2/M_7-S   X_3/X_2/M_7-D   X_3/X_2/M_7-B   \
+              X_3/X_2/M_6-D   X_3/X_2/M_2-D   
+NET2        X_3/X_2/M_4-D   X_3/X_2/M_7-G   X_3/X_2/M_1-S   
+NET3        X_3/X_1/M_3-G   X_3/X_1/M_7-S   X_3/X_1/M_7-D   X_3/X_1/M_7-B   \
+              X_3/X_1/M_6-D   X_3/X_1/M_2-D   
+NET4        X_3/X_1/M_4-D   X_3/X_1/M_7-G   X_3/X_1/M_1-S   
+Vdd         X_3/M_8-S   X_3/M_5-S   X_3/X_2/M_5-S   X_3/X_2/M_4-S   \
+              X_3/M_4-S   X_3/M_3-S   X_3/X_1/M_5-S   X_3/X_1/M_4-S   
+NET5        X_3/M_7-G   X_3/M_7-D   X_3/M_9-D   
+NET6        X_3/M_A-S   X_3/M_A-B   X_3/M_9-S   X_3/M_9-B   X_3/M_5-D   
+NET7        X_3/M_6-G   X_3/M_6-D   X_3/M_A-D   X_3/X_2/M_2-G   \
+              X_3/X_1/M_2-G   
+NET8        X_3/M_8-D   X_3/X_2/M_6-S   X_3/X_2/M_6-B   X_3/X_1/M_6-S   \
+              X_3/X_1/M_6-B   
+NET9        X_3/R2-2   X_3/M_A-G   X_3/R1-1   
+NET10       X_3/X_2/M_5-G   X_3/X_2/M_4-G   X_3/M_4-D   X_3/M_4-G   \
+              X_3/X_1/M_5-G   X_3/X_1/M_4-G   X_3/M_2-D   
+NET11       X_3/M_8-G   X_3/M_5-G   X_3/M_3-D   X_3/M_3-G   X_3/M_1-D   
+GND         X_3/M_7-S   X_3/M_6-S   X_3/X_2/M_3-S   X_3/X_2/M_2-S   \
+              X_3/X_2/M_1-D   X_3/X_1/M_3-S   X_3/X_1/M_2-S   \
+              X_3/X_1/M_1-D   X_3/M_2-S   X_3/M_1-S   X_2-v.m   X_1-v.m   
+ext11       X_3/M_2-G   X_3/M_1-G   X_2-v.p   
+int4        X_3/M_9-G   X_3/X_1/M_6-G   X_1-v.p   
+Vinse       X_3/X_2/M_6-G   
+Voutp       X_3/R2-1   X_3/X_1/M_5-D   X_3/X_1/M_3-D   X_3/X_1/M_1-G   
+Voutm       X_3/R1-2   X_3/X_2/M_5-D   X_3/X_2/M_3-D   X_3/X_2/M_1-G   

@@ -1,0 +1,3 @@
+0	noargs	error	wrong # args: should be "xcircuit::flip [selected | <element_handle>] <option>"
+1	horizontal	ok	-1.0
+2	bad	error	Error: options are horizontal or vertical

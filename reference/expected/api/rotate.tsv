@@ -1,0 +1,6 @@
+0	noargs	error	wrong # args: should be "xcircuit::rotate [selected | <element_handle>] <option>"
+1	inst_90	error	wrong # args: should be "rotate [selected | <element_handle>] <option>"
+2	selected_kw	ok	
+3	by_handle	ok	
+4	by_handle_pt	ok	
+5	bad	error	expected integer but got "sideways"

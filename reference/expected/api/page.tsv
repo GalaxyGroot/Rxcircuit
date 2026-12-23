@@ -1,0 +1,16 @@
+0	current	ok	1
+1	list	ok	1 2
+2	label	ok	inv
+3	by_number	ok	top
+4	by_name	ok	top
+5	filename	ok	fixture.ps
+6	size	ok	8.5 x 11.0 in
+7	scale	ok	1.0
+8	orientation	ok	0
+9	encapsulation	ok	full
+10	bbox	ok	{-160 -220} {96 221}
+11	links	ok	2
+12	goto_wrong_order	ok	inv
+13	goto_right_order	ok	top
+14	bad_page	error	Illegal page number: page does not exist
+15	make	ok	probepage

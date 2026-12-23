@@ -1,0 +1,18 @@
+*SPICE circuit <threestage> from XCircuit v3.10 rev 46
+
+.subckt samp bias out in.p in.m
+M1 int6 int6 Vdd Vdd pmos
+M2 out in.m int5 GND nmos
+M3 int6 in.p int5 GND nmos
+M4 out int6 Vdd Vdd pmos
+M5 int5 bias GND GND nmos
+.ends
+
+C1 Output GND 1.0P
+C2 int6 GND 1.0P
+C3 int5 GND 1.0P
+X1 Bias Output int6 Output samp
+X2 Bias int6 int5 int6 samp
+X3 Bias int5 Input int5 samp
+
+.end

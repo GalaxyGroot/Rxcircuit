@@ -1,0 +1,23 @@
+start	ok	3.10
+page_load	ok	1
+save_roundtrip	ok	
+svg	ok	
+netlist_spice	ok	
+netlist_spiceflat	ok	
+netlist_sim	ok	
+netlist_simflat	ok	
+netlist_pcb	ok	
+goto@2	ok	1
+svg@2	ok	
+netlist_spice@2	ok	
+netlist_spiceflat@2	ok	
+netlist_sim@2	ok	
+netlist_simflat@2	ok	
+netlist_pcb@2	ok	
+goto@3	ok	1
+svg@3	ok	
+netlist_spice@3	ok	
+netlist_spiceflat@3	ok	
+netlist_sim@3	ok	
+netlist_simflat@3	ok	
+netlist_pcb@3	ok	

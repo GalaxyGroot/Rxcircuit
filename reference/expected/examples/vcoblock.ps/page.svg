@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="vcoblock" width="6.3in" height="6.41in"  viewBox="-6 -6 726 738">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/vcoblock.ps/.input/vcoblock.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M352,160 L160,160 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M224,384 L288,384 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,384 L256,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,288 L160,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,256 L160,320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,256 L352,320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,448 L160,480 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,480 L352,480 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,480 L352,448 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,640 L256,672 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,32 L256,0 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M224,0 L288,0 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M544,224 L544,352 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M544,352 L656,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M656,288 L544,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,288 L544,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M552,264 L584,264 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M584,264 L584,312 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M600,312 L568,312 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M568,312 L568,264 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M672,288 L720,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M720,288 L720,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M320,576 L416,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M528,576 L720,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M144,656 L144,512 336,512 336,656 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<path d="M80,144 L80,32 320,32 320,144 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<path d="M400,656 L400,512 528,512 528,656 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<path d="M16,464 L16,320 368,320 368,464 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<path d="M0,672 L0,256 384,256 384,672 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<path d="M528,368 L528,112 688,112 688,368 z" fill="none" style="stroke-dasharray:1,4" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" stroke="#000000" />
+<ellipse cx="664" cy="288" rx="8" ry="8" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 432 352)" fill="#000000" >
+<text stroke="none" font-family="Times"  font-style="italic" font-size="40" ><tspan x="-26" y="13">C</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 208  80)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-128" y="0">Current</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 208 112)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-113" y="0">Source</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 144 384)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-128" y="0">Current</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 144 416)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-109" y="0">Mirror</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 256 592)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-112" y="0">Switch</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 464 640)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-67" y="0">Inverter</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 608 176)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-62" y="0">Schmitt</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8 608 208)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-64" y="0">Trigger</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8  16 544)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">Current</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8  16 576)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">Steering</tspan>
+</text></g>
+<g transform="matrix( 0.8    0   -0  0.8  16 608)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">Network</tspan>
+</text></g>
+<g transform="matrix(0.75    0   -0 0.75 608 144)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-74" y="0">Inverting</tspan>
+</text></g>
+<path d="M256,512 L256,480 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="256" cy="384" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="256" cy="480" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="160" cy="288" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="352" cy="288" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="480" cy="288" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="256" cy="160" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M304,384 L288,384 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M304,336 L304,432 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,336 L304,362 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,336 L352,320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,432 L304,406 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,432 L352,448 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M324,425 C335,426 338,427 352,432 C341,422 338,420 332,411 C330,417 328,421 324,425 " fill="#000000" stroke="none" />
+<path d="M208,384 L224,384 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M208,336 L208,432 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,336 L208,362 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,336 L160,320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,432 L208,406 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,432 L160,448 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M188,425 C177,426 174,427 160,432 C171,422 174,420 180,411 C182,417 184,421 188,425 " fill="#000000" stroke="none" />
+<path d="M304,576 L320,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M304,528 L304,624 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,528 L304,554 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,528 L256,512 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,624 L304,598 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,624 L256,640 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M284,617 C273,618 270,619 256,624 C267,614 270,612 276,603 C278,609 280,613 284,617 " fill="#000000" stroke="none" />
+<path d="M512,616 L512,536 440,576 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="432" cy="576" rx="8" ry="8" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M512,576 L528,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M424,576 L416,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M480,416 L480,358 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M480,288 L480,346 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M448,346 L512,346 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M510,364 A74,74 0 0,0 450,364 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="256" cy="96" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,64 L256,32 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,128 L256,160 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,76 L256,104 " fill="none" stroke-width="1.5" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M250,94 C254,102 254,104 256,116 C258,104 258,102 262,94 C258,95 254,95 250,94 " fill="#000000" stroke="none" />
+<path d="M334,192 L352,224 370,192 z" fill="#000000" stroke="none" />
+<path d="M352,160 L352,192 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M352,256 L352,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M334,224 L370,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M142,192 L160,224 178,192 z" fill="#000000" stroke="none" />
+<path d="M160,160 L160,192 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M160,256 L160,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M142,224 L178,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M256,672 L256,704 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M224,704 L288,704 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M238,718 L274,718 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M252,732 L260,732 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M480,416 L480,448 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M448,448 L512,448 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M462,462 L498,462 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M476,476 L484,476 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+</g>
+</svg>

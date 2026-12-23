@@ -1,0 +1,5 @@
+0	noargs	error	Usage: action <action_name> [<value>] | 
+1	unknown	ok	
+2	undo	ok	
+3	redo	ok	
+4	select_all	ok	0

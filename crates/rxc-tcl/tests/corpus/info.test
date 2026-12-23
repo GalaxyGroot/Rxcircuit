@@ -1,0 +1,372 @@
+### info exists
+set a 1; list [info exists a] [info exists nope] [info exists a(x)]
+>>>
+rc=0 1 0 0
+
+### info exists array
+set arr(k) 1; list [info exists arr] [info exists arr(k)] [info exists arr(z)]
+>>>
+rc=0 1 1 0
+
+### info body args
+proc f {x {y 2} args} { return $x }
+list [info args f] [info body f]
+>>>
+rc=0 {x y args} { return $x }
+
+### info default
+proc f {x {y 2}} {}
+list [info default f y v] $v [info default f x w] $w
+>>>
+rc=0 1 2 0 {}
+
+### info default bad
+proc f {x} {}
+info default f z v
+>>>
+rc=1 procedure "f" doesn't have an argument "z"
+
+### info body not proc
+info body set
+>>>
+rc=1 "set" isn't a procedure
+
+### info commands pattern [v85]
+lsort [info commands lr*]
+>>>
+rc=0 lrange lrepeat lreplace lreverse
+
+### info level 0 at top
+info level
+>>>
+rc=0 0
+
+### info vars locals
+proc f {a} { set b 1; global g; lsort [info vars] }
+set g 1; f 1
+>>>
+rc=0 a b g
+
+### info locals
+proc f {a} { set b 1; global g; lsort [info locals] }
+set g 1; f 1
+>>>
+rc=0 a b
+
+### info globals pattern
+set zzglob 1; info globals zzg*
+>>>
+rc=0 zzglob
+
+### info complete
+list [info complete {set a 1}] [info complete {set a \{}] [info complete "set a \[foo"] [info complete {"abc}]
+>>>
+rc=0 1 1 0 0
+
+### info patchlevel prefix [v85]
+string match 8.* [info patchlevel]
+>>>
+rc=0 1
+
+### info tclversion [manual]
+info tclversion
+>>>
+rc=0 8.6
+
+### package require Tcl [manual]
+package require Tcl
+>>>
+rc=0 8.6.13
+
+### package provide
+package provide mypkg 1.2
+list [package provide mypkg] [package require mypkg] [package present mypkg]
+>>>
+rc=0 1.2 1.2 1.2
+
+### package require missing
+package require nosuchpackage
+>>>
+rc=1 can't find package nosuchpackage
+
+### package vcompare
+list [package vcompare 1.2 1.10] [package vcompare 2.0 2] [package vsatisfies 8.6.1 8.5] [package vsatisfies 9.0 8.5]
+>>>
+rc=0 -1 0 1 0
+
+### package ifneeded
+package ifneeded lazy 1.0 {package provide lazy 1.0; set ::loaded yes}
+list [package require lazy] $::loaded
+>>>
+rc=0 1.0 yes
+
+### array set get
+array set a {x 1 y 2}; lsort [array names a]
+>>>
+rc=0 x y
+
+### array get sorted [v90]
+array set a {x 1 y 2}; lsort -stride 2 [array get a]
+>>>
+rc=0 x 1 y 2
+
+### array size exists
+array set a {x 1 y 2}; list [array size a] [array exists a] [array exists nope] [array size nope]
+>>>
+rc=0 2 1 0 0
+
+### array names pattern
+array set a {ab 1 ac 2 b 3}; lsort [array names a a*]
+>>>
+rc=0 ab ac
+
+### array unset
+array set a {ab 1 ac 2 b 3}; array unset a a*; array names a
+>>>
+rc=0 b
+
+### array unset whole
+array set a {x 1}; array unset a; info exists a
+>>>
+rc=0 0
+
+### array on scalar
+set s 1; array set s {a b}
+>>>
+rc=1 can't set "s(a)": variable isn't array
+
+### array odd list
+array set a {x}
+>>>
+rc=1 list must have an even number of elements
+
+### scalar as array
+set s 1; set s(x) 2
+>>>
+rc=1 can't set "s(x)": variable isn't array
+
+### array as scalar
+set a(x) 1; set a 2
+>>>
+rc=1 can't set "a": variable is array
+
+### read array as scalar
+set a(x) 1; set a
+>>>
+rc=1 can't read "a": variable is array
+
+### read missing element
+set a(x) 1; set a(y)
+>>>
+rc=1 can't read "a(y)": no such element in array
+
+### trace write [v90]
+proc tr {n1 n2 op} { lappend ::log "$n1 $n2 $op" }
+trace add variable tv write tr
+set tv 1; set tv 2
+set log
+>>>
+rc=0 {tv  write} {tv  write}
+
+### trace read
+proc tr {n1 n2 op} { lappend ::log "$op" ; uplevel 1 [list set $n1 changed] }
+trace add variable tv2 read tr
+set tv2 orig
+list [set tv2] $log
+>>>
+rc=0 changed read
+
+### trace unset
+proc tr {n1 n2 op} { lappend ::log "$n1 $op" }
+set tu 1
+trace add variable tu unset tr
+unset tu
+set log
+>>>
+rc=0 {tu unset}
+
+### trace array element
+proc tr {n1 n2 op} { lappend ::log "$n1 $n2 $op" }
+trace add variable ta write tr
+set ta(k) 1
+set log
+>>>
+rc=0 {ta k write}
+
+### trace info remove
+proc tr {args} {}
+trace add variable ti write tr
+set a [trace info variable ti]
+trace remove variable ti write tr
+list $a [trace info variable ti]
+>>>
+rc=0 {{write tr}} {}
+
+### trace old style [v85]
+proc tr {n1 n2 op} { lappend ::log $op }
+trace variable tov w tr
+set tov 1
+set log
+>>>
+rc=0 w
+
+### trace error
+proc tr {args} { error "no way" }
+trace add variable te write tr
+set te 1
+>>>
+rc=1 can't set "te": no way
+
+### after idle update
+set r {}
+after idle {lappend r idle}
+lappend r before
+update
+set r
+>>>
+rc=0 before idle
+
+### after cancel
+set r {}
+set id [after idle {lappend r x}]
+after cancel $id
+update
+set r
+>>>
+rc=0 
+
+### after timer vwait
+after 10 {set done 1}
+vwait done
+set done
+>>>
+rc=0 1
+
+### clock format gmt
+clock format 0 -format {%Y-%m-%d %H:%M:%S} -gmt 1
+>>>
+rc=0 1970-01-01 00:00:00
+
+### clock format fields
+clock format 86399 -format {%a %A %b %B %d %j %y %H %M %S %%} -gmt 1
+>>>
+rc=0 Thu Thursday Jan January 01 001 70 23 59 59 %
+
+### clock seconds is number
+string is integer [clock seconds]
+>>>
+rc=0 1
+
+### clock milliseconds is number
+string is wideinteger [clock milliseconds]
+>>>
+rc=0 1
+
+### file join split
+list [file join a b c] [file join a /b c] [file split /a/b/c] [file split a/b] [file join {}]
+>>>
+rc=0 a/b/c /b/c {/ a b c} {a b} {}
+
+### file dirname tail
+list [file dirname /a/b/c.txt] [file tail /a/b/c.txt] [file dirname c.txt] [file dirname /] [file tail /a/b/]
+>>>
+rc=0 /a/b c.txt . / b
+
+### file rootname extension
+list [file rootname a/b.tar.gz] [file extension a/b.tar.gz] [file extension a.b/c] [file extension .bashrc] [file rootname noext]
+>>>
+rc=0 a/b.tar .gz {} .bashrc noext
+
+### file exists missing
+file exists /definitely/not/here
+>>>
+rc=0 0
+
+### file pathtype
+list [file pathtype /a] [file pathtype a/b]
+>>>
+rc=0 absolute relative
+
+### open missing file
+open /definitely/not/here.txt
+>>>
+rc=1 couldn't open "/definitely/not/here.txt": no such file or directory
+
+### file write read roundtrip
+set f [open rt.txt w]; puts $f "line1"; puts -nonewline $f "line2"; close $f
+set f [open rt.txt]; set a [gets $f]; set b [gets $f]; set c [gets $f]; set e [eof $f]; close $f
+set f [open rt.txt]; set all [read $f]; close $f
+file delete rt.txt
+list $a $b $c $e $all [file exists rt.txt]
+>>>
+rc=0 line1 line2 {} 1 {line1
+line2} 0
+
+### gets with var
+set f [open g.txt w]; puts $f "abc"; close $f
+set f [open g.txt]; set n [gets $f line]; set n2 [gets $f line2]; close $f; file delete g.txt
+list $n $line $n2
+>>>
+rc=0 3 abc -1
+
+### file size mkdir
+file mkdir sub/dir
+set f [open sub/dir/x.txt w]; puts -nonewline $f 12345; close $f
+set r [list [file isdirectory sub/dir] [file isfile sub/dir/x.txt] [file size sub/dir/x.txt]]
+file delete -force sub
+lappend r [file exists sub]
+>>>
+rc=0 1 1 5 0
+
+### glob [v85]
+file mkdir gd
+foreach n {a.tcl b.tcl c.txt} { close [open gd/$n w] }
+set r [lsort [glob gd/*.tcl]]
+lappend r [lsort [glob -directory gd -tails *.t*]]
+lappend r [catch {glob gd/*.none} m] $m
+file delete -force gd
+set r
+>>>
+rc=0 gd/a.tcl gd/b.tcl {a.tcl b.tcl c.txt} 1 {no files matched glob pattern "gd/*.none"}
+
+### source file
+set f [open s.tcl w]; puts $f {set sourced [info script]; return fromsource}; close $f
+set r [source s.tcl]
+file delete s.tcl
+list $r $sourced
+>>>
+rc=0 fromsource s.tcl
+
+### puts to stdout
+puts hello; puts -nonewline world; puts stdout !
+>>>
+hello
+world!
+rc=0 
+
+### exec disabled [manual]
+catch {exec ls} m; set m
+>>>
+rc=0 exec is disabled
+
+### encoding system [manual]
+encoding system
+>>>
+rc=0 utf-8
+
+### tcl_platform
+info exists tcl_platform(platform)
+>>>
+rc=0 1
+
+### env array
+expr {[array size env] > 0}
+>>>
+rc=0 1
+
+### exit in catch [manual]
+puts -nonewline before
+catch {exit 3}
+puts after
+>>>
+before

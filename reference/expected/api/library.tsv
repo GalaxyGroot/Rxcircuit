@@ -1,0 +1,10 @@
+0	current	error	No current library.
+1	list	ok	::inv
+2	list_visible	ok	::inv
+3	directory	ok	Generic AnalogLib ASICedu {User Library}
+4	by_number	ok	Generic
+5	by_name	ok	1
+6	handle_obj	ok	0
+7	bad_option	error	No current library.
+8	load_missing	error	Error loading library. | 
+9	make	ok	Generic AnalogLib ASICedu probelib {User Library}

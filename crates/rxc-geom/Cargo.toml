@@ -1,0 +1,12 @@
+[package]
+name = "rxc-geom"
+description = "Rxcircuit L0: points, transforms, bounding boxes, splines, arcs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

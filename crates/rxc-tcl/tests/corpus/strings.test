@@ -1,0 +1,484 @@
+### string 0: string length "hello"
+string length "hello"
+>>>
+rc=0 5
+
+### string 1: string length ""
+string length ""
+>>>
+rc=0 0
+
+### string 2: string length "héllo"
+string length "héllo"
+>>>
+rc=0 5
+
+### string 3: string index abc 1
+string index abc 1
+>>>
+rc=0 b
+
+### string 4: string index abc end
+string index abc end
+>>>
+rc=0 c
+
+### string 5: string index abc 10
+string index abc 10
+>>>
+rc=0 
+
+### string 6: string range "hello world" 0 4
+string range "hello world" 0 4
+>>>
+rc=0 hello
+
+### string 7: string range "hello" 2 end
+string range "hello" 2 end
+>>>
+rc=0 llo
+
+### string 8: string range "hello" -3 1
+string range "hello" -3 1
+>>>
+rc=0 he
+
+### string 9: string range "hello" 3 1
+string range "hello" 3 1
+>>>
+rc=0 
+
+### string 10: string compare abc abd
+string compare abc abd
+>>>
+rc=0 -1
+
+### string 11: string compare abd abc
+string compare abd abc
+>>>
+rc=0 1
+
+### string 12: string compare abc abc
+string compare abc abc
+>>>
+rc=0 0
+
+### string 13: string compare -nocase ABC abc
+string compare -nocase ABC abc
+>>>
+rc=0 0
+
+### string 14: string compare -length 2 abc abd
+string compare -length 2 abc abd
+>>>
+rc=0 0
+
+### string 15: string equal abc abc
+string equal abc abc
+>>>
+rc=0 1
+
+### string 16: string equal -nocase ABC abc
+string equal -nocase ABC abc
+>>>
+rc=0 1
+
+### string 17: string equal a b
+string equal a b
+>>>
+rc=0 0
+
+### string 18: string first lo "hello lo"
+string first lo "hello lo"
+>>>
+rc=0 3
+
+### string 19: string first z hello
+string first z hello
+>>>
+rc=0 -1
+
+### string 20: string first l hello 3
+string first l hello 3
+>>>
+rc=0 3
+
+### string 21: string last l hello
+string last l hello
+>>>
+rc=0 3
+
+### string 22: string last l hello 2
+string last l hello 2
+>>>
+rc=0 2
+
+### string 23: string match "*.tcl" foo.tcl
+string match "*.tcl" foo.tcl
+>>>
+rc=0 1
+
+### string 24: string match {a?c} abc
+string match {a?c} abc
+>>>
+rc=0 1
+
+### string 25: string match {[a-c]*} beta
+string match {[a-c]*} beta
+>>>
+rc=0 1
+
+### string 26: string match -nocase "HE*" hello
+string match -nocase "HE*" hello
+>>>
+rc=0 1
+
+### string 27: string match {\*} *
+string match {\*} *
+>>>
+rc=0 1
+
+### string 28: string match "" ""
+string match "" ""
+>>>
+rc=0 1
+
+### string 29: string map {a 1 b 2} abcab
+string map {a 1 b 2} abcab
+>>>
+rc=0 12c12
+
+### string 30: string map {abc X ab Y} abcab
+string map {abc X ab Y} abcab
+>>>
+rc=0 XY
+
+### string 31: string map -nocase {A x} aAbA
+string map -nocase {A x} aAbA
+>>>
+rc=0 xxbx
+
+### string 32: string map {} abc
+string map {} abc
+>>>
+rc=0 abc
+
+### string 33: string map {a} abc
+string map {a} abc
+>>>
+rc=1 char map list unbalanced
+
+### string 34: string repeat ab 3
+string repeat ab 3
+>>>
+rc=0 ababab
+
+### string 35: string repeat x 0
+string repeat x 0
+>>>
+rc=0 
+
+### string 36: string replace hello 1 3 XY
+string replace hello 1 3 XY
+>>>
+rc=0 hXYo
+
+### string 37: string replace hello 1 3
+string replace hello 1 3
+>>>
+rc=0 ho
+
+### string 38: string replace hello 3 1 X
+string replace hello 3 1 X
+>>>
+rc=0 hello
+
+### string 39: string replace hello 10 12 X
+string replace hello 10 12 X
+>>>
+rc=0 hello
+
+### string 40: string reverse hello
+string reverse hello
+>>>
+rc=0 olleh
+
+### string 41: string tolower HeLLo
+string tolower HeLLo
+>>>
+rc=0 hello
+
+### string 42: string toupper hello
+string toupper hello
+>>>
+rc=0 HELLO
+
+### string 43: string totitle "hello WORLD"
+string totitle "hello WORLD"
+>>>
+rc=0 Hello world
+
+### string 44: string toupper hello 1 2
+string toupper hello 1 2
+>>>
+rc=0 hELlo
+
+### string 45: string trim "  hi  "
+string trim "  hi  "
+>>>
+rc=0 hi
+
+### string 46: string trim "xxhixx" x
+string trim "xxhixx" x
+>>>
+rc=0 hi
+
+### string 47: string trimleft "  hi  "
+string trimleft "  hi  "
+>>>
+rc=0 hi  
+
+### string 48: string trimright "  hi  "
+string trimright "  hi  "
+>>>
+rc=0   hi
+
+### string 49: string trim "\t\n hi \r\n"
+string trim "\t\n hi \r\n"
+>>>
+rc=0 hi
+
+### string 50: string wordstart "hello world" 7
+string wordstart "hello world" 7
+>>>
+rc=0 6
+
+### string 51: string wordend "hello world" 1
+string wordend "hello world" 1
+>>>
+rc=0 5
+
+### string 52: string is integer 42
+string is integer 42
+>>>
+rc=0 1
+
+### string 53: string is integer -42
+string is integer -42
+>>>
+rc=0 1
+
+### string 54: string is integer 4.2
+string is integer 4.2
+>>>
+rc=0 0
+
+### string 55: string is integer ""
+string is integer ""
+>>>
+rc=0 1
+
+### string 56: string is integer -strict ""
+string is integer -strict ""
+>>>
+rc=0 0
+
+### string 57: string is integer 0x1f
+string is integer 0x1f
+>>>
+rc=0 1
+
+### string 58: string is integer 9999999999 [v85]
+string is integer 9999999999
+>>>
+rc=0 0
+
+### string 59: string is wideinteger 9999999999
+string is wideinteger 9999999999
+>>>
+rc=0 1
+
+### string 60: string is double 4.2
+string is double 4.2
+>>>
+rc=0 1
+
+### string 61: string is double 1e5
+string is double 1e5
+>>>
+rc=0 1
+
+### string 62: string is double abc
+string is double abc
+>>>
+rc=0 0
+
+### string 63: string is alpha abc
+string is alpha abc
+>>>
+rc=0 1
+
+### string 64: string is alpha ab1
+string is alpha ab1
+>>>
+rc=0 0
+
+### string 65: string is alnum ab1
+string is alnum ab1
+>>>
+rc=0 1
+
+### string 66: string is digit 123
+string is digit 123
+>>>
+rc=0 1
+
+### string 67: string is space "  "
+string is space "  "
+>>>
+rc=0 1
+
+### string 68: string is upper ABC
+string is upper ABC
+>>>
+rc=0 1
+
+### string 69: string is lower abc
+string is lower abc
+>>>
+rc=0 1
+
+### string 70: string is boolean yes
+string is boolean yes
+>>>
+rc=0 1
+
+### string 71: string is boolean maybe
+string is boolean maybe
+>>>
+rc=0 0
+
+### string 72: string is true on
+string is true on
+>>>
+rc=0 1
+
+### string 73: string is false 0
+string is false 0
+>>>
+rc=0 1
+
+### string 74: string is list {a b c}
+string is list {a b c}
+>>>
+rc=0 1
+
+### string 75: string is list "a {b"
+string is list "a {b"
+>>>
+rc=0 0
+
+### string 76: string is xdigit ff0A
+string is xdigit ff0A
+>>>
+rc=0 1
+
+### string 77: string is wordchar ab_1
+string is wordchar ab_1
+>>>
+rc=0 1
+
+### string 78: string is punct !?
+string is punct !?
+>>>
+rc=0 1
+
+### string 79: string is ascii abc
+string is ascii abc
+>>>
+rc=0 1
+
+### string 80: string is control "\t"
+string is control "\t"
+>>>
+rc=0 1
+
+### string 81: string is print abc
+string is print abc
+>>>
+rc=0 1
+
+### string 82: string is graph "a b"
+string is graph "a b"
+>>>
+rc=0 0
+
+### string 83: string is alpha -failindex i ab1c
+string is alpha -failindex i ab1c
+>>>
+rc=0 0
+
+### string 84: string is nosuch x [manual]
+string is nosuch x
+>>>
+rc=1 bad class "nosuch": must be alnum, alpha, ascii, control, boolean, digit, double, entier, false, graph, integer, list, lower, print, punct, space, true, upper, wideinteger, wordchar, or xdigit
+
+### string 85: string bytelength héllo [v85]
+string bytelength héllo
+>>>
+rc=0 6
+
+### string 86: string first "" abc
+string first "" abc
+>>>
+rc=0 -1
+
+### string 87: string foo [manual]
+string foo
+>>>
+rc=1 unknown or ambiguous subcommand "foo": must be bytelength, cat, compare, equal, first, index, is, last, length, map, match, range, repeat, replace, reverse, tolower, totitle, toupper, trim, trimleft, trimright, wordend, or wordstart
+
+### string 88: string len abc
+string len abc
+>>>
+rc=0 3
+
+### string 89: string cat a b c [v90]
+string cat a b c
+>>>
+rc=0 abc
+
+### string 90: string is entier 123456789012345678901234567890 [v90]
+string is entier 123456789012345678901234567890
+>>>
+rc=0 1
+
+### string is failindex var
+string is alpha -failindex i ab1c; set i
+>>>
+rc=0 2
+
+### string map overlapping
+string map {aa X a Y} aaa
+>>>
+rc=0 XY
+
+### string compare unicode
+string compare "é" "z"
+>>>
+rc=0 1
+
+### string index negative
+string index abc -1
+>>>
+rc=0 
+
+### string range end-N
+string range abcdef end-2 end
+>>>
+rc=0 def
+
+### string unknown subcommand message [manual]
+catch {string frob x} m; set m
+>>>
+rc=0 unknown or ambiguous subcommand "frob": must be bytelength, cat, compare, equal, first, index, is, last, length, map, match, range, repeat, replace, reverse, tolower, totitle, toupper, trim, trimleft, trimright, wordend, or wordstart

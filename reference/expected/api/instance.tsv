@@ -1,0 +1,8 @@
+0	make	ok	<h1>
+1	unknown_obj	error	no such object nosuch::thing
+2	object	ok	analog::capacitor
+3	scale_get	ok	1.0
+4	scale_set	ok	1.5
+5	center	ok	-500 -700
+6	bbox	ok	-32 -64 32 64
+7	netlist_flag	ok	1

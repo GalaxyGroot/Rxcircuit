@@ -1,0 +1,5 @@
+*SPICE (flattened) circuit "globals" from XCircuit v3.10 rev 46
+
+C1 mid GND 1.0P
+R1 Vdd mid 1.0K
+.end

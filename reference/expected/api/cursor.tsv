@@ -1,0 +1,3 @@
+0	noargs	error	wrong # args: should be "xcircuit::cursor cursor name"
+1	arrow	ok	
+2	bad	error	bad cursor name "nosuchshape": must be arrow, cross, scissors, copy, rotate, edit, text, circle, question, wait, or hand

@@ -1,0 +1,9 @@
+page_filename: /out/cases/case_hier.ps/.input/case_hier.ps
+page_label: inv
+page_bbox: {-160 -220} {96 221}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: full
+page_links: 2
+page_list: 1 2

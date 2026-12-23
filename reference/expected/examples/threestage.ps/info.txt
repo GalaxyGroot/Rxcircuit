@@ -1,0 +1,9 @@
+page_filename: /out/examples/threestage.ps/.input/threestage.ps
+page_label: threestage
+page_bbox: {-118 -102} {822 506}
+page_size: 8.347222328186035 x 5.208333492279053 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: full
+page_links: 2
+page_list: 1 2

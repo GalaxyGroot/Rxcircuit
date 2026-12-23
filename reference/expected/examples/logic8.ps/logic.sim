@@ -1,0 +1,16 @@
+.subckt invert In Out
+p In Vdd Out
+n In GND Out
+.ends
+
+.subckt nand In.2 In.1 Out
+p In.1 Vdd Out
+n In.1 ext13 Out
+n In.2 GND ext13
+p In.2 Vdd Out
+.ends
+
+X1 Pin.1 int6 invert
+X2 Pin.2 int6 Pin.4 nand
+X3 Pin.3 Pin.2 Pin.5 nand
+

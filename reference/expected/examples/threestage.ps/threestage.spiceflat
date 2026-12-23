@@ -1,0 +1,21 @@
+*SPICE (flattened) circuit "threestage" from XCircuit v3.10 rev 46
+
+C1 Output GND 1.0P
+C2 int6 GND 1.0P
+C3 int5 GND 1.0P
+M1 samp_1/int6 samp_1/int6 Vdd Vdd pmos
+M2 Output Output samp_1/int5 GND nmos
+M3 samp_1/int6 int6 samp_1/int5 GND nmos
+M4 Output samp_1/int6 Vdd Vdd pmos
+M5 samp_1/int5 Bias GND GND nmos
+M6 samp_2/int6 samp_2/int6 Vdd Vdd pmos
+M7 int6 int6 samp_2/int5 GND nmos
+M8 samp_2/int6 int5 samp_2/int5 GND nmos
+M9 int6 samp_2/int6 Vdd Vdd pmos
+MA samp_2/int5 Bias GND GND nmos
+MB samp_3/int6 samp_3/int6 Vdd Vdd pmos
+MC int5 int5 samp_3/int5 GND nmos
+MD samp_3/int6 Input samp_3/int5 GND nmos
+ME int5 samp_3/int6 Vdd Vdd pmos
+MF samp_3/int5 Bias GND GND nmos
+.end

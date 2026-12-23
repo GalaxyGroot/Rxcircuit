@@ -1,0 +1,13 @@
+0	noargs	error	wrong # args: should be "xcircuit::element [selected | <element_handle>] <option>"
+1	type_poly	error	wrong # args: should be "xcircuit::element option ?arg ...?"
+2	type_label	error	wrong # args: should be "xcircuit::element option ?arg ...?"
+3	type_inst	error	wrong # args: should be "xcircuit::element option ?arg ...?"
+4	rotate_get	error	wrong # args: should be "rotate [selected | <element_handle>] <option>"
+5	rotate_set	error	wrong # args: should be "rotate [selected | <element_handle>] <option>"
+6	rotate_only	ok	
+7	select	ok	1
+8	raise	ok	
+9	flip	ok	-1.0
+10	delete	error	wrong # args: should be "delete [selected | <element_handle>] <option>"
+11	color	error	wrong # args: should be "color [selected | <element_handle>] <option>"
+12	bad_handle	error	No such element exists.

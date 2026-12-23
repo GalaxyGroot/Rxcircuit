@@ -1,0 +1,5 @@
+0	get_default	ok	solid unclosed 1.0
+1	dashed	ok	solid unclosed 1.0
+2	width_set	ok	1.0
+3	closed	ok	solid unclosed 1.0
+4	bad	error	bad border style "wiggly": must be solid, dashed, dotted, none, unbordered, unclosed, closed, bbox, set, get, square, round, or clipmask

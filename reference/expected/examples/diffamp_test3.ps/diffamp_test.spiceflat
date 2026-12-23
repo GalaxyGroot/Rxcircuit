@@ -1,0 +1,31 @@
+*SPICE (flattened) circuit "diffamp_test" from XCircuit v3.10 rev 46
+
+V1 int4 GND 2.5
+V2 ext11 GND 5
+M1 ampl_test_1/int15 ext11 GND agnd nfet w=21 l=16.5 m=1
+M2 ampl_test_1/ext19 ext11 GND agnd nfet w=21 l=16.5 m=1
+M3 GND Voutp ampl_test_1/::halfamp_1/int6 avdd pfet W=588 L=1.2 M=1
+M4 ampl_test_1/::halfamp_1/int4 ampl_test_1/int9 GND agnd nfet w=21 l=3 m=1
+M5 ampl_test_1/::halfamp_1/int4 int4 ampl_test_1/int12 ampl_test_1/int12 pmos W=294 L=3
+M6 ampl_test_1/::halfamp_1/int4 ampl_test_1/::halfamp_1/int6 ampl_test_1/::halfamp_1/int4 ampl_test_1/::halfamp_1/int4 pmos W=73.2 L=35.2
+M7 Voutp ampl_test_1/::halfamp_1/int4 GND agnd nfet w=387 l=1.2 m=1
+M8 ampl_test_1/::halfamp_1/int6 ampl_test_1/ext19 Vdd avdd pfet W=294 L=2.4 M=1
+M9 Voutp ampl_test_1/ext19 Vdd avdd pfet W=525.6 L=1.8 M=1
+MA ampl_test_1/int15 ampl_test_1/int15 Vdd avdd pfet W=84 L=1.8 M=1
+MB ampl_test_1/ext19 ampl_test_1/ext19 Vdd avdd pfet W=42 L=1.8 M=1
+MC GND Voutm ampl_test_1/::halfamp_2/int6 avdd pfet W=588 L=1.2 M=1
+MD ampl_test_1/::halfamp_2/int4 ampl_test_1/int9 GND agnd nfet w=21 l=3 m=1
+ME ampl_test_1/::halfamp_2/int4 Vinse ampl_test_1/int12 ampl_test_1/int12 pmos W=294 L=3
+MF ampl_test_1/::halfamp_2/int4 ampl_test_1/::halfamp_2/int6 ampl_test_1/::halfamp_2/int4 ampl_test_1/::halfamp_2/int4 pmos W=73.2 L=35.2
+MG Voutm ampl_test_1/::halfamp_2/int4 GND agnd nfet w=387 l=1.2 m=1
+MH ampl_test_1/::halfamp_2/int6 ampl_test_1/ext19 Vdd avdd pfet W=294 L=2.4 M=1
+MI Voutm ampl_test_1/ext19 Vdd avdd pfet W=525.6 L=1.8 M=1
+R1 ampl_test_1/Vcmin Voutm 300k
+MJ ampl_test_1/int10 ampl_test_1/int15 Vdd avdd pfet W=336 L=1.8 M=1
+MK ampl_test_1/int8 int4 ampl_test_1/int10 ampl_test_1/int10 pmos W=126 L=1.2
+ML ampl_test_1/int9 ampl_test_1/Vcmin ampl_test_1/int10 ampl_test_1/int10 pmos W=126 L=1.2
+MM ampl_test_1/int9 ampl_test_1/int9 GND agnd nfet w=21 l=3 m=1
+MN ampl_test_1/int8 ampl_test_1/int8 GND agnd nfet w=21 l=3 m=1
+R2 Voutp ampl_test_1/Vcmin 300k
+MO ampl_test_1/int12 ampl_test_1/int15 Vdd avdd pfet W=336 L=1.8 M=1
+.end

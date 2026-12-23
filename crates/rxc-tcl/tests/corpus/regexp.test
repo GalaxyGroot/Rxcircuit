@@ -1,0 +1,437 @@
+### regexp 0: regexp {a+} baaac m; set m
+regexp {a+} baaac m; set m
+>>>
+rc=0 aaa
+
+### regexp 1: regexp {(\d+)-(\d+)} "tel 123-456 x" all a b; list $all $a $b
+regexp {(\d+)-(\d+)} "tel 123-456 x" all a b; list $all $a $b
+>>>
+rc=0 123-456 123 456
+
+### regexp 2: regexp {x} abc
+regexp {x} abc
+>>>
+rc=0 0
+
+### regexp 3: regexp -nocase {ABC} xabcx
+regexp -nocase {ABC} xabcx
+>>>
+rc=0 1
+
+### regexp 4: regexp -inline {(a)(b)?} ac
+regexp -inline {(a)(b)?} ac
+>>>
+rc=0 a a {}
+
+### regexp 5: regexp -inline -all {\w+} "foo bar baz"
+regexp -inline -all {\w+} "foo bar baz"
+>>>
+rc=0 foo bar baz
+
+### regexp 6: regexp -all {o} foo
+regexp -all {o} foo
+>>>
+rc=0 2
+
+### regexp 7: regexp -indices {b+} abbbc m; set m
+regexp -indices {b+} abbbc m; set m
+>>>
+rc=0 1 3
+
+### regexp 8: regexp -inline -indices {(b)(z)?} abc
+regexp -inline -indices {(b)(z)?} abc
+>>>
+rc=0 {1 1} {1 1} {-1 -1}
+
+### regexp 9: regexp {^\s*(\w+)\s*=\s*(.*)$} "  key = some value" -> k v; list $k $v
+regexp {^\s*(\w+)\s*=\s*(.*)$} "  key = some value" -> k v; list $k $v
+>>>
+rc=0 key {some value}
+
+### regexp 10: regexp -line -inline -all {^\w+} "ab cd\nef gh"
+regexp -line -inline -all {^\w+} "ab cd\nef gh"
+>>>
+rc=0 ab ef
+
+### regexp 11: regexp -inline {[[:upper:]]+} abCDe
+regexp -inline {[[:upper:]]+} abCDe
+>>>
+rc=0 CD
+
+### regexp 12: regexp -inline {[^[:space:]]+} "  xy  "
+regexp -inline {[^[:space:]]+} "  xy  "
+>>>
+rc=0 xy
+
+### regexp 13: regexp -inline {a|ab} ab
+regexp -inline {a|ab} ab
+>>>
+rc=0 ab
+
+### regexp 14: regexp -inline {(a|ab)(c|bcd)(d*)} abcd
+regexp -inline {(a|ab)(c|bcd)(d*)} abcd
+>>>
+rc=0 abcd ab c d
+
+### regexp 15: regexp -inline {a.*b} axbyb
+regexp -inline {a.*b} axbyb
+>>>
+rc=0 axbyb
+
+### regexp 16: regexp -inline {a.*?b} axbyb
+regexp -inline {a.*?b} axbyb
+>>>
+rc=0 axb
+
+### regexp 17: regexp -inline {a.*?b.*} axbyb
+regexp -inline {a.*?b.*} axbyb
+>>>
+rc=0 axb
+
+### regexp 18: regexp -inline {(a*)+b} aaab [skip]
+regexp -inline {(a*)+b} aaab
+>>>
+rc=0 aaab {}
+
+### regexp 19: regexp -inline {(.)\1} abccd
+regexp -inline {(.)\1} abccd
+>>>
+rc=0 cc c
+
+### regexp 20: regexp -inline {\mfoo\M} "a foo b"
+regexp -inline {\mfoo\M} "a foo b"
+>>>
+rc=0 foo
+
+### regexp 21: regexp -inline {\yfoo\y} "foo"
+regexp -inline {\yfoo\y} "foo"
+>>>
+rc=0 foo
+
+### regexp 22: regexp -inline {x{2,3}} xxxxx
+regexp -inline {x{2,3}} xxxxx
+>>>
+rc=0 xxx
+
+### regexp 23: regexp -inline {x{2}} xxxxx
+regexp -inline {x{2}} xxxxx
+>>>
+rc=0 xx
+
+### regexp 24: regexp -inline {x{2,}?} xxxxx
+regexp -inline {x{2,}?} xxxxx
+>>>
+rc=0 xx
+
+### regexp 25: regexp -inline {(?i)abc} XABCX
+regexp -inline {(?i)abc} XABCX
+>>>
+rc=0 ABC
+
+### regexp 26: regexp -inline {***=a.b} xa.bx
+regexp -inline {***=a.b} xa.bx
+>>>
+rc=0 a.b
+
+### regexp 27: regexp -inline {\.} a.b
+regexp -inline {\.} a.b
+>>>
+rc=0 .
+
+### regexp 28: regexp -inline {[]a]+} "]a]b"
+regexp -inline {[]a]+} "]a]b"
+>>>
+rc=0 \]a\]
+
+### regexp 29: regexp -inline {[a-]+} "a-a-b"
+regexp -inline {[a-]+} "a-a-b"
+>>>
+rc=0 a-a-
+
+### regexp 30: regexp -inline {\d{3}} ab12345
+regexp -inline {\d{3}} ab12345
+>>>
+rc=0 123
+
+### regexp 31: regexp -inline {\D+} 12ab34
+regexp -inline {\D+} 12ab34
+>>>
+rc=0 ab
+
+### regexp 32: regexp -inline {\S+\s+\S+} "aa  bb cc"
+regexp -inline {\S+\s+\S+} "aa  bb cc"
+>>>
+rc=0 {aa  bb}
+
+### regexp 33: regexp -inline {^$} ""
+regexp -inline {^$} ""
+>>>
+rc=0 {}
+
+### regexp 34: regexp -inline {a$} "ba\nca"
+regexp -inline {a$} "ba\nca"
+>>>
+rc=0 a
+
+### regexp 35: regexp -start 2 -inline {a} abcab
+regexp -start 2 -inline {a} abcab
+>>>
+rc=0 a
+
+### regexp 36: regexp -start 1 {^b} abc
+regexp -start 1 {^b} abc
+>>>
+rc=0 0
+
+### regexp 37: regexp -inline {x*} abc
+regexp -inline {x*} abc
+>>>
+rc=0 {}
+
+### regexp 38: regexp -inline {(?:ab)+} ababx
+regexp -inline {(?:ab)+} ababx
+>>>
+rc=0 abab
+
+### regexp 39: regexp -inline {a(?=b)} acab
+regexp -inline {a(?=b)} acab
+>>>
+rc=0 a
+
+### regexp 40: regexp -inline {a(?!b)} abac
+regexp -inline {a(?!b)} abac
+>>>
+rc=0 a
+
+### regexp 41: regexp -inline {[0-9a-fA-F]+} "zz1aF9zz"
+regexp -inline {[0-9a-fA-F]+} "zz1aF9zz"
+>>>
+rc=0 1aF9
+
+### regexp 42: regexp -inline {A} A
+regexp -inline {A} A
+>>>
+rc=0 A
+
+### regexp 43: regexp -inline {\x41} A
+regexp -inline {\x41} A
+>>>
+rc=0 A
+
+### regexp 44: regexp -inline {\t} "a\tb"
+regexp -inline {\t} "a\tb"
+>>>
+rc=0 {	}
+
+### regexp 45: regexp -inline {.+} "a\nb"
+regexp -inline {.+} "a\nb"
+>>>
+rc=0 {a
+b}
+
+### regexp 46: regexp -line -inline {.+} "a\nb"
+regexp -line -inline {.+} "a\nb"
+>>>
+rc=0 a
+
+### regexp 47: regexp -expanded -inline { a b  # comment
+regexp -expanded -inline { a b  # comment
+>>>
+rc=1 missing close-brace
+
+### regexp 48:  c } xabcx
+ c } xabcx
+>>>
+rc=1 invalid command name "c"
+
+### regexp 49: regexp {(} x [v85]
+regexp {(} x
+>>>
+rc=1 couldn't compile regular expression pattern: parentheses () not balanced
+
+### regexp 50: regexp {[a} x [v85]
+regexp {[a} x
+>>>
+rc=1 couldn't compile regular expression pattern: brackets [] not balanced
+
+### regexp 51: regexp {*a} x [v85]
+regexp {*a} x
+>>>
+rc=1 couldn't compile regular expression pattern: quantifier operand invalid
+
+### regexp 52: regexp {a{2,1}} x [v85]
+regexp {a{2,1}} x
+>>>
+rc=1 couldn't compile regular expression pattern: invalid repetition count(s)
+
+### regexp 53: regexp {\1(a)} x [v85]
+regexp {\1(a)} x
+>>>
+rc=1 couldn't compile regular expression pattern: invalid backreference number
+
+### regexp 54: regexp {\q} x [v85]
+regexp {\q} x
+>>>
+rc=1 couldn't compile regular expression pattern: invalid escape \ sequence
+
+### regexp 55: regexp -inline -all {a*} baaac
+regexp -inline -all {a*} baaac
+>>>
+rc=0 {} aaa {}
+
+### regexp 56: regexp -all {a*} baaac
+regexp -all {a*} baaac
+>>>
+rc=0 3
+
+### regexp 57: regexp -inline -all {b*} abc
+regexp -inline -all {b*} abc
+>>>
+rc=0 {} b {}
+
+### regexp 58: regexp -about {(a)(b)} x
+regexp -about {(a)(b)} x
+>>>
+rc=0 2 {}
+
+### regexp 59: regsub {a} banana X
+regsub {a} banana X
+>>>
+rc=0 bXnana
+
+### regexp 60: regsub -all {a} banana X
+regsub -all {a} banana X
+>>>
+rc=0 bXnXnX
+
+### regexp 61: regsub -all {(a)(n)} banana {<\2\1>}
+regsub -all {(a)(n)} banana {<\2\1>}
+>>>
+rc=0 b<na><na>a
+
+### regexp 62: regsub -all {a} banana {[&]}
+regsub -all {a} banana {[&]}
+>>>
+rc=0 b[a]n[a]n[a]
+
+### regexp 63: regsub -all {a} banana {\&}
+regsub -all {a} banana {\&}
+>>>
+rc=0 b&n&n&
+
+### regexp 64: regsub -all {a} banana {\\}
+regsub -all {a} banana {\\}
+>>>
+rc=0 b\n\n\
+
+### regexp 65: regsub {(\w+) (\w+)} "hello world" {\2 \1}
+regsub {(\w+) (\w+)} "hello world" {\2 \1}
+>>>
+rc=0 world hello
+
+### regexp 66: regsub -all {\s+} "a   b    c" " "
+regsub -all {\s+} "a   b    c" " "
+>>>
+rc=0 a b c
+
+### regexp 67: regsub -all {x*} abc -
+regsub -all {x*} abc -
+>>>
+rc=0 -a-b-c-
+
+### regexp 68: regsub -all {b*} abc -
+regsub -all {b*} abc -
+>>>
+rc=0 -a--c-
+
+### regexp 69: regsub -all {a*} baaac X
+regsub -all {a*} baaac X
+>>>
+rc=0 XbXXcX
+
+### regexp 70: regsub -nocase -all {A} aAa x
+regsub -nocase -all {A} aAa x
+>>>
+rc=0 xxx
+
+### regexp 71: regsub {^} abc >
+regsub {^} abc >
+>>>
+rc=0 >abc
+
+### regexp 72: regsub -all {^} "a\nb" >
+regsub -all {^} "a\nb" >
+>>>
+rc=0 >a
+b
+
+### regexp 73: regsub -all -line {^} "a\nb" >
+regsub -all -line {^} "a\nb" >
+>>>
+rc=0 >a
+>b
+
+### regexp 74: regsub -all {$} abc <
+regsub -all {$} abc <
+>>>
+rc=0 abc<
+
+### regexp 75: regsub {z} abc y
+regsub {z} abc y
+>>>
+rc=0 abc
+
+### regexp 76: regsub -all -- {-} a-b-c _
+regsub -all -- {-} a-b-c _
+>>>
+rc=0 a_b_c
+
+### regexp 77: regsub -start 2 -all {a} aaaa X
+regsub -start 2 -all {a} aaaa X
+>>>
+rc=0 aaXX
+
+### regexp 78: regsub {(a)|(b)} b {[\1][\2]}
+regsub {(a)|(b)} b {[\1][\2]}
+>>>
+rc=0 [][b]
+
+### regexp 79: regsub -all {(.)} abc {\0\0}
+regsub -all {(.)} abc {\0\0}
+>>>
+rc=0 aabbcc
+
+### regexp 80: regsub -all {\.} 1.2.3 ,
+regsub -all {\.} 1.2.3 ,
+>>>
+rc=0 1,2,3
+
+### regsub with var
+set n [regsub -all {o} foo 0 res]; list $n $res
+>>>
+rc=0 2 f00
+
+### regexp no match leaves vars
+set m old; regexp {z} abc m; set m
+>>>
+rc=0 old
+
+### regexp unmatched group var
+regexp {(a)|(b)} b all x y; list $all $x $y
+>>>
+rc=0 b {} b
+
+### regexp all with vars
+regexp -all {(\d)} a1b2c3 m d; list $m $d
+>>>
+rc=0 3 3
+
+### lsearch regexp
+lsearch -all -regexp {apple banana cherry} {an}
+>>>
+rc=0 1
+
+### switch regexp indexvar [v90]
+switch -regexp -indexvar iv -- xab { {a(b)} { set iv } }
+>>>
+rc=0 {1 2} {2 2}

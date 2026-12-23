@@ -1,0 +1,19 @@
+[package]
+name = "rxc-render"
+description = "Rxcircuit L3: scene, raster and SVG/PS output"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rxc-geom.workspace = true
+rxc-model.workspace = true
+rxc-text.workspace = true
+pdf-writer.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rxc-format.workspace = true

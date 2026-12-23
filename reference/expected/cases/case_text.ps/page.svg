@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="text" width="6.04in" height="4.82in"  viewBox="-6 -6 1166 932">
+<desc>
+XCircuit Version 3.10
+File "/out/cases/case_text.ps/.input/case_text.ps" Page 1
+</desc>
+<g stroke="black">
+<g transform="matrix(   1    0   -0    1   0  26)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Plain text</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 126)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">V<tspan dy="9" font-size="26.8">out</tspan><tspan y="0"> x</tspan><tspan dy="-18" font-size="26.8">2</tspan><tspan y="0"></tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 226)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">RESET and under</tspan>
+</text>
+<line stroke-width="2" stroke-linecap="square" x1="0" y1="-33" x2="131" y2="-33" />
+<line stroke-width="2" stroke-linecap="square" x1="221" y1="6" x2="319" y2="6" /></g>
+<g transform="matrix(   1    0   -0    1 800 326)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">Times-Roman </tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 800 406)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="0" y="0">Helvetica-Bold </tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 800 486)" fill="#000000" >
+<text stroke="none" font-family="Courier"  font-style="italic" font-size="40" ><tspan x="0" y="0">Courier-Italic </tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 800 566)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-style="oblique" font-size="40" ><tspan x="0" y="0">Helvetica-Oblique </tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 800 646)" fill="#000000" >
+<text stroke="none" font-family="Times"  font-weight="bold"  font-style="italic" font-size="40" ><tspan x="0" y="0">Times-BoldItalic </tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 426)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="0">&#945;&#946;&#947;&#948;&#937;</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 526)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">R&#710;&#146;sistance 10 &#180;A at 25 &#180;C</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 626)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0"></tspan><tspan stroke="none" font-family="Helvetica" font-size="80" ><tspan x="0" y="0">Big</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 776)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="-40">line one</tspan><tspan x="0" y="0">line two</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1   0 926)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">a<tspan dx="7">b</tspan><tspan dx="3">c</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 600 626)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-146" y="26">right/top</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 600 826)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="-40">centered</tspan><tspan x="0" y="0">two lines</tspan>
+</text></g>
+</g>
+</svg>

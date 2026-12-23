@@ -1,0 +1,12 @@
+[package]
+name = "rxc-tcl"
+description = "Rxcircuit L5: pure-Rust Tcl interpreter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+*SPICE (flattened) circuit "elements" from XCircuit v3.10 rev 46
+
+C1 ext7 ext8 1.0P
+C2 ext5 ext6 1.0P
+C3 ext3 ext4 1.0P
+C4 ext1 ext2 1.0P
+.end

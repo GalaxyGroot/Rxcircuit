@@ -1,0 +1,2 @@
+0	nothing	error	wrong # args: should be "xcircuit::push [selected | <element_handle>] <option>"
+1	instance	ok	analog::capacitor

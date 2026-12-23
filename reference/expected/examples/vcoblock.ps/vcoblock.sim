@@ -1,0 +1,9 @@
+.subckt analog::isource i.m i.p
+.ends
+
+X1 int1 int6 analog::isource
+e int3 GND GND
+b int10 GND int4
+b int2 int4 int2
+b int2 int4 int3
+

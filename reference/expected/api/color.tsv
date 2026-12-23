@@ -1,0 +1,9 @@
+0	get	ok	inherit
+1	get_all_count	ok	19
+2	add_rgb	ok	37
+3	index_rgb	error	Unknown color name #336699
+4	value_index	ok	0 0 0
+5	name_batch	error	Unknown color name red
+6	out_of_range	error	Color index out of range
+7	set_selected	ok	38
+8	inherit	ok	inherit

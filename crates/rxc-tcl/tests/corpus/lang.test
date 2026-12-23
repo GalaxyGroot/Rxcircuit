@@ -1,0 +1,590 @@
+### set basic
+set a 1; set b $a; list $a $b
+>>>
+rc=0 1 1
+
+### set no var
+set nosuch
+>>>
+rc=1 can't read "nosuch": no such variable
+
+### set wrong args
+set
+>>>
+rc=1 wrong # args: should be "set varName ?newValue?"
+
+### braces and quotes
+set x {a {b c} d}; set y "x is $x"; list $x $y
+>>>
+rc=0 {a {b c} d} {x is a {b c} d}
+
+### backslash sequences
+list "a\tb" "\x41é" "\101" a\ b "\{" \n
+>>>
+rc=0 {a	b} Aé A {a b} \{ {
+}
+
+### backslash newline
+set x [list a \
+   b]
+>>>
+rc=0 a b
+
+### command substitution nested
+set x [string length [string repeat ab [expr {1+2}]]]
+>>>
+rc=0 6
+
+### variable forms
+set a(x) 1; set b x; set ::c 3; list $a($b) ${b} $::c [set a(x)]
+>>>
+rc=0 1 x 3 1
+
+### array index with subst
+set i 2; set arr(k2) v; set arr(k$i)
+>>>
+rc=0 v
+
+### dollar alone
+set x $; set y a$; list $x $y "$ "
+>>>
+rc=0 {$} {a$} {$ }
+
+### expand
+set l {a b c}; list x {*}$l y {*}{} {*}"d e"
+>>>
+rc=0 x a b c y d e
+
+### comments
+# a comment \
+continued
+set x 1 ;# trailing
+set x
+>>>
+rc=0 1
+
+### semicolons
+set a 1; set b 2;; set c 3; list $a $b $c
+>>>
+rc=0 1 2 3
+
+### extra chars after brace
+set x {a}b
+>>>
+rc=1 extra characters after close-brace
+
+### extra chars after quote
+set x "a"b
+>>>
+rc=1 extra characters after close-quote
+
+### missing close brace
+set x {a
+>>>
+rc=1 missing close-brace
+
+### missing close bracket
+set x [list a
+>>>
+rc=1 missing close-bracket
+
+### missing quote
+set x "abc
+>>>
+rc=1 missing "
+
+### unknown command
+nosuchcmd a b
+>>>
+rc=1 invalid command name "nosuchcmd"
+
+### incr
+set i 5; incr i; incr i 10; incr j; list $i $j [incr i -3]
+>>>
+rc=0 16 1 13
+
+### incr bad
+set i abc; incr i
+>>>
+rc=1 expected integer but got "abc"
+
+### incr bad amount
+set i 1; incr i x
+>>>
+rc=1 expected integer but got "x"
+
+### append
+append s a b; append s c; set s
+>>>
+rc=0 append s a b; append s c; set s
+abc
+
+### unset
+set a 1; unset a; info exists a
+>>>
+rc=0 0
+
+### unset nocomplain
+unset -nocomplain nothere; unset nothere
+>>>
+rc=1 can't unset "nothere": no such variable
+
+### unset array element
+set a(1) x; set a(2) y; unset a(1); array names a
+>>>
+rc=0 2
+
+### if elseif else
+set x 5
+set r {}
+if {$x < 3} {lappend r a} elseif {$x < 10} {lappend r b} else {lappend r c}
+if {$x > 100} then {lappend r d} else {lappend r e}
+if 0 {lappend r f}
+set r
+>>>
+rc=0 b e
+
+### if no else result
+if 0 {set x 1}
+>>>
+rc=0 
+
+### if bad condition
+if {abc} {set x 1}
+>>>
+rc=1 invalid bareword "abc"
+in expression "abc";
+should be "$abc" or "{abc}" or "abc(...)" or ...
+
+### if missing body
+if 1
+>>>
+rc=1 wrong # args: no script following "1" argument
+
+### while break continue
+set i 0; set r {}
+while {$i < 10} { incr i; if {$i == 3} continue; if {$i == 6} break; lappend r $i }
+set r
+>>>
+rc=0 1 2 4 5
+
+### for loop
+set r {}; for {set i 0} {$i < 5} {incr i} { lappend r [expr {$i*$i}] }; set r
+>>>
+rc=0 0 1 4 9 16
+
+### foreach multi
+set r {}; foreach {a b} {1 2 3 4 5} { lappend r "$a-$b" }; set r
+>>>
+rc=0 1-2 3-4 5-
+
+### foreach multi lists
+set r {}; foreach a {1 2 3} b {x y} { lappend r $a$b }; set r
+>>>
+rc=0 1x 2y 3
+
+### foreach empty varlist
+foreach {} {1 2} {}
+>>>
+rc=1 foreach varlist is empty
+
+### lmap [v90]
+lmap x {1 2 3} { expr {$x * 2} }
+>>>
+rc=0 2 4 6
+
+### lmap continue [v90]
+lmap x {1 2 3 4} { if {$x % 2} continue; set x }
+>>>
+rc=0 2 4
+
+### switch exact
+switch b { a {set r 1} b {set r 2} default {set r 3} }
+>>>
+rc=0 2
+
+### switch fallthrough
+switch -- x x - y {set r xy} default {set r d}
+>>>
+rc=0 xy
+
+### switch glob
+switch -glob abc { a* {set r A} default {set r D} }
+>>>
+rc=0 A
+
+### switch regexp
+switch -regexp -- foo123 { {^[a-z]+$} {set r alpha} {\d+} {set r num} }
+>>>
+rc=0 num
+
+### switch default
+switch zz { a {set r 1} default {set r def} }
+>>>
+rc=0 def
+
+### switch no match
+switch zz { a {set r 1} }
+>>>
+rc=0 
+
+### switch matchvar
+switch -regexp -matchvar m -- abc123 { {([a-z]+)(\d+)} {set m} }
+>>>
+rc=0 abc123 abc 123
+
+### switch nocase
+switch -nocase ABC { abc {set r yes} }
+>>>
+rc=0 yes
+
+### switch odd
+switch a { a }
+>>>
+rc=1 extra switch pattern with no body
+
+### switch no body
+switch a a - b -
+>>>
+rc=1 no body specified for pattern "b"
+
+### proc basics
+proc add {a {b 10}} { expr {$a + $b} }
+list [add 1] [add 1 2]
+>>>
+rc=0 11 3
+
+### proc args
+proc f {a args} { list $a $args }
+list [f 1] [f 1 2 3]
+>>>
+rc=0 {1 {}} {1 {2 3}}
+
+### proc wrong args [v90]
+proc f {a {b 1} args} {}
+f
+>>>
+rc=1 wrong # args: should be "f a ?b? ?arg ...?"
+
+### proc wrong args2
+proc g {a b} {}
+g 1 2 3
+>>>
+rc=1 wrong # args: should be "g a b"
+
+### proc return value
+proc f {} { return hello; set x 1 }
+f
+>>>
+rc=0 hello
+
+### proc implicit result
+proc f {} { set x 5 }
+f
+>>>
+rc=0 5
+
+### recursion
+proc fact n { if {$n <= 1} {return 1}; expr {$n * [fact [expr {$n-1}]]} }
+fact 10
+>>>
+rc=0 3628800
+
+### return code
+proc f {} { return -code error oops }
+catch f m; set m
+>>>
+rc=0 oops
+
+### return break in loop
+proc f {} { return -code break }
+set r {}
+foreach x {1 2 3} { lappend r $x; f }
+set r
+>>>
+rc=0 1
+
+### return levels
+proc inner {} { return -level 2 fromInner }
+proc outer {} { inner; return notReached }
+outer
+>>>
+rc=0 fromInner
+
+### catch codes
+list [catch {error x}] [catch {return y}] [catch {break}] [catch {continue}] [catch {set a 1}] [catch {return -code 7 z}]
+>>>
+rc=0 1 2 3 4 0 2
+
+### catch result var
+catch {error boom} msg; set msg
+>>>
+rc=0 boom
+
+### catch options
+catch {error boom {} {MY CODE}} m o; list [dict get $o -code] [dict get $o -errorcode] [dict get $o -level]
+>>>
+rc=0 1 {MY CODE} 0
+
+### catch return options
+catch {return -code error -level 1 foo} m o; list $m [dict get $o -code] [dict get $o -level]
+>>>
+rc=0 foo 1 1
+
+### error with info
+catch {error msg myinfo MYCODE} m; list $m $errorInfo $errorCode
+>>>
+rc=0 msg myinfo MYCODE
+
+### errorInfo proc
+proc p {} { error boom }
+catch p; set errorInfo
+>>>
+rc=0 boom
+    while executing
+"error boom "
+    (procedure "p" line 1)
+    invoked from within
+"p"
+
+### errorInfo nested
+proc a {} { b }
+proc b {} { set x [c] }
+proc c {} { error deep }
+catch a; set errorInfo
+>>>
+rc=0 deep
+    while executing
+"error deep "
+    (procedure "c" line 1)
+    invoked from within
+"c"
+    (procedure "b" line 1)
+    invoked from within
+"b "
+    (procedure "a" line 1)
+    invoked from within
+"a"
+
+### errorCode default
+catch {error x}; set errorCode
+>>>
+rc=0 NONE
+
+### try ok [v90]
+try { set x 1 } finally { set y 2 }
+list $x $y
+>>>
+rc=0 1 2
+
+### try on error [v90]
+try { error boom } on error {m o} { set r "caught $m" }
+>>>
+rc=0 caught boom
+
+### try trap [v90]
+try { throw {MY ERR} oops } trap {MY} {m} { set r "trapped $m" }
+>>>
+rc=0 trapped oops
+
+### try finally order [v90]
+set log {}
+catch { try { lappend log body; error x } finally { lappend log fin } }
+set log
+>>>
+rc=0 body fin
+
+### try on ok [v90]
+try { expr 1+1 } on ok {r} { set r "ok:$r" }
+>>>
+rc=0 ok:2
+
+### try unmatched propagates [v90]
+catch { try { error inner } on break {} {} } m; set m
+>>>
+rc=0 inner
+
+### uplevel
+proc f {} { uplevel 1 {set y 42} }
+f; set y
+>>>
+rc=0 42
+
+### uplevel global
+proc f {} { uplevel #0 {set z 7} }
+f; set z
+>>>
+rc=0 7
+
+### upvar
+proc setit {name} { upvar 1 $name v; set v 99 }
+setit q; set q
+>>>
+rc=0 99
+
+### upvar array
+proc f {arr} { upvar $arr a; set a(k) v; array names a }
+f myarr
+>>>
+rc=0 k
+
+### upvar element
+set arr(x) 1
+proc f {} { upvar arr(x) e; set e 5 }
+f; set arr(x)
+>>>
+rc=0 5
+
+### global
+set g 1
+proc f {} { global g; incr g }
+f; set g
+>>>
+rc=0 2
+
+### info level
+proc f {a b} { info level 0 }
+f 1 {2 3}
+>>>
+rc=0 f 1 {2 3}
+
+### info level nums
+proc f {} { list [info level] [g] }
+proc g {} { info level -1 }
+f
+>>>
+rc=0 1 f
+
+### eval
+set cmd {set x}; eval $cmd 5; eval [list set y "a b"]; list $x $y
+>>>
+rc=0 5 {a b}
+
+### eval concat
+eval set z {"p q"}; set z
+>>>
+rc=0 p q
+
+### subst
+set a 1; subst {$a [expr {1+1}] \t x}
+>>>
+rc=0 1 2 	 x
+
+### subst options
+set a 1; list [subst -nocommands {$a [x]}] [subst -novariables {$a [expr 2]}] [subst -nobackslashes {\t$a}]
+>>>
+rc=0 {1 [x]} {$a 2} {\t1}
+
+### rename
+proc f {} { return f }
+rename f g
+list [g] [catch f m] $m
+>>>
+rc=0 f 1 {invalid command name "f"}
+
+### rename delete
+proc f {} {}
+rename f {}
+info commands f
+>>>
+rc=0 
+
+### rename missing
+rename nosuch other
+>>>
+rc=1 can't rename "nosuch": command doesn't exist
+
+### unknown handler
+proc unknown {args} { return "unknown: $args" }
+foo bar baz
+>>>
+rc=0 unknown: foo bar baz
+
+### interp alias
+interp alias {} myset {} set
+myset x 5; set x
+>>>
+rc=0 5
+
+### interp alias with args
+interp alias {} add1 {} expr 1 +
+add1 41
+>>>
+rc=0 42
+
+### apply [v90]
+apply {{x y} { expr {$x * $y} }} 6 7
+>>>
+rc=0 42
+
+### apply default
+apply {{x {y 3}} { expr {$x + $y} }} 1
+>>>
+rc=0 4
+
+### time
+regexp {^\d+ microseconds per iteration$} [time {set x 1} 10]
+>>>
+rc=0 0
+
+### string representation of numbers
+set x 0x10; list $x [expr {$x}] [incr x 0]
+>>>
+rc=0 0x10 16 16
+
+### deep recursion limit
+proc r {n} { r [incr n] }
+catch {r 0} m; set m
+>>>
+rc=0 too many nested evaluations (infinite loop?)
+
+### break outside loop
+proc f {} { break }
+catch f m; set m
+>>>
+rc=0 invoked "break" outside of a loop
+
+### global level break
+break
+>>>
+rc=3 
+
+### newline in braces
+set x {
+a
+}
+string length $x
+>>>
+rc=0 3
+
+### word with braces inside
+set x a{b}c; set x
+>>>
+rc=0 a{b}c
+
+### quotes inside word
+set x a"b"c; set x
+>>>
+rc=0 a"b"c
+
+### dollar brace names
+set {a b} 5; set x ${a b}; set x
+>>>
+rc=0 5
+
+### namespace var syntax
+namespace eval ns { variable v 3 }
+set ns::v
+>>>
+rc=0 3
+
+### colon in varname
+set a 1; set b $a:x
+>>>
+rc=0 1:x
+
+### triple colon
+namespace eval n { variable x 5 }
+set n:::x
+>>>
+rc=0 5

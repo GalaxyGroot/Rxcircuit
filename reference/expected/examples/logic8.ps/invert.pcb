@@ -1,0 +1,4 @@
+Vdd         M_1-S   
+GND         M_2-S   
+Out         M_2-D   M_1-D   
+In          M_2-G   M_1-G   

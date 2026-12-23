@@ -1,0 +1,8 @@
+GND         M_5-S   
+ext9        M_4-D   M_1-S   
+int5        M_4-S   M_4-B   M_3-D   M_3-B   M_5-D   
+V1          M_4-G   
+V2          M_3-G   
+Bias        M_5-G   
+Vdd         M_2-D   M_2-B   M_1-D   M_1-B   
+Out         M_3-S   M_2-S   M_2-G   M_1-G   

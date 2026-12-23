@@ -1,0 +1,3 @@
+0	make	ok	<h1>
+1	point	error	Unimplemented function.
+2	nothing	error	wrong # args: should be "make [selected | <element_handle>] <option>"

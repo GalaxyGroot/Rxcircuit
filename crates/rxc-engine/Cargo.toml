@@ -1,0 +1,18 @@
+[package]
+name = "rxc-engine"
+description = "Rxcircuit L4: commands, editing, undo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rxc-geom.workspace = true
+rxc-model.workspace = true
+rxc-text.workspace = true
+rxc-format.workspace = true
+rxc-render.workspace = true
+rxc-netlist.workspace = true
+
+[lints]
+workspace = true

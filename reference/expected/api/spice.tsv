@@ -1,0 +1,3 @@
+0	status	ok	init
+1	noargs	error	wrong # args: should be "xcircuit::spice option ?arg ...?"
+2	bad_option	error	bad option "nosuchoption": must be start, send, get, break, resume, status, flush, exit, run, or print

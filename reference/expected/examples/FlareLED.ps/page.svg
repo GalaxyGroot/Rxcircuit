@@ -1,0 +1,665 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.1"
+   id="FlareLED" width="17.1in" height="14.3in"  viewBox="-6 -6 3284 2758">
+<desc>
+XCircuit Version 3.10
+File "/out/examples/FlareLED.ps/.input/FlareLED.ps" Page 1
+</desc>
+<g stroke="black">
+<path d="M1470,784 L1950,784 1950,48 1470,48 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,784 L1470,48 1950,48 1950,784 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1710 464)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-102" y="13">PIC16C54A</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 416)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-70" y="13">Vdd</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486  96)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RA2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 160)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RA3</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 224)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RTCC</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">MCLR</tspan>
+</text>
+<line stroke-width="2" stroke-linecap="square" x1="0" y1="-20" x2="111" y2="-20" /></g>
+<g transform="matrix(   1    0   -0    1 1486 416)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Vss</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 544)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RB0</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 608)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RB1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 672)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RB2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 736)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RB3</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 736)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-79" y="13">RB4</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 672)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-76" y="13">RB5</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 608)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-76" y="13">RB6</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 544)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-74" y="13">RB7</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-284" y="13">OSC2/CLKOUT</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 224)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-229" y="13">OSC1/CLKIN</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 160)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-77" y="13">RA0</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934  96)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-69" y="13">RA1</tspan>
+</text></g>
+<path d="M782,48 L366,48 366,432 782,432 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M782,48 L782,432 366,432 366,48 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 590 224)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-62" y="13">RS422</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 574 176)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-107" y="13">Transciever</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 590 304)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-74" y="13">LTC490</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 766 384)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-70" y="13">Vcc</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 766 288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-27" y="13">R</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 766 192)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-28" y="13">D</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 766  96)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-86" y="13">GND</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 382  96)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Y</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 382 192)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Z</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 382 288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">B</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 382 384)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">A</tspan>
+</text></g>
+<path d="M1358,2672 L1678,2672 1678,2499 1358,2499 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1358,2672 L1358,2544 1678,2544 1678,2672 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1518 2512)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-100" y="13">ED100/3DS</tspan>
+</text></g>
+<ellipse cx="1518" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1614" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1422" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2414,1680 L2798,1680 2798,1296 2414,1296 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2414,1680 L2414,1296 2798,1296 2798,1680 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 2606 1440)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-76" y="0">LTC1152</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2606 1488)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-74" y="26">Op-amp</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2430 1344)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">SHDN</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2430 1440)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">&#8722;</tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="24" y="13">IN</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2430 1536)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">+</tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="22" y="13">IN</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2430 1632)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">V</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="30" y="13">&#8722;</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2782 1632)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-115" y="13">COMP</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2782 1536)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-85" y="13">OUT</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2782 1440)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-52" y="13">V</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-22" y="13">+</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 2782 1344)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-53" y="13">CP</tspan>
+</text></g>
+<path d="M78,1136 L398,1136 398,950 78,950 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="110" cy="1040" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="206" cy="1104" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="238" cy="1040" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="302" cy="1040" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="366" cy="1040" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="334" cy="1104" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="270" cy="1104" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="174" cy="1040" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="142" cy="1104" rx="16" ry="16" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M366,1008 C384,1008 398,1022 398,1040 C398,1045 397,1050 395,1054 L362,1119 L363,1118 C357,1129 346,1136 334,1136 L142,1136 C130,1136 119,1129 113,1118 L82,1055 L81,1054 C74,1039 80,1019 96,1011 C100,1009 105,1008 110,1008 L366,1008 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 238 976)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-136" y="0">AMP 745781-4</tspan>
+</text></g>
+<path d="M2526,96 L2238,96 2238,384 2526,384 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2526,96 L2526,384 2238,384 2238,96 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2382 256)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-70" y="13">CTX169</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2382 208)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-68" y="13">20<tspan dx="7">MHz</tspan></tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2510 336)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-70" y="13">N/C</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2510 144)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-86" y="13">GND</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2254 144)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">OUT</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2254 336)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Vdd</tspan>
+</text></g>
+<path d="M1470,1808 L1950,1808 1950,880 1470,880 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1808 L1470,880 1950,880 1950,1808 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1486 928)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH0</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 992)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1056)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1120)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH3</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1184)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH4</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1248)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH5</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1312)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH6</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1376)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CH7</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1440)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">COM</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1504)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">MuxOut1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1696)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">A/Din2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1760)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">DGND</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1760)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-80" y="13">VA</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-22" y="13">+</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1696)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-108" y="13">Vref</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-24" y="13">&#8722;</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1632)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-106" y="13">Vref</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-22" y="13">+</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1568)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-114" y="13">AGND</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1504)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-53" y="13">PD</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1440)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-84" y="13">EOC</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1376)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-116" y="13">CONV</tspan>
+</text>
+<line stroke-width="2" stroke-linecap="square" x1="-116" y1="-20" x2="0" y2="-20" /></g>
+<g transform="matrix(   1    0   -0    1 1934 1312)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-54" y="13">CS</tspan>
+</text>
+<line stroke-width="2" stroke-linecap="square" x1="-54" y1="-20" x2="0" y2="-20" /></g>
+<g transform="matrix(   1    0   -0    1 1934 1248)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-58" y="13">DO</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1184)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-39" y="13">DI</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1120)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-104" y="13">SCLK</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1568)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">A/Din1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1632)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">MuxOut2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1056)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-106" y="13">CCLK</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 992)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-85" y="13">DOR</tspan>
+</text>
+<line stroke-width="2" stroke-linecap="square" x1="-85" y1="-20" x2="0" y2="-20" /></g>
+<g transform="matrix(   1    0   -0    1 1934 928)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-80" y="13">VD</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-22" y="13">+</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1710 1280)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-90" y="13">ADC12138</tspan>
+</text></g>
+<path d="M414,656 L1086,656 1086,880 414,880 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M414,656 L414,880 1086,880 1086,656 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 430 832)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">NOISE BYPASS</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 430 768)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CONTROL</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 430 704)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RESET OUT</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 1070 704)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-60" y="13">VO</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 1070 768)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-86" y="13">GND</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 1070 832)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-69" y="13">VIN</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 814 784)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-73" y="13">TK11950</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 814 736)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-46" y="0">5.0<tspan dx="7">V</tspan></tspan>
+</text></g>
+<path d="M2238,144 L2110,144 2110,224 1950,224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2878,1328 L2878,1270 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2878,1200 L2878,1258 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2910,1258 L2846,1258 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7   -0   -0  0.7 2830 1280)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-105" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7   -0   -0  0.7 2830 1248)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-52" y="14">C?</tspan>
+</text></g>
+<path d="M2910,1270 L2846,1270 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,2384 L1950,2384 1950,1840 1470,1840 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,2384 L1470,1840 1950,1840 1950,2384 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1486 2272)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">BufIn1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 2336)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">BufOut1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2272)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-117" y="13">BufIn2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2208)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-52" y="13">V</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-22" y="13">+</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2144)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-87" y="13">Out2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1710 2112)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-77" y="13">LM13700</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1888)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Iabc1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 1952)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Dbias1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 2016)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">In</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="31" y="13">+</tspan></tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="53" y="13">1</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 2144)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">Out1</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 2208)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">V</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="30" y="13">&#8722;</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2336)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-150" y="13">BufOut2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1486 2080)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">In</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="31" y="13">&#8722;</tspan></tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="55" y="13">1</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1888)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-96" y="13">Iabc2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 1952)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-121" y="13">Dbias2</tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2016)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-76" y="13">In</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-45" y="13">+</tspan></tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-23" y="13">2</tspan></tspan>
+</text></g>
+<g transform="matrix(   1    0   -0    1 1934 2080)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-78" y="13">In</tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-47" y="13">&#8722;</tspan></tspan><tspan stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-23" y="13">2</tspan></tspan>
+</text></g>
+<path d="M1742,2672 L2062,2672 2062,2499 1742,2499 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1742,2672 L1742,2544 2062,2544 2062,2672 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1    0   -0    1 1902 2512)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-100" y="13">ED100/3DS</tspan>
+</text></g>
+<ellipse cx="1902" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1998" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1806" cy="2608" rx="32" ry="32" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2126,944 L2126,972 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2126,1072 L2126,1044 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2126,1044 L2140,1038 2112,1026 2140,1014 2112,1002 2140,990 2112,978 2126,972 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 2158 1024)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 2158 992)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M926,384 L926,412 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M926,512 L926,484 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M926,484 L940,478 912,466 940,454 912,442 940,430 912,418 926,412 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 958 464)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 958 432)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M1134,912 L1134,940 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1134,1040 L1134,1012 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1134,1012 L1148,1006 1120,994 1148,982 1120,970 1148,958 1120,946 1134,940 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 1166 992)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 1166 960)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M110,304 L110,332 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M110,432 L110,404 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M110,404 L96,398 124,386 96,374 124,362 96,350 124,338 110,332 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7   -0   -0  0.7  78 384)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-111" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="-32" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7   -0   -0  0.7  78 352)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-53" y="14">R?</tspan>
+</text></g>
+<path d="M1214,768 L1214,796 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1214,896 L1214,868 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1214,868 L1228,862 1200,850 1228,838 1200,826 1228,814 1200,802 1214,796 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 1246 848)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 1246 816)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M2190,1376 L2190,1404 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2190,1504 L2190,1476 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2190,1476 L2204,1470 2176,1458 2204,1446 2176,1434 2204,1422 2176,1410 2190,1404 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 2222 1456)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">k</tspan></tspan><tspan stroke="none" font-family="Times" font-size="40" ><tspan x="79" y="13">&#937;</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 2222 1424)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">R?</tspan>
+</text></g>
+<path d="M2590,272 L2590,214 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2590,144 L2590,202 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2558,202 L2622,202 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 2638 224)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 2638 192)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">C?</tspan>
+</text></g>
+<path d="M2558,214 L2622,214 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2318,1776 L2318,1718 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2318,1648 L2318,1706 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2350,1706 L2286,1706 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7   -0   -0  0.7 2270 1728)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-105" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7   -0   -0  0.7 2270 1696)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-52" y="14">C?</tspan>
+</text></g>
+<path d="M2350,1718 L2286,1718 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2894,1664 L2894,1606 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2894,1536 L2894,1594 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2862,1594 L2926,1594 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 2942 1616)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 2942 1584)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">C?</tspan>
+</text></g>
+<path d="M2862,1606 L2926,1606 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M526,1040 L526,982 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M526,912 L526,970 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M494,970 L558,970 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 574 992)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 574 960)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">C?</tspan>
+</text></g>
+<path d="M494,982 L558,982 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1310,2080 L1310,2022 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1310,1952 L1310,2010 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1278,2010 L1342,2010 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.7    0   -0  0.7 1358 2032)" fill="#a52a2a" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="13">1.0<tspan dx="7">pF</tspan></tspan>
+</text></g>
+<g transform="matrix( 0.7    0   -0  0.7 1358 2000)" fill="#0000ff" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="0" y="14">C?</tspan>
+</text></g>
+<path d="M1278,2022 L1342,2022 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1888 L1310,1888 1310,1952 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1310,2080 L1310,2208 1470,2208 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M142,1104 L142,2208 1310,2208 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M142,2208 L142,2240 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M110,2240 L174,2240 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M124,2254 L160,2254 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M138,2268 L146,2268 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,2272 L334,2272 334,1104 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M110,432 L110,1040 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M366,192 L302,192 302,1040 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M366,96 L238,96 238,1040 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1086,768 L1214,768 1214,96 782,96 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M782,384 L1150,384 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1150,384 L1150,704 1086,704 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1134,912 L1134,832 1086,832 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1214,768 L1214,768 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1134,912 L1214,912 1214,896 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2174,560 L2846,560 2846,784 2174,784 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2174,560 L2174,784 2846,784 2846,560 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2190 736)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">NOISE BYPASS</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2190 672)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">CONTROL</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2190 608)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="13">RESET OUT</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2830 608)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-60" y="13">VO</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2830 672)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-86" y="13">GND</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2830 736)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-69" y="13">VIN</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2574 688)" fill="#000000" >
+<text stroke="none" font-family="Helvetica"  font-weight="bold" font-size="40" ><tspan x="-73" y="13">TK11950</tspan>
+</text></g>
+<g transform="matrix(   1 -7.793e-12 7.793e-12    1 2574 640)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="-46" y="0">5.0<tspan dx="7">V</tspan></tspan>
+</text></g>
+<path d="M1950,1696 L2158,1696 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2158" cy="1696" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2414,1536 L2190,1536 2190,1504 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2414,1344 L2190,1344 2190,1376 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2798,1440 L2942,1440 2942,1200 2190,1200 2190,1344 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2190" cy="1344" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M366,288 L110,288 110,304 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M366,384 L270,384 270,432 110,432 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M174,1040 L174,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="174" cy="288" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="110" cy="432" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M366,1040 L366,544 1214,544 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1214" cy="544" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="1214" cy="768" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="1134" cy="912" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1950,416 L2174,416 2174,320 2238,320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,416 L1374,416 1374,0 2590,0 2590,144 2526,144 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2158,416 L2590,416 2590,272 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2174" cy="416" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1950,1056 L2046,1056 2046,288 1950,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1120 L2030,1120 2030,800 1422,800 1422,544 1470,544 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1184 L2014,1184 2014,816 1406,816 1406,608 1470,608 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1248 L1998,1248 1998,832 1390,832 1390,672 1470,672 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1312 L1982,1312 1982,848 1374,848 1374,736 1470,736 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1376 L2062,1376 2062,672 1950,672 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1440 L2078,1440 2078,736 1950,736 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,160 L2014,160 2014,16 830,16 830,192 782,192 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M782,288 L846,288 846,32 1982,32 1982,96 1950,96 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1696 L1438,1696 1438,1632 1470,1632 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1568 L1438,1568 1438,1504 1470,1504 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1760 L1406,1760 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1262,1824 L1262,1856 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1230,1856 L1294,1856 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1244,1870 L1280,1870 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1258,1884 L1266,1884 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M526,1072 L526,1104 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M494,1104 L558,1104 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M508,1118 L544,1118 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M522,1132 L530,1132 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M526,1040 L366,1040 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2174,320 L2174,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2142,288 L2206,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 0.9    0   -0  0.9 2174 282)" fill="#000000" >
+<text stroke="none" font-family="Times" font-size="40" ><tspan x="-36" y="0">Vdd</tspan>
+</text></g>
+<path d="M2798,1632 L2846,1632 2846,1664 2894,1664 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2318" cy="1792" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2414,1632 L2318,1632 2318,1648 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2894" cy="1536" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2798,1344 L2878,1344 2878,1328 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2878" cy="1200" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1470,2336 L1214,2336 1214,1952 1470,1952 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1214,2336 L1214,2432 2014,2432 2014,1952 1934,1952 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1214" cy="2336" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1214,1952 L1214,1392 1342,1392 1342,992 1470,992 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1214" cy="1952" rx="6" ry="6" fill="#000000" stroke="none" />
+<g transform="matrix( 1.5    0   -0  1.5 2702 2000)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Flare Genesis</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2702 2096)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">LED Interface</tspan>
+</text></g>
+<path d="M1470,2016 L1438,2016 1438,2416 1518,2416 1518,2608 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,2080 L1422,2080 1422,2608 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1806,2608 L1806,2448 2046,2448 2046,2080 1950,2080 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1902,2608 L1902,2464 2062,2464 2062,2016 1950,2016 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1998,2608 L1998,2720 1150,2720 1150,1360 1310,1360 1310,1184 1470,1184 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,2144 L2110,2144 2110,2752 1102,2752 1102,1328 1278,1328 1278,928 1470,928 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1950,1760 L2094,1760 2094,1632 1950,1632 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2190,1360 L2094,1360 2094,1632 1998,1632 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2094" cy="1632" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="2190" cy="1360" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1950,1568 L2046,1568 2046,1504 1950,1504 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2366,1584 L2366,1440 2414,1440 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2366,1584 L2158,1584 2158,1792 2942,1792 2942,1536 2798,1536 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2318,1776 L2318,1792 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2382,1632 L2382,1712 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2382" cy="1632" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2382,1712 L2382,1744 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2350,1744 L2414,1744 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2364,1758 L2400,1758 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2378,1772 L2386,1772 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M414,768 L366,768 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="366" cy="768" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M414,704 L382,704 382,576 1278,576 1278,288 1470,288 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M926,512 L926,576 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="926" cy="384" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="926" cy="576" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M414,832 L398,832 398,912 526,912 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M526,1072 L526,1040 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="526" cy="1040" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1134,1040 L1134,1184 334,1184 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="334" cy="1184" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1950,2208 L2126,2208 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1982,2208 L1982,2400 1310,2400 1310,2272 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1310" cy="2272" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="1982" cy="2208" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2126,1072 L2126,2208 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2942,1200 L2942,736 2846,736 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="2942" cy="1200" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2846,672 L2942,672 2942,496 2126,496 2126,672 2174,672 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2126,944 L2126,848 2894,848 2894,608 2846,608 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1440 L1406,1440 1406,1248 1470,1248 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1312 L1406,1312 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M1470,1376 L1406,1376 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1406" cy="1376" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="1406" cy="1312" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M1406,1440 L1406,1824 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1406" cy="1760" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="1406" cy="1440" rx="6" ry="6" fill="#000000" stroke="none" />
+<path d="M2046,1568 L2046,1824 1262,1824 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="1406" cy="1824" rx="6" ry="6" fill="#000000" stroke="none" />
+<ellipse cx="2046" cy="1568" rx="6" ry="6" fill="#000000" stroke="none" />
+<g transform="matrix(   1    0   -0    1 2670 2512)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="-40">this schematic</tspan><tspan x="0" y="0">is not complete!</tspan>
+</text></g>
+<path d="M2398,2608 L2398,1936 3262,1936 3262,2608 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2398,2032 L3262,2032 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2398,2128 L3262,2128 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 1.5    0   -0  1.5 2702 2192)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">1.0</tspan>
+</text></g>
+<path d="M2398,2224 L3262,2224 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 1.5    0   -0  1.5 2430 2000)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Project:</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2430 2096)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Name:</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2430 2192)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Revision:</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2430 2288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Design:</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2430 2384)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Date:</tspan>
+</text></g>
+<g transform="matrix( 1.5    0   -0  1.5 2430 2480)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Notes:</tspan>
+</text></g>
+<path d="M2398,2320 L3262,2320 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<path d="M2398,2416 L3262,2416 " fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<g transform="matrix( 1.5    0   -0  1.5 2718 2288)" fill="#000000" >
+<text stroke="none" font-family="Helvetica" font-size="40" ><tspan x="0" y="0">Harry Eaton</tspan>
+</text></g>
+<path d="M2382,2624 L2382,1920 3278,1920 3278,2624 z" fill="none" stroke-width="2" stroke-linejoin="bevel" stroke-linecap="round" stroke="#000000" />
+<ellipse cx="142" cy="2208" rx="6" ry="6" fill="#000000" stroke="none" />
+</g>
+</svg>

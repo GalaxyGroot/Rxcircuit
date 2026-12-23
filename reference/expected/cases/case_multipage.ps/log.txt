@@ -1,0 +1,45 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Loaded file: /out/cases/case_multipage.ps/.input/case_multipage.ps (3 pages)
+File /out/cases/case_multipage.ps/.input/case_multipage.ps saved (3 pages).
+Saved page as SVG format file "/out/cases/case_multipage.ps/page.svg"
+spice netlist saved as sheet1.spice
+flatspice netlist saved as sheet1.spiceflat
+sim netlist saved as sheet1.sim
+flatsim netlist saved as sheet1.simflat
+pcb netlist saved as sheet1.pcb
+Saved page as SVG format file "/out/cases/case_multipage.ps/page@2.svg"
+spice netlist saved as sheet2.spice
+flatspice netlist saved as sheet2.spiceflat
+sim netlist saved as sheet2.sim
+flatsim netlist saved as sheet2.simflat
+pcb netlist saved as sheet2.pcb
+Saved page as SVG format file "/out/cases/case_multipage.ps/page@3.svg"
+Netlist error:  No netlist elements in object notes
+Netlist error:  No netlist elements in object notes
+Netlist error:  No netlist elements in object notes
+Netlist error:  No netlist elements in object notes
+Netlist error:  No netlist elements in object notes

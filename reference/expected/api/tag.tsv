@@ -1,0 +1,4 @@
+0	noargs	error	
+1	set	ok	set ::tagged %R
+2	fires	ok	inv
+3	clear	ok	

@@ -1,0 +1,9 @@
+page_filename: /out/examples/diffamp_test3.ps/.input/diffamp_test3.ps
+page_label: diffamp_test
+page_bbox: {-720 -256} {208 410}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 90
+page_encapsulation: full
+page_links: 2
+page_list: 1 2

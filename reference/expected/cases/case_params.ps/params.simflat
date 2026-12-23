@@ -1,0 +1,4 @@
+| sim circuit "params" from XCircuit v3.10 rev 46
+r ext4 GND
+r Vdd GND
+r Vdd GND

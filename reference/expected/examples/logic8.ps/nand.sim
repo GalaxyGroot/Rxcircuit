@@ -1,0 +1,6 @@
+.subckt nand In.2 In.1 Out
+p In.1 Vdd Out
+n In.1 ext13 Out
+n In.2 GND ext13
+p In.2 Vdd Out
+

@@ -1,0 +1,91 @@
+%! PostScript set of library objects for XCircuit
+%  Version: 3.10
+%  Library name is: generic
+%
+
+% Depend generic::arrow generic::arrowhead
+% Depend generic::netquery generic::arrowhead
+
+% XCircuitLib library objects
+/generic::arrowhead {
+% nonetwork
+begingate
+8 -28 beginpath
+3 -18 3 -15 0 0 curveto
+-3 -15 -3 -18 -8 -28 curveto
+-2 -26 2 -26 8 -28 curveto
+249 
+1.000 endpath
+endgate
+} def
+
+1.000 90.000 /generic::arrowhead libinst
+
+/generic::jumper {
+% trivial
+begingate
+1 1.000 0 0 10 -90.000 90.000 xcarc
+1 1.000 0 10 0 16 2 polygon
+1 1.000 0 -10 0 -16 2 polygon
+1.000 0.000 0.000 scb
+(a) {/Times-Roman cf} 2 1 -0.000 1.000 0 16 pinlabel
+(a) {/Times-Roman cf} 2 13 -0.000 1.000 0 -16 pinlabel
+endgate
+} def
+
+1.000 90.000 /generic::jumper libinst
+
+/generic::circle {
+% trivial
+begingate
+1 1.000 16 0 6 0.000 360.000 xcarc
+1 1.000 0 0 10 0 2 polygon
+1.000 0.000 0.000 scb
+(out) {/Times-Roman cf} 2 4 -0.000 1.000 16 0 pinlabel
+(out) {/Times-Roman cf} 2 7 -0.000 1.000 0 0 pinlabel
+endgate
+} def
+
+1.000 90.000 /generic::circle libinst
+
+/generic::arrow {
+% nonetwork
+begingate
+1 0.800 0 -40 0 20 2 polygon
+1.000 -0.000 0 40 generic::arrowhead
+endgate
+} def
+
+1.000 90.000 /generic::arrow libinst
+1.000 45.000 /generic::arrow libinst
+
+/generic::dot {
+% trivial
+begingate
+248 1.000 0 0 6 0.000 360.000 xcarc
+1.000 0.000 0.000 scb
+(x) {/Times-Roman cf} 2 29 -0.000 1.000 0 0 pinlabel
+endgate
+} def
+
+/generic::tap {
+% trivial
+<</@in (bus\(0:7\)) /@out (bus\(0\)) >> begingate
+496 1.000 0 8 16 0 0 -8 3 polygon
+1.000 0.000 0.000 scb
+mark @out {/Helvetica cf} ctmk 20 -0.000 1.000 16 0 pinlabel
+mark @in {/Helvetica cf} ctmk 23 -0.000 1.000 0 0 pinlabel
+endgate
+} def
+
+/generic::netquery {
+% nonetwork
+<</@netname (No netlist.) (netlist get {0 0} -up -hier -quiet) pop >> begingate
+1 1.000 8 8 16 16 80 16 3 polygon
+mark @netname {/Times-Roman cf} ctmk 16 -0.000 1.000 16 24 label
+0.650 /sv 225.000 0 0 generic::arrowhead
+endgate
+} def
+
+
+% EndLib

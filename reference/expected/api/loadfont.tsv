@@ -1,0 +1,3 @@
+0	noargs	error	wrong # args: should be "xcircuit::loadfont fontname"
+1	known	ok	
+2	unknown	error	

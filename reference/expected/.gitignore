@@ -1,0 +1,7 @@
+# Working copies made by gen_reference.tcl; not part of the reference.
+.input/
+.home/
+.work_*/
+.*.log
+.*.cur
+.render.log

@@ -1,0 +1,22 @@
+# Byte-exact files: the parity tests compare against them, so no line-ending conversion
+# (Windows checkouts would otherwise turn LF into CRLF).
+reference/**  -text
+runtime/**    -text
+crates/rxc-tcl/tests/oracle/** -text
+crates/rxc-mcp/data/** -text
+*.ps    -text
+*.lps   -text
+*.eps   -text
+*.svg   -text
+*.tsv   -text
+*.png   binary
+*.icns  binary
+*.ico   binary
+# Source: LF everywhere (rustfmt checks it)
+*.rs    text eol=lf
+*.toml  text eol=lf
+*.md    text eol=lf
+*.sh    text eol=lf
+*.tcl   -text
+*.py    text eol=lf
+*.yml   text eol=lf

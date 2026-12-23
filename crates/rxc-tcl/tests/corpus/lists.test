@@ -1,0 +1,521 @@
+### lists 0: list a b c
+list a b c
+>>>
+rc=0 a b c
+
+### lists 1: list {} a "" b
+list {} a "" b
+>>>
+rc=0 {} a {} b
+
+### lists 2: list "a b" {c d} e\ f
+list "a b" {c d} e\ f
+>>>
+rc=0 {a b} {c d} {e f}
+
+### lists 3: list {a{} b} "x\"y" "x]" "\{" "\}" "a\\" "#x" y#
+list {a{} b} "x\"y" "x]" "\{" "\}" "a\\" "#x" y#
+>>>
+rc=0 {a{} b} x\"y x\] \{ \} a\\ #x y#
+
+### lists 4: list # #a
+list # #a
+>>>
+rc=0 {#} #a
+
+### lists 5: list "a\nb" "a\tb" "a;b" {a$b} {a[b]}
+list "a\nb" "a\tb" "a;b" {a$b} {a[b]}
+>>>
+rc=0 {a
+b} {a	b} {a;b} {a$b} {a[b]}
+
+### lists 6: list "\{a" "a\}" "{a}b" "a{b}"
+list "\{a" "a\}" "{a}b" "a{b}"
+>>>
+rc=0 \{a a\} {{a}b} a{b}
+
+### lists 7: list "\\\n" "x\\\n" 
+list "\\\n" "x\\\n" 
+>>>
+rc=0 \\\n x\\\n
+
+### lists 8: llength {a b {c d} "e f"}
+llength {a b {c d} "e f"}
+>>>
+rc=0 4
+
+### lists 9: llength {}
+llength {}
+>>>
+rc=0 0
+
+### lists 10: llength "  a  b  "
+llength "  a  b  "
+>>>
+rc=0 2
+
+### lists 11: llength {a {b}c}
+llength {a {b}c}
+>>>
+rc=1 list element in braces followed by "c" instead of space
+
+### lists 12: llength {"a"b}
+llength {"a"b}
+>>>
+rc=1 list element in quotes followed by "b" instead of space
+
+### lists 13: llength "a {b"
+llength "a {b"
+>>>
+rc=1 unmatched open brace in list
+
+### lists 14: lindex {a b c} 1
+lindex {a b c} 1
+>>>
+rc=0 b
+
+### lists 15: lindex {a b c} end
+lindex {a b c} end
+>>>
+rc=0 c
+
+### lists 16: lindex {a b c} end-1
+lindex {a b c} end-1
+>>>
+rc=0 b
+
+### lists 17: lindex {a b c} 5
+lindex {a b c} 5
+>>>
+rc=0 
+
+### lists 18: lindex {a b c} -1
+lindex {a b c} -1
+>>>
+rc=0 
+
+### lists 19: lindex {{a b} {c d}} 1 0
+lindex {{a b} {c d}} 1 0
+>>>
+rc=0 c
+
+### lists 20: lindex {{a b} {c d}} {1 1}
+lindex {{a b} {c d}} {1 1}
+>>>
+rc=0 d
+
+### lists 21: lindex {a b c}
+lindex {a b c}
+>>>
+rc=0 a b c
+
+### lists 22: lindex {a b c} {}
+lindex {a b c} {}
+>>>
+rc=0 a b c
+
+### lists 23: lindex {a b c} 1+1
+lindex {a b c} 1+1
+>>>
+rc=0 c
+
+### lists 24: lindex {a b c} end+1
+lindex {a b c} end+1
+>>>
+rc=0 
+
+### lists 25: lindex {a b c} bad
+lindex {a b c} bad
+>>>
+rc=1 bad index "bad": must be integer?[+-]integer? or end?[+-]integer?
+
+### lists 26: lrange {a b c d e} 1 3
+lrange {a b c d e} 1 3
+>>>
+rc=0 b c d
+
+### lists 27: lrange {a b c d e} 0 end
+lrange {a b c d e} 0 end
+>>>
+rc=0 a b c d e
+
+### lists 28: lrange {a b c d e} 3 1
+lrange {a b c d e} 3 1
+>>>
+rc=0 
+
+### lists 29: lrange {a b c d e} -5 1
+lrange {a b c d e} -5 1
+>>>
+rc=0 a b
+
+### lists 30: lrange {a b c d e} end-1 end+5
+lrange {a b c d e} end-1 end+5
+>>>
+rc=0 d e
+
+### lists 31: lrange {a {b c} d} 1 1
+lrange {a {b c} d} 1 1
+>>>
+rc=0 {b c}
+
+### lists 32: linsert {a b c} 1 x y
+linsert {a b c} 1 x y
+>>>
+rc=0 a x y b c
+
+### lists 33: linsert {a b c} end x
+linsert {a b c} end x
+>>>
+rc=0 a b c x
+
+### lists 34: linsert {a b c} 0 x
+linsert {a b c} 0 x
+>>>
+rc=0 x a b c
+
+### lists 35: linsert {a b c} end-1 x
+linsert {a b c} end-1 x
+>>>
+rc=0 a b x c
+
+### lists 36: linsert {a b c} 10 x
+linsert {a b c} 10 x
+>>>
+rc=0 a b c x
+
+### lists 37: lreplace {a b c d} 1 2 X
+lreplace {a b c d} 1 2 X
+>>>
+rc=0 a X d
+
+### lists 38: lreplace {a b c d} 1 1
+lreplace {a b c d} 1 1
+>>>
+rc=0 a c d
+
+### lists 39: lreplace {a b c d} 0 end
+lreplace {a b c d} 0 end
+>>>
+rc=0 
+
+### lists 40: lreplace {a b c d} 2 1 X
+lreplace {a b c d} 2 1 X
+>>>
+rc=0 a b X c d
+
+### lists 41: lreplace {a b c d} end end Y Z
+lreplace {a b c d} end end Y Z
+>>>
+rc=0 a b c Y Z
+
+### lists 42: lsearch {a b c} b
+lsearch {a b c} b
+>>>
+rc=0 1
+
+### lists 43: lsearch {a b c} z
+lsearch {a b c} z
+>>>
+rc=0 -1
+
+### lists 44: lsearch -exact {a* b} a*
+lsearch -exact {a* b} a*
+>>>
+rc=0 0
+
+### lists 45: lsearch {abc abd xyz} ab*
+lsearch {abc abd xyz} ab*
+>>>
+rc=0 0
+
+### lists 46: lsearch -all {a b a c a} a
+lsearch -all {a b a c a} a
+>>>
+rc=0 0 2 4
+
+### lists 47: lsearch -inline {abc xyz} x*
+lsearch -inline {abc xyz} x*
+>>>
+rc=0 xyz
+
+### lists 48: lsearch -all -inline {a1 b2 a3} a*
+lsearch -all -inline {a1 b2 a3} a*
+>>>
+rc=0 a1 a3
+
+### lists 49: lsearch -not {a a b a} a
+lsearch -not {a a b a} a
+>>>
+rc=0 2
+
+### lists 50: lsearch -nocase {Abc DEF} def
+lsearch -nocase {Abc DEF} def
+>>>
+rc=0 1
+
+### lists 51: lsearch -regexp {foo bar123 baz} {\d}
+lsearch -regexp {foo bar123 baz} {\d}
+>>>
+rc=0 1
+
+### lists 52: lsearch -integer {1 2 10} 10
+lsearch -integer {1 2 10} 10
+>>>
+rc=0 2
+
+### lists 53: lsearch -start 2 {a b a c a} a
+lsearch -start 2 {a b a c a} a
+>>>
+rc=0 2
+
+### lists 54: lsearch -index 1 {{a 1} {b 2} {c 3}} 2
+lsearch -index 1 {{a 1} {b 2} {c 3}} 2
+>>>
+rc=0 1
+
+### lists 55: lsearch -sorted {a b c d e} d
+lsearch -sorted {a b c d e} d
+>>>
+rc=0 3
+
+### lists 56: lsearch -exact -all -inline -not {a b a c} a
+lsearch -exact -all -inline -not {a b a c} a
+>>>
+rc=0 b c
+
+### lists 57: lsort {banana apple Cherry date}
+lsort {banana apple Cherry date}
+>>>
+rc=0 Cherry apple banana date
+
+### lists 58: lsort -nocase {banana apple Cherry date}
+lsort -nocase {banana apple Cherry date}
+>>>
+rc=0 apple banana Cherry date
+
+### lists 59: lsort -decreasing {b a c}
+lsort -decreasing {b a c}
+>>>
+rc=0 c b a
+
+### lists 60: lsort -integer {10 2 33 1}
+lsort -integer {10 2 33 1}
+>>>
+rc=0 1 2 10 33
+
+### lists 61: lsort -real {1.5 -2 10.25 3}
+lsort -real {1.5 -2 10.25 3}
+>>>
+rc=0 -2 1.5 3 10.25
+
+### lists 62: lsort -dictionary {a10 a2 A1 b1 a01 x}
+lsort -dictionary {a10 a2 A1 b1 a01 x}
+>>>
+rc=0 A1 a01 a2 a10 b1 x
+
+### lists 63: lsort -dictionary {foo10bar foo9bar Foo1 foo1}
+lsort -dictionary {foo10bar foo9bar Foo1 foo1}
+>>>
+rc=0 Foo1 foo1 foo9bar foo10bar
+
+### lists 64: lsort -unique {b a c a b}
+lsort -unique {b a c a b}
+>>>
+rc=0 a b c
+
+### lists 65: lsort -index 1 {{a 3} {b 1} {c 2}}
+lsort -index 1 {{a 3} {b 1} {c 2}}
+>>>
+rc=0 {b 1} {c 2} {a 3}
+
+### lists 66: lsort -index 1 -integer -decreasing {{a 3} {b 10} {c 2}}
+lsort -index 1 -integer -decreasing {{a 3} {b 10} {c 2}}
+>>>
+rc=0 {b 10} {a 3} {c 2}
+
+### lists 67: lsort -indices {c a b}
+lsort -indices {c a b}
+>>>
+rc=0 1 2 0
+
+### lists 68: lsort {}
+lsort {}
+>>>
+rc=0 
+
+### lists 69: lsort -integer {1 x}
+lsort -integer {1 x}
+>>>
+rc=1 expected integer but got "x"
+
+### lists 70: lsort -stride 2 {b 1 a 2 c 0} [v90]
+lsort -stride 2 {b 1 a 2 c 0}
+>>>
+rc=0 a 2 b 1 c 0
+
+### lists 71: lsort -stride 2 -index 1 {b 1 a 2 c 0} [v90]
+lsort -stride 2 -index 1 {b 1 a 2 c 0}
+>>>
+rc=0 c 0 b 1 a 2
+
+### lists 72: lreverse {a b {c d}}
+lreverse {a b {c d}}
+>>>
+rc=0 {c d} b a
+
+### lists 73: lrepeat 3 a b
+lrepeat 3 a b
+>>>
+rc=0 a b a b a b
+
+### lists 74: lrepeat 0 a [v90]
+lrepeat 0 a
+>>>
+rc=0 
+
+### lists 75: join {a b c} -
+join {a b c} -
+>>>
+rc=0 a-b-c
+
+### lists 76: join {a {b c} d}
+join {a {b c} d}
+>>>
+rc=0 a b c d
+
+### lists 77: join {} x
+join {} x
+>>>
+rc=0 
+
+### lists 78: join {a b c} {}
+join {a b c} {}
+>>>
+rc=0 abc
+
+### lists 79: split "a b  c"
+split "a b  c"
+>>>
+rc=0 a b {} c
+
+### lists 80: split "a,b,,c" ,
+split "a,b,,c" ,
+>>>
+rc=0 a b {} c
+
+### lists 81: split abc {}
+split abc {}
+>>>
+rc=0 a b c
+
+### lists 82: split "a:b;c" :;
+split "a:b;c" :;
+>>>
+rc=0 a {b;c}
+
+### lists 83: split "" ,
+split "" ,
+>>>
+rc=0 
+
+### lists 84: split "/usr/local/bin" /
+split "/usr/local/bin" /
+>>>
+rc=0 {} usr local bin
+
+### lists 85: concat a "b c" {  d  } {}
+concat a "b c" {  d  } {}
+>>>
+rc=0 a b c d
+
+### lists 86: concat {a b} {} {c}
+concat {a b} {} {c}
+>>>
+rc=0 a b c
+
+### lists 87: concat
+concat
+>>>
+rc=0 
+
+### lappend
+lappend l a; lappend l "b c" d; set l
+>>>
+rc=0 a {b c} d
+
+### lappend normalizes
+set l "a   b"; lappend l c
+>>>
+rc=0 a b c
+
+### lappend bad list
+set l "a {b"; lappend l c
+>>>
+rc=1 unmatched open brace in list
+
+### lassign
+lassign {1 2 3 4} a b; list $a $b
+>>>
+rc=0 1 2
+
+### lassign rest
+lassign {1 2 3 4} a b
+>>>
+rc=0 3 4
+
+### lassign too few
+lassign {1} a b c; list $a $b $c
+>>>
+rc=0 1 {} {}
+
+### lset simple
+set l {a b c}; lset l 1 X; set l
+>>>
+rc=0 a X c
+
+### lset nested
+set l {{a b} {c d}}; lset l 1 0 X; set l
+>>>
+rc=0 {a b} {X d}
+
+### lset list index
+set l {{a b} {c d}}; lset l {0 1} Y; set l
+>>>
+rc=0 {a Y} {c d}
+
+### lset append [v90]
+set l {a b}; lset l end+1 c; set l
+>>>
+rc=0 a b c
+
+### lset out of range [v85]
+set l {a b}; lset l 5 c
+>>>
+rc=1 list index out of range
+
+### lsort command
+proc cmp {a b} { expr {[string length $a] - [string length $b]} }
+lsort -command cmp {ccc a bb}
+>>>
+rc=0 a bb ccc
+
+### lsort stable
+lsort -index 0 {{a 2} {b 1} {a 1} {b 2}}
+>>>
+rc=0 {a 2} {a 1} {b 1} {b 2}
+
+### list with hash first
+set l [list #comment x]; llength $l
+>>>
+rc=0 2
+
+### nested list roundtrip
+set inner [list "a b" c]; set outer [list $inner d]; lindex [lindex $outer 0] 0
+>>>
+rc=0 a b
+
+### foreach over list with braces
+set r {}; foreach x {{a b} c {}} { lappend r [llength $x] }; set r
+>>>
+rc=0 2 1 0

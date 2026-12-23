@@ -1,0 +1,8 @@
+*SPICE (flattened) circuit "samp" from XCircuit v3.10 rev 46
+
+M1 int6 int6 Vdd Vdd pmos
+M2 out in.m int5 GND nmos
+M3 int6 in.p int5 GND nmos
+M4 out int6 Vdd Vdd pmos
+M5 int5 bias GND GND nmos
+.end

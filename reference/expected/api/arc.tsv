@@ -1,0 +1,5 @@
+0	make_circle	ok	50 {{0.0 360.0}}
+1	make_partial	ok	{30.0 120.0}
+2	make_ellipse	ok	50 20
+3	position	ok	{12 34}
+4	wrong_args	error	wrong # args: should be "xcircuit::arc option ?arg ...?"

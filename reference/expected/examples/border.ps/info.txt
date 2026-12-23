@@ -1,0 +1,9 @@
+page_filename: /out/examples/border.ps/.input/border.ps
+page_label: border
+page_bbox: {96 96} {1536 2016}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: full
+page_links: 1
+page_list: 1

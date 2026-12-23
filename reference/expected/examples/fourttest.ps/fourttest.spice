@@ -1,0 +1,9 @@
+*SPICE circuit <fourttest> from XCircuit v3.10 rev 46
+
+M1 Vdd Out ext9 Vdd  pfet W=1u L=0.18u M=1
+M2 Vdd Out Out Vdd  pfet W=1u L=0.18u M=1
+M5 int5 Bias GND GND nmos
+M3 int5 V2 Out int5  nfet w=1u l=0.18u m=1
+M4 ext9 V1 int5 int5  nfet w=1u l=0.18u m=1
+
+.end

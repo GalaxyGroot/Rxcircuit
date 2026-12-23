@@ -1,0 +1,7 @@
+*SPICE (flattened) circuit "nand" from XCircuit v3.10 rev 46
+
+M1 Out In.1 Vdd Vdd pmos
+M2 Out In.1 ext13 GND nmos
+M3 ext13 In.2 GND GND nmos
+M4 Out In.2 Vdd Vdd pmos
+.end

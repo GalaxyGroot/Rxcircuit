@@ -1,0 +1,5 @@
+GND         X_2/M_1-S   X_1/M_1-S   
+Vdd         X_2/M_2-S   X_1/M_2-S   
+int3        X_2/M_2-D   X_2/M_1-D   X_1/M_2-G   X_1/M_1-G   
+A           X_2/M_2-G   X_2/M_1-G   
+Y           X_1/M_2-D   X_1/M_1-D   

@@ -1,0 +1,56 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Error: parameter v1 does not exist in object analoglib3::Vsource!
+Error: parameter v1 does not exist in object analoglib3::Vsource!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::Resistor!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::Resistor!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::pMOS!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Error: parameter v1 does not exist in object analoglib3::nMOS!
+Loaded file: /out/examples/diffamp_test.ps/.input/diffamp_test.ps (2 pages)
+File /out/examples/diffamp_test.ps/.input/diffamp_test.ps saved (2 pages).
+Saved page as SVG format file "/out/examples/diffamp_test.ps/page.svg"
+spice netlist saved as diffamp_test.spice
+flatspice netlist saved as diffamp_test.spiceflat
+sim netlist saved as diffamp_test.sim
+flatsim netlist saved as diffamp_test.simflat
+pcb netlist saved as diffamp_test.pcb
+Saved page as SVG format file "/out/examples/diffamp_test.ps/page@2.svg"
+spice netlist saved as ampl_test.spice
+flatspice netlist saved as ampl_test.spiceflat
+sim netlist saved as ampl_test.sim
+flatsim netlist saved as ampl_test.simflat
+pcb netlist saved as ampl_test.pcb

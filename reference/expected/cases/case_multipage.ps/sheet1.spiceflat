@@ -1,0 +1,4 @@
+*SPICE (flattened) circuit "sheet1" from XCircuit v3.10 rev 46
+
+R1 Vdd shared 1.0K
+.end

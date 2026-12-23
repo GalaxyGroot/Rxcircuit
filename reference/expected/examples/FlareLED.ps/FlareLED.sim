@@ -1,0 +1,13 @@
+e int2 GND
+e int42 GND
+e int11 int29
+e GND int11
+e int16 Vdd
+r int13 int12
+r GND int10
+r int14 int5
+r int10 int4
+r int9 int41
+r int45 int4
+e int13 int31
+

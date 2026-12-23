@@ -1,0 +1,5 @@
+| sim circuit "top" from XCircuit v3.10 rev 46
+n int3 GND Y
+p int3 Vdd Y
+n A GND int3
+p A Vdd int3

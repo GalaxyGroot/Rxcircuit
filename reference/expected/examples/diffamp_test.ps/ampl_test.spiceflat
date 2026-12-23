@@ -1,0 +1,29 @@
+*SPICE (flattened) circuit "ampl_test" from XCircuit v3.10 rev 46
+
+M1 int15 Vbias GND agnd nfet w=1u l=0.18u m=1
+M2 ext19 Vbias GND agnd nfet w=1u l=0.18u m=1
+M3 GND Voutp ::halfamp_1/int6 avdd pfet W=1u L=0.18u M=1
+M4 ::halfamp_1/int4 int9 GND agnd nfet w=1u l=0.18u m=1
+M5 ::halfamp_1/int4 Vinp int12 int12 pmos W=294 L=3
+M6 ::halfamp_1/int4 ::halfamp_1/int6 ::halfamp_1/int4 ::halfamp_1/int4 pmos W=73.2 L=35.2
+M7 Voutp ::halfamp_1/int4 GND agnd nfet w=1u l=0.18u m=1
+M8 ::halfamp_1/int6 ext19 Vdd avdd pfet W=1u L=0.18u M=1
+M9 Voutp ext19 Vdd avdd pfet W=1u L=0.18u M=1
+MA int15 int15 Vdd avdd pfet W=1u L=0.18u M=1
+MB ext19 ext19 Vdd avdd pfet W=1u L=0.18u M=1
+MC GND Voutn ::halfamp_2/int6 avdd pfet W=1u L=0.18u M=1
+MD ::halfamp_2/int4 int9 GND agnd nfet w=1u l=0.18u m=1
+ME ::halfamp_2/int4 Vinn int12 int12 pmos W=294 L=3
+MF ::halfamp_2/int4 ::halfamp_2/int6 ::halfamp_2/int4 ::halfamp_2/int4 pmos W=73.2 L=35.2
+MG Voutn ::halfamp_2/int4 GND agnd nfet w=1u l=0.18u m=1
+MH ::halfamp_2/int6 ext19 Vdd avdd pfet W=1u L=0.18u M=1
+MI Voutn ext19 Vdd avdd pfet W=1u L=0.18u M=1
+R1 Vcmin Voutn 1.0k
+MJ int10 int15 Vdd avdd pfet W=1u L=0.18u M=1
+MK int8 Vcmref int10 int10 pmos W=126 L=1.2
+ML int9 Vcmin int10 int10 pmos W=126 L=1.2
+MM int9 int9 GND agnd nfet w=1u l=0.18u m=1
+MN int8 int8 GND agnd nfet w=1u l=0.18u m=1
+R2 Voutp Vcmin 1.0k
+MO int12 int15 Vdd avdd pfet W=1u L=0.18u M=1
+.end

@@ -1,0 +1,8 @@
+0	noargs	error	wrong # args: should be "xcircuit::technology option ?arg ...?"
+1	list	ok	{} analog analogAsicedu analoglib2 analoglib3 avlsi digital generic
+2	objects	ok	arrow arrowhead circle dot jumper netquery tap
+3	filename	ok	analog.lps
+4	changed	ok	0
+5	writable	ok	1
+6	unknown_tech	error	Error:  Unknown technology name!
+7	used	ok	analog

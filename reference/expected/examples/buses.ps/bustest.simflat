@@ -1,0 +1,3 @@
+| sim circuit "bustest" from XCircuit v3.10 rev 46
+e mynet(4) GND
+r mynet(0) GND

@@ -1,0 +1,4 @@
+host=/opt/xcircuit/xcircdnull
+tcl=8.6.14
+date=2026-12-22T03:26:48Z
+files_exit0=48 files_failed=0

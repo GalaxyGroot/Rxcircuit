@@ -1,0 +1,14 @@
+NET1        X_3/M_4-G   X_3/M_3-D   X_3/M_1-D   X_3/M_1-G   
+NET2        X_3/M_5-D   X_3/M_3-S   X_3/M_2-S   
+NET3        X_2/M_4-G   X_2/M_3-D   X_2/M_1-D   X_2/M_1-G   
+NET4        X_2/M_5-D   X_2/M_3-S   X_2/M_2-S   
+Vdd         X_3/M_4-S   X_3/M_1-S   X_2/M_4-S   X_2/M_1-S   X_1/M_4-S   \
+              X_1/M_1-S   
+NET5        X_1/M_4-G   X_1/M_3-D   X_1/M_1-D   X_1/M_1-G   
+NET6        X_1/M_5-D   X_1/M_3-S   X_1/M_2-S   
+GND         X_3/M_5-S   X_2/M_5-S   X_1/M_5-S   C_3-c.2   C_2-c.2   C_1-c.2   
+int5        X_3/M_4-D   X_3/M_2-G   X_3/M_2-D   X_2/M_3-G   C_3-c.1   
+Input       X_3/M_3-G   
+int6        X_2/M_4-D   X_2/M_2-G   X_2/M_2-D   X_1/M_3-G   C_2-c.1   
+Output      X_1/M_4-D   X_1/M_2-G   X_1/M_2-D   C_1-c.1   
+Bias        X_3/M_5-G   X_2/M_5-G   X_1/M_5-G   

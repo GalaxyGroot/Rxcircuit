@@ -1,0 +1,67 @@
+%! PostScript set of library objects for XCircuit
+%  Version: 3.10
+%  Library name is: signal
+%
+
+% Depend signal::sum signal::circle2
+% Depend signal::times signal::circle2
+% Depend signal::delta signal::square
+% Depend signal::integrate signal::square
+% Depend signal::integ2 signal::square
+
+% XCircuitLib library objects
+/signal::triangle {
+begingate
+0 1.350 -32 36 32 0 -32 -36 3 polygon
+endgate
+} def
+
+/signal::square {
+begingate
+0 1.350 -32 -32 -32 32 32 32 32 -32 4 polygon
+endgate
+} def
+
+/signal::circle2 {
+begingate
+1 1.350 0 0 32 0.000 360.000 xcarc
+endgate
+} def
+
+/signal::sum {
+begingate
+(S) {/Symbol cf} 2 21 0.000 1.300 0 0 label
+1.000 0.000 0 0 signal::circle2
+endgate
+} def
+
+/signal::times {
+begingate
+1.000 0.000 0 0 signal::circle2
+(\264) {/Symbol cf} 2 21 0.000 1.750 2 4 label
+endgate
+} def
+
+/signal::delta {
+begingate
+1.000 0.000 0 0 signal::square
+(D) {/Symbol cf} 2 21 0.000 1.300 0 0 label
+endgate
+} def
+
+/signal::integrate {
+begingate
+1.000 0.000 0 0 signal::square
+(s) {/Symbol cf} 2 21 0.000 1.300 0 0 label
+endgate
+} def
+
+/signal::integ2 {
+begingate
+1.000 0.000 0 0 signal::square
+(\362) {/Symbol cf} 2 21 0.000 1.300 0 -2 label
+endgate
+} def
+
+
+% EndLib

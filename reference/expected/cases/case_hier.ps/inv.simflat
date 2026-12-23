@@ -1,0 +1,3 @@
+| sim circuit "inv" from XCircuit v3.10 rev 46
+n in GND out
+p in Vdd out

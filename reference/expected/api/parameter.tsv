@@ -1,0 +1,10 @@
+0	allowed	ok	numeric substring {x position} {y position} style anchoring {start angle} {end angle} radius {minor axis} rotation scale linewidth color expression position {}
+1	get_page	ok	
+2	inst_get	ok	
+3	inst_set	error	Must have a valid key or parameter type
+4	inst_type	error	Must have a valid key or parameter type
+5	inst_default	error	Must have a valid key or parameter type
+6	bad_key	error	Must have a valid key or parameter type
+7	inst_set_only	ok	
+8	inst_get_fwd	ok	{{Text 33} {End Parameter}}
+9	inst_type_fwd	ok	substring

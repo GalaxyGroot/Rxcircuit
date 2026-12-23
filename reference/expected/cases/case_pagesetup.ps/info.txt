@@ -1,0 +1,9 @@
+page_filename: /out/cases/case_pagesetup.ps/.input/case_pagesetup.ps
+page_label: pagesetup
+page_bbox: {-300 -200} {622 200}
+page_size: 210.0 x 297.0 in
+page_scale: 61.43170166015625
+page_orientation: 90
+page_encapsulation: full
+page_links: 1
+page_list: 1

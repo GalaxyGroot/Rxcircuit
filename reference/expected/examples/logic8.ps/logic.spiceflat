@@ -1,0 +1,13 @@
+*SPICE (flattened) circuit "logic" from XCircuit v3.10 rev 46
+
+M1 int6 Pin.1 Vdd Vdd pmos
+M2 int6 Pin.1 GND GND nmos
+M3 Pin.4 int6 Vdd Vdd pmos
+M4 Pin.4 int6 nand_2/ext13 GND nmos
+M5 nand_2/ext13 Pin.2 GND GND nmos
+M6 Pin.4 Pin.2 Vdd Vdd pmos
+M7 Pin.5 Pin.2 Vdd Vdd pmos
+M8 Pin.5 Pin.2 nand_3/ext13 GND nmos
+M9 nand_3/ext13 Pin.3 GND GND nmos
+MA Pin.5 Pin.3 Vdd Vdd pmos
+.end

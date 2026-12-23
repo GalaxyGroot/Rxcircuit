@@ -1,0 +1,4 @@
+0	get_on_schematic	ok	::inv
+1	type_schematic	ok	primary
+2	make_existing	error	
+3	goto_and_back	ok	inv inv

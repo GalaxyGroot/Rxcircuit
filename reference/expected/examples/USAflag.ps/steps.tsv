@@ -1,0 +1,9 @@
+start	ok	3.10
+page_load	ok	1
+save_roundtrip	ok	
+svg	ok	
+netlist_spice	error	No netlist.
+netlist_spiceflat	error	No netlist.
+netlist_sim	error	No netlist.
+netlist_simflat	error	No netlist.
+netlist_pcb	error	No netlist.

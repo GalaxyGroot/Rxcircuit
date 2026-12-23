@@ -1,0 +1,7 @@
+library_list: xspice::d_dff xspice::adc_bridge xspice::dac_bridge xspice::d_buffer xspice::d_inverter xspice::d_and2 xspice::d_nand2 xspice::d_or2 xspice::d_nor2 xspice::d_xor2 xspice::d_xnor2 xspice::d_tristate xspice::d_pullup xspice::d_pulldown xspice::d_latch xspice::d_ram_8x1k
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: xspice analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: xspice /out/libraries/xspice.lps/.input/xspice.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: xspice
+technology_match: exact
+technology_objects: d_dff adc_bridge dac_bridge d_buffer d_inverter d_and2 d_nand2 d_or2 d_nor2 d_xor2 d_xnor2 d_tristate d_pullup d_pulldown d_latch d_ram_8x1k

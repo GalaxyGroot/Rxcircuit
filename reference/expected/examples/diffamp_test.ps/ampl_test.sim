@@ -1,0 +1,26 @@
+.subckt ::halfamp GND Vdd ext11 ext8 ext9 ext2 ext1 ext7
+p ext2 GND int6 0.18u 1u -16 0
+n ext11 int4 GND 0.18u 1u -448 -256
+p ext7 ext9 int4
+p int6 int4 int4
+n int4 ext2 GND 0.18u 1u 128 -96
+p ext1 int6 Vdd 0.18u 1u -16 320
+p ext1 ext2 Vdd 0.18u 1u 128 320
+.ends
+
+.subckt ampl_test Vbias Vcmref Voutp Voutn Vinp Vinn
+n Vbias int15 GND 0.18u 1u -1328 -192
+n Vbias ext19 GND 0.18u 1u -1152 -192
+X1 GND Vdd int9 int12 int12 Voutp ext19 Vinp ::halfamp
+p int15 int15 Vdd 0.18u 1u -1328 384
+p ext19 ext19 Vdd 0.18u 1u -1152 224
+X2 GND Vdd int9 int12 int12 Voutn ext19 Vinn ::halfamp
+r Vcmin Voutn
+p int15 int10 Vdd 0.18u 1u 752 384
+p Vcmref int10 int8
+p Vcmin int10 int9
+n int9 int9 GND 0.18u 1u 640 -352
+n int8 int8 GND 0.18u 1u 864 -352
+r Voutp Vcmin
+p int15 int12 Vdd 0.18u 1u -256 384
+

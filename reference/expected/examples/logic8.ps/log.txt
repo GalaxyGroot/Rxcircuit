@@ -1,0 +1,45 @@
+Starting xcircuit under Tcl interpreter
+No Top-Level Tk window available. . .
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/symbol.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso2.lps
+Loaded font file /opt/xcircuit/fonts/courieriso2.lps
+Loaded font file /opt/xcircuit/fonts/helveticaiso2.lps
+Loaded font file /opt/xcircuit/fonts/times_romaniso5.lps
+Created new object Cr::Scedil
+Created new object Cr::scedil
+Loaded font file /opt/xcircuit/fonts/courieriso5.lps
+Created new object Hv::scedil
+Loaded font file /opt/xcircuit/fonts/helveticaiso5.lps
+Loaded font file /opt/xcircuit/fonts/times_roman.lps
+Loaded font file /opt/xcircuit/fonts/courier.lps
+Loaded font file /opt/xcircuit/fonts/helvetica.lps
+Loaded library file /opt/xcircuit/generic.lps
+Loaded library file /opt/xcircuit/analog.lps
+Loaded library file /opt/xcircuit/avlsi.lps
+Loaded library file /opt/xcircuit/digital.lps
+Loaded library file /opt/xcircuit/digitaltcl.lps
+Loaded library file /opt/xcircuit/analoglib3.lps
+Loaded library file /opt/xcircuit/analogAsicedu.lps
+Loaded file: /out/examples/logic8.ps/.input/logic8.ps (3 pages)
+File /out/examples/logic8.ps/.input/logic8.ps saved (3 pages).
+Saved page as SVG format file "/out/examples/logic8.ps/page.svg"
+spice netlist saved as logic.spice
+flatspice netlist saved as logic.spiceflat
+sim netlist saved as logic.sim
+flatsim netlist saved as logic.simflat
+pcb netlist saved as logic.pcb
+Saved page as SVG format file "/out/examples/logic8.ps/page@2.svg"
+spice netlist saved as nand.spice
+flatspice netlist saved as nand.spiceflat
+sim netlist saved as nand.sim
+flatsim netlist saved as nand.simflat
+pcb netlist saved as nand.pcb
+Saved page as SVG format file "/out/examples/logic8.ps/page@3.svg"
+spice netlist saved as invert.spice
+flatspice netlist saved as invert.spiceflat
+sim netlist saved as invert.sim
+flatsim netlist saved as invert.simflat
+pcb netlist saved as invert.pcb

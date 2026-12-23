@@ -1,0 +1,7 @@
+library_list: asg_spice::CAPC asg_spice::RESTR asg_spice::INDR asg_spice::source asg_spice::VAMP asg_spice::arrowhead asg_spice::IAMP asg_spice::sinusoid asg_spice::ACAMP asg_spice::NMOS3 asg_spice::PMOS3 asg_spice::MSFET asg_spice::PMOS asg_spice::NPN asg_spice::PNP asg_spice::DIODE
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: asg_spice analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: asg_spice /out/libraries/asg_spice.lps/.input/asg_spice.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: asg_spice
+technology_match: exact
+technology_objects: CAPC RESTR INDR source VAMP arrowhead IAMP sinusoid ACAMP NMOS3 PMOS3 MSFET PMOS NPN PNP DIODE

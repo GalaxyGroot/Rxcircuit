@@ -1,0 +1,810 @@
+### expr 0: 1+2*3
+expr {1+2*3}
+>>>
+rc=0 7
+
+### expr 1: (1+2)*3
+expr {(1+2)*3}
+>>>
+rc=0 9
+
+### expr 2: 7/2
+expr {7/2}
+>>>
+rc=0 3
+
+### expr 3: -7/2
+expr {-7/2}
+>>>
+rc=0 -4
+
+### expr 4: 7%3
+expr {7%3}
+>>>
+rc=0 1
+
+### expr 5: -7%3
+expr {-7%3}
+>>>
+rc=0 2
+
+### expr 6: 7%-3
+expr {7%-3}
+>>>
+rc=0 -2
+
+### expr 7: 7.0/2
+expr {7.0/2}
+>>>
+rc=0 3.5
+
+### expr 8: 1/3.
+expr {1/3.}
+>>>
+rc=0 0.3333333333333333
+
+### expr 9: 2**10
+expr {2**10}
+>>>
+rc=0 1024
+
+### expr 10: 2**-1
+expr {2**-1}
+>>>
+rc=0 0
+
+### expr 11: 2.0**-1
+expr {2.0**-1}
+>>>
+rc=0 0.5
+
+### expr 12: -2**2
+expr {-2**2}
+>>>
+rc=0 4
+
+### expr 13: 2**3**2
+expr {2**3**2}
+>>>
+rc=0 512
+
+### expr 14: 1e3
+expr {1e3}
+>>>
+rc=0 1000.0
+
+### expr 15: 1.5e-7
+expr {1.5e-7}
+>>>
+rc=0 1.5e-7
+
+### expr 16: 0.1+0.2
+expr {0.1+0.2}
+>>>
+rc=0 0.30000000000000004
+
+### expr 17: 100.0
+expr {100.0}
+>>>
+rc=0 100.0
+
+### expr 18: 1e16
+expr {1e16}
+>>>
+rc=0 10000000000000000.0
+
+### expr 19: 1e17
+expr {1e17}
+>>>
+rc=0 1e+17
+
+### expr 20: 3.0*1.1
+expr {3.0*1.1}
+>>>
+rc=0 3.3000000000000003
+
+### expr 21: 1/0.
+expr {1/0.}
+>>>
+rc=0 Inf
+
+### expr 22: -1/0.
+expr {-1/0.}
+>>>
+rc=0 -Inf
+
+### expr 23: 1/0
+expr {1/0}
+>>>
+rc=1 divide by zero
+
+### expr 24: 1%0
+expr {1%0}
+>>>
+rc=1 divide by zero
+
+### expr 25: 0x1F
+expr {0x1F}
+>>>
+rc=0 31
+
+### expr 26: 0o17
+expr {0o17}
+>>>
+rc=0 15
+
+### expr 27: 0b101
+expr {0b101}
+>>>
+rc=0 5
+
+### expr 28: 010 [v85]
+expr {010}
+>>>
+rc=0 8
+
+### expr 29: 1<2
+expr {1<2}
+>>>
+rc=0 1
+
+### expr 30: "abc"<"abd"
+expr {"abc"<"abd"}
+>>>
+rc=0 1
+
+### expr 31: "10"<"9"
+expr {"10"<"9"}
+>>>
+rc=0 0
+
+### expr 32: 10<9
+expr {10<9}
+>>>
+rc=0 0
+
+### expr 33: 1==1.0
+expr {1==1.0}
+>>>
+rc=0 1
+
+### expr 34: "1"=="1.0"
+expr {"1"=="1.0"}
+>>>
+rc=0 1
+
+### expr 35: "a"eq"a"
+expr {"a"eq"a"}
+>>>
+rc=0 1
+
+### expr 36: 1eq1.0
+expr {1eq1.0}
+>>>
+rc=0 0
+
+### expr 37: "b" in {a b c}
+expr {"b" in {a b c}}
+>>>
+rc=0 1
+
+### expr 38: "z" ni {a b c}
+expr {"z" ni {a b c}}
+>>>
+rc=0 1
+
+### expr 39: 1&&0
+expr {1&&0}
+>>>
+rc=0 0
+
+### expr 40: 1||0
+expr {1||0}
+>>>
+rc=0 1
+
+### expr 41: !1
+expr {!1}
+>>>
+rc=0 0
+
+### expr 42: !0.0
+expr {!0.0}
+>>>
+rc=0 1
+
+### expr 43: ~0
+expr {~0}
+>>>
+rc=0 -1
+
+### expr 44: 5&3
+expr {5&3}
+>>>
+rc=0 1
+
+### expr 45: 5|3
+expr {5|3}
+>>>
+rc=0 7
+
+### expr 46: 5^3
+expr {5^3}
+>>>
+rc=0 6
+
+### expr 47: 1<<4
+expr {1<<4}
+>>>
+rc=0 16
+
+### expr 48: 256>>2
+expr {256>>2}
+>>>
+rc=0 64
+
+### expr 49: -16>>2
+expr {-16>>2}
+>>>
+rc=0 -4
+
+### expr 50: 1?2:3
+expr {1?2:3}
+>>>
+rc=0 2
+
+### expr 51: 0?2:3
+expr {0?2:3}
+>>>
+rc=0 3
+
+### expr 52: "abc"?1:0
+expr {"abc"?1:0}
+>>>
+rc=1 expected boolean value but got "abc"
+
+### expr 53: abs(-3)
+expr {abs(-3)}
+>>>
+rc=0 3
+
+### expr 54: abs(-3.5)
+expr {abs(-3.5)}
+>>>
+rc=0 3.5
+
+### expr 55: round(2.5)
+expr {round(2.5)}
+>>>
+rc=0 3
+
+### expr 56: round(-2.5)
+expr {round(-2.5)}
+>>>
+rc=0 -3
+
+### expr 57: round(3.4999)
+expr {round(3.4999)}
+>>>
+rc=0 3
+
+### expr 58: int(3.9)
+expr {int(3.9)}
+>>>
+rc=0 3
+
+### expr 59: int(-3.9)
+expr {int(-3.9)}
+>>>
+rc=0 -3
+
+### expr 60: double(5)
+expr {double(5)}
+>>>
+rc=0 5.0
+
+### expr 61: floor(2.7)
+expr {floor(2.7)}
+>>>
+rc=0 2.0
+
+### expr 62: ceil(2.1)
+expr {ceil(2.1)}
+>>>
+rc=0 3.0
+
+### expr 63: sqrt(16)
+expr {sqrt(16)}
+>>>
+rc=0 4.0
+
+### expr 64: sqrt(2)
+expr {sqrt(2)}
+>>>
+rc=0 1.4142135623730951
+
+### expr 65: pow(2,8)
+expr {pow(2,8)}
+>>>
+rc=0 256.0
+
+### expr 66: fmod(7.5,2)
+expr {fmod(7.5,2)}
+>>>
+rc=0 1.5
+
+### expr 67: hypot(3,4)
+expr {hypot(3,4)}
+>>>
+rc=0 5.0
+
+### expr 68: atan2(1,1)
+expr {atan2(1,1)}
+>>>
+rc=0 0.7853981633974483
+
+### expr 69: exp(0)
+expr {exp(0)}
+>>>
+rc=0 1.0
+
+### expr 70: log(1)
+expr {log(1)}
+>>>
+rc=0 0.0
+
+### expr 71: log10(1000)
+expr {log10(1000)}
+>>>
+rc=0 3.0
+
+### expr 72: sin(0)
+expr {sin(0)}
+>>>
+rc=0 0.0
+
+### expr 73: cos(0)
+expr {cos(0)}
+>>>
+rc=0 1.0
+
+### expr 74: min(5,2,8)
+expr {min(5,2,8)}
+>>>
+rc=0 2
+
+### expr 75: max(1.5,2,0)
+expr {max(1.5,2,0)}
+>>>
+rc=0 2
+
+### expr 76: bool(0)
+expr {bool(0)}
+>>>
+rc=0 0
+
+### expr 77: isqrt(99)
+expr {isqrt(99)}
+>>>
+rc=0 9
+
+### expr 78: entier(7.9)
+expr {entier(7.9)}
+>>>
+rc=0 7
+
+### expr 79: wide(12)
+expr {wide(12)}
+>>>
+rc=0 12
+
+### expr 80: 5 > 3 && 2 > 1
+expr {5 > 3 && 2 > 1}
+>>>
+rc=0 1
+
+### expr 81: "" == ""
+expr {"" == ""}
+>>>
+rc=0 1
+
+### expr 82: {a b} eq "a b"
+expr {{a b} eq "a b"}
+>>>
+rc=0 1
+
+### expr 83: 3 - -3
+expr {3 - -3}
+>>>
+rc=0 6
+
+### expr 84: - 5
+expr {- 5}
+>>>
+rc=0 -5
+
+### expr 85: + "7"
+expr {+ "7"}
+>>>
+rc=0 7
+
+### expr 86: "0x10" + 1
+expr {"0x10" + 1}
+>>>
+rc=0 17
+
+### expr 87: " 5 " * 2
+expr {" 5 " * 2}
+>>>
+rc=0 10
+
+### expr 88: 1e308*10
+expr {1e308*10}
+>>>
+rc=0 Inf
+
+### expr 89: 5 / 2.0
+expr {5 / 2.0}
+>>>
+rc=0 2.5
+
+### expr 90: int(1e10)
+expr {int(1e10)}
+>>>
+rc=0 10000000000
+
+### expr 91: 9223372036854775807
+expr {9223372036854775807}
+>>>
+rc=0 9223372036854775807
+
+### expr 92: -9223372036854775808
+expr {-9223372036854775808}
+>>>
+rc=0 -9223372036854775808
+
+### expr 93: 10 % 3.0 [v85]
+expr {10 % 3.0}
+>>>
+rc=1 can't use floating-point value as operand of "%"
+
+### expr 94: "abc" + 1 [v85]
+expr {"abc" + 1}
+>>>
+rc=1 can't use non-numeric string as operand of "+"
+
+### expr 95: "" + 1 [v85]
+expr {"" + 1}
+>>>
+rc=1 can't use empty string as operand of "+"
+
+### expr 96: 2 +
+expr {2 +}
+>>>
+rc=1 missing operand at _@_
+in expression "2 +_@_"
+
+### expr 97: (1
+expr {(1}
+>>>
+rc=1 unbalanced open paren
+in expression "(1"
+
+### expr 98: 1)
+expr {1)}
+>>>
+rc=1 unbalanced close paren
+in expression "1)"
+
+### expr 99: 
+expr {}
+>>>
+rc=1 empty expression
+in expression ""
+
+### expr 100: nosuch(1)
+expr {nosuch(1)}
+>>>
+rc=1 invalid command name "tcl::mathfunc::nosuch"
+
+### expr 101: sqrt(-1)
+expr {sqrt(-1)}
+>>>
+rc=1 domain error: argument not in valid range
+
+### expr 102: sqrt(1,2)
+expr {sqrt(1,2)}
+>>>
+rc=1 too many arguments for math function "sqrt"
+
+### expr 103: 1 ? 2
+expr {1 ? 2}
+>>>
+rc=1 missing operator ":" at _@_
+in expression "1 ? 2_@_"
+
+### expr 104: abc
+expr {abc}
+>>>
+rc=1 invalid bareword "abc"
+in expression "abc";
+should be "$abc" or "{abc}" or "abc(...)" or ...
+
+### expr 105: $undefined
+expr {$undefined}
+>>>
+rc=1 can't read "undefined": no such variable
+
+### expr 106: tru
+expr {tru}
+>>>
+rc=0 tru
+
+### expr 107: true
+expr {true}
+>>>
+rc=0 true
+
+### expr 108: yes && no
+expr {yes && no}
+>>>
+rc=0 0
+
+### expr 109: 08 [v85]
+expr {08}
+>>>
+rc=1 missing operator at _@_
+in expression "0_@_8";
+looks like invalid octal number
+
+### expr 110: 1.0e0
+expr {1.0e0}
+>>>
+rc=0 1.0
+
+### expr 111: 1.
+expr {1.}
+>>>
+rc=0 1.0
+
+### expr 112: .5
+expr {.5}
+>>>
+rc=0 0.5
+
+### expr 113: 0.0
+expr {0.0}
+>>>
+rc=0 0.0
+
+### expr 114: -0.0
+expr {-0.0}
+>>>
+rc=0 -0.0
+
+### expr 115: 123456789012
+expr {123456789012}
+>>>
+rc=0 123456789012
+
+### expr 116: 1e-5
+expr {1e-5}
+>>>
+rc=0 1e-5
+
+### expr 117: 1e-4
+expr {1e-4}
+>>>
+rc=0 0.0001
+
+### expr 118: 0.000123
+expr {0.000123}
+>>>
+rc=0 0.000123
+
+### expr 119: 12345678901234567890.0
+expr {12345678901234567890.0}
+>>>
+rc=0 1.2345678901234567e+19
+
+### expr 120: 6.02e23
+expr {6.02e23}
+>>>
+rc=0 6.02e+23
+
+### expr 121: 3e-310
+expr {3e-310}
+>>>
+rc=0 3e-310
+
+### expr 122: [string length abc]+1
+expr {[string length abc]+1}
+>>>
+rc=0 4
+
+### expr 123: {3}+4
+expr {{3}+4}
+>>>
+rc=0 7
+
+### expr 124: "3"+"4"
+expr {"3"+"4"}
+>>>
+rc=0 7
+
+### expr 125: 1 < 2 ? "yes" : "no"
+expr {1 < 2 ? "yes" : "no"}
+>>>
+rc=0 yes
+
+### expr 126: srand(1)
+expr {srand(1)}
+>>>
+rc=0 7.826369259425611e-6
+
+### expr 127: 2.5 == 2.5
+expr {2.5 == 2.5}
+>>>
+rc=0 1
+
+### expr 128: 4 eq 4.0
+expr {4 eq 4.0}
+>>>
+rc=0 0
+
+### expr 129: 3 ne 3
+expr {3 ne 3}
+>>>
+rc=0 0
+
+### expr 130: "a" < "B"
+expr {"a" < "B"}
+>>>
+rc=0 0
+
+### expr 131: 1 / 3
+expr {1 / 3}
+>>>
+rc=0 0
+
+### expr 132: -1 / 3
+expr {-1 / 3}
+>>>
+rc=0 -1
+
+### expr 133: 1.0 / 3
+expr {1.0 / 3}
+>>>
+rc=0 0.3333333333333333
+
+### expr 134: -5 % 3
+expr {-5 % 3}
+>>>
+rc=0 1
+
+### expr 135: int(-0.5)
+expr {int(-0.5)}
+>>>
+rc=0 0
+
+### expr 136: round(-0.5)
+expr {round(-0.5)}
+>>>
+rc=0 -1
+
+### expr 137: round(0.5)
+expr {round(0.5)}
+>>>
+rc=0 1
+
+### expr 138: 1e2 + 1
+expr {1e2 + 1}
+>>>
+rc=0 101.0
+
+### expr 139: 2 * 0.5
+expr {2 * 0.5}
+>>>
+rc=0 1.0
+
+### expr 140: 0.1 * 3
+expr {0.1 * 3}
+>>>
+rc=0 0.30000000000000004
+
+### expr 141: 100 * 1.1
+expr {100 * 1.1}
+>>>
+rc=0 110.00000000000001
+
+### expr 142: 1.23456789e-10
+expr {1.23456789e-10}
+>>>
+rc=0 1.23456789e-10
+
+### expr 143: 3.0
+expr {3.0}
+>>>
+rc=0 3.0
+
+### expr 144: 7 / 7.
+expr {7 / 7.}
+>>>
+rc=0 1.0
+
+### expr 145: 
+expr {}
+>>>
+rc=1 empty expression
+in expression ""
+
+### expr unbraced
+set a 3; expr $a * 2
+>>>
+rc=0 6
+
+### expr multiple args
+expr 1 + 2 * 3
+>>>
+rc=0 7
+
+### expr short circuit
+set x 0; expr {0 && [incr x]}; expr {1 || [incr x]}; set x
+>>>
+rc=0 0
+
+### expr ternary lazy
+expr {1 ? 2 : [error no]}
+>>>
+rc=0 2
+
+### expr string compare numeric strings
+list [expr {"01" == "1"}] [expr {"01" eq "1"}]
+>>>
+rc=0 1 0
+
+### expr var with spaces
+set v " 42 "; expr {$v + 0}
+>>>
+rc=0 42
+
+### expr nested quotes
+set n 3; expr {"x$n" eq "x3"}
+>>>
+rc=0 1
+
+### expr braced string op
+expr {{abc} eq "abc"}
+>>>
+rc=0 1
+
+### expr user mathfunc [v90]
+proc tcl::mathfunc::double2 {x} { expr {$x*2} }
+expr {double2(21)}
+>>>
+rc=0 42
+
+### expr mathop command
+list [::tcl::mathop::+ 1 2 3] [::tcl::mathop::* 2 3] [tcl::mathfunc::sqrt 9]
+>>>
+rc=0 6 6 3.0
+
+### expr incr in condition
+set i 0; while {[incr i] < 5} {}; set i
+>>>
+rc=0 5
+
+### expr bad octal string [v85]
+expr {"08" + 1}
+>>>
+rc=1 can't use invalid octal number as operand of "+"
+
+### expr int overflow wraps [skip]
+expr {9223372036854775807 + 1}
+>>>
+rc=0 9223372036854775808
+
+### expr big shift [skip]
+expr {1 << 70}
+>>>
+rc=0 1180591620717411303424

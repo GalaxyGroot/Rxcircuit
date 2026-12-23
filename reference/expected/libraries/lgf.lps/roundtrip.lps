@@ -1,0 +1,899 @@
+%! PostScript set of library objects for XCircuit
+%  Version: 3.10
+%  Library name is: lgf
+%
+
+% Depend lgf::VDIFF analog::source
+% Depend lgf::IDIFF analog::source generic::arrowhead
+% Depend lgf::STAIRS lgf::VDIFF
+% Depend lgf::NFET7F lgf::NFET7T
+% Depend lgf::PFET7F lgf::PFET7T
+% Depend lgf::NPN1 generic::arrowhead
+% Depend lgf::PNP1 generic::arrowhead
+% Depend lgf::ARROW1 generic::arrowhead
+% Depend lgf::ARROW2 generic::arrowhead
+% Depend lgf::MMETER generic::arrowhead
+% Depend lgf::ISCOPE lgf::MMETER
+% Depend lgf::GINST1 generic::arrowhead
+% Depend lgf::SW2 generic::arrowhead
+% Depend lgf::SW4 generic::arrowhead
+% Depend lgf::NFET5 lgf::NFET7T
+% Depend lgf::PFET5 lgf::PFET7T
+% Depend lgf::PFET6 lgf::PFET7F
+% Depend lgf::PULSE lgf::SWITCH
+
+% XCircuitLib library objects
+/lgf::source {
+begingate
+1 1.000 0 32 0 64 2 polygon
+1 1.000 0 -32 0 -64 2 polygon
+1 1.000 0 0 32 0.000 360.000 xcarc
+endgate
+} def
+
+/analog::source {
+% hidden
+begingate
+1 1.000 0 0 32 0.000 360.000 xcarc
+1 1.000 0 32 0 64 2 polygon
+1 1.000 0 -32 0 -64 2 polygon
+endgate
+} def
+
+/lgf::VDIFF {
+begingate
+1.000 0.000 0 0 analog::source
+(+) {/Symbol cf} 2 5 0.000 1.000 0 18 label
+(-) {/Symbol cf} 2 5 0.000 1.000 0 -18 label
+endgate
+} def
+
+/lgf::arrowhead {
+begingate
+8 -28 beginpath
+3 -18 3 -15 0 0 curveto
+-3 -15 -3 -18 -8 -28 curveto
+-2 -26 2 -26 8 -28 curveto
+249 
+1.000 endpath
+endgate
+} def
+
+/generic::arrowhead {
+% nonetwork
+begingate
+8 -28 beginpath
+3 -18 3 -15 0 0 curveto
+-3 -15 -3 -18 -8 -28 curveto
+-2 -26 2 -26 8 -28 curveto
+249 
+1.000 endpath
+endgate
+} def
+
+/lgf::IDIFF {
+begingate
+1 0.750 0 20 0 -8 2 polygon
+1.000 0.000 0 0 analog::source
+0.800 /sv 180.000 0 -20 generic::arrowhead
+endgate
+} def
+
+/lgf::STAIRS {
+begingate
+1.000 0.000 0 0 lgf::VDIFF
+(S) {/Helvetica-Bold cf} 2 21 0.000 0.500 0 0 label
+endgate
+} def
+
+/lgf::NFET7T {
+begingate
+1 1.000 -36 -28 -36 28 2 polygon
+1 1.000 -36 0 -64 0 2 polygon
+1 1.000 0 -64 0 -28 -24 -28 -24 28 0 28 0 64 6 polygon
+1.000 0.000 0.000 scb
+(G) {/Helvetica cf} 2 7 0.000 1.000 -64 0 pinlabel
+(S) {/Helvetica cf} 2 13 0.000 1.000 0 -64 pinlabel
+(D) {/Helvetica cf} 2 9 0.000 1.000 0 64 pinlabel
+0.180 0.545 0.341 scb
+(spice:M%i %pD %pG %pS GND nmos) {/Times-Roman cf} 2 4 0.000 1.000 -244 -139 
+infolabel
+(sim:n %pG %pS %pD) {/Times-Roman cf} 2 4 0.000 1.000 -244 -187 infolabel
+endgate
+} def
+
+/lgf::PFET7T {
+begingate
+1 1.000 -36 -28 -36 28 2 polygon
+1 1.000 -52 0 -64 0 2 polygon
+1 1.000 0 -64 0 -28 -24 -28 -24 28 0 28 0 64 6 polygon
+1 1.000 -44 0 8 0.000 360.000 xcarc
+1.000 0.000 0.000 scb
+(S) {/Helvetica cf} 2 9 0.000 1.000 0 64 pinlabel
+(D) {/Helvetica cf} 2 13 0.000 1.000 0 -64 pinlabel
+(G) {/Helvetica cf} 2 7 0.000 1.000 -64 0 pinlabel
+0.180 0.545 0.341 scb
+(spice:M%i %pD %pG %pS Vdd pmos) {/Times-Roman cf} 2 4 0.000 1.000 -196 -139 
+infolabel
+(sim:p %pG %pS %pD) {/Times-Roman cf} 2 4 0.000 1.000 -196 -187 infolabel
+endgate
+} def
+
+/lgf::NFET7F {
+begingate
+1 1.000 -24 0 16 0 2 polygon
+1.000 0.000 0 0 lgf::NFET7T
+1.000 0.000 0.000 scb
+(G) {/Helvetica cf} 2 7 0.000 1.000 -64 0 pinlabel
+(S) {/Helvetica cf} 2 13 0.000 1.000 0 -64 pinlabel
+(D) {/Helvetica cf} 2 9 0.000 1.000 0 64 pinlabel
+(B) {/Helvetica cf} 2 0 0.000 1.000 16 0 pinlabel
+0.180 0.545 0.341 scb
+(spice:M%i %pD %pG %pS %pB nmos) {/Times-Roman cf} 2 4 0.000 1.000 -244 -139 
+infolabel
+(sim:n %pG %pS %pD) {/Times-Roman cf} 2 4 0.000 1.000 -244 -187 infolabel
+endgate
+} def
+
+/lgf::PFET7F {
+begingate
+1 1.000 -24 0 16 0 2 polygon
+1.000 0.000 0 0 lgf::PFET7T
+1.000 0.000 0.000 scb
+(S) {/Helvetica cf} 2 9 0.000 1.000 0 64 pinlabel
+(D) {/Helvetica cf} 2 13 0.000 1.000 0 -64 pinlabel
+(G) {/Helvetica cf} 2 7 0.000 1.000 -64 0 pinlabel
+(B) {/Helvetica cf} 2 0 0.000 1.000 16 0 pinlabel
+0.180 0.545 0.341 scb
+(spice:M%i %pD %pG %pS %pB pmos) {/Times-Roman cf} 2 4 0.000 1.000 -196 -139 
+infolabel
+(sim:p %pG %pS %pD) {/Times-Roman cf} 2 4 0.000 1.000 -196 -187 infolabel
+endgate
+} def
+
+/lgf::VDD {
+begingate
+1 1.000 0 0 0 32 2 polygon
+1 1.000 -32 32 32 32 2 polygon
+(Vdd) {/Times-Roman cf} 2 17 0.000 0.900 0 38 label
+0.933 0.604 0.000 scb
+(Vdd) {/Times-Roman cf} 2 13 0.000 1.000 0 0 pinglobal
+endgate
+} def
+
+/lgf::GND {
+begingate
+1 1.000 0 0 0 -32 2 polygon
+1 1.000 -32 -32 32 -32 2 polygon
+1 1.000 -18 -46 18 -46 2 polygon
+1 1.000 -4 -60 4 -60 2 polygon
+0.933 0.604 0.000 scb
+(GND) {/Times-Roman cf} 2 1 0.000 1.000 0 0 pinglobal
+endgate
+} def
+
+/lgf::NPN1 {
+begingate
+1 1.000 -16 0 -32 0 2 polygon
+1 1.000 -16 48 -16 -48 2 polygon
+1 1.000 32 48 -16 22 2 polygon
+1 1.000 32 48 32 64 2 polygon
+1 1.000 32 -48 -16 -22 2 polygon
+1 1.000 32 -48 32 -64 2 polygon
+1.000 120.000 32 -48 generic::arrowhead
+1.000 0.000 0.000 scb
+(C) {/Times-Roman cf} 2 9 0.000 1.000 32 64 pinlabel
+(B) {/Times-Roman cf} 2 7 0.000 1.000 -32 0 pinlabel
+(E) {/Times-Roman cf} 2 13 0.000 1.000 32 -64 pinlabel
+0.180 0.545 0.341 scb
+(spice:Q%i %pC %pB %pE npn) {/Times-Roman cf} 2 4 0.000 1.000 -244 -139 
+infolabel
+(sim:b %pB %pE %pC) {/Times-Roman cf} 2 4 0.000 1.000 -244 -187 infolabel
+endgate
+} def
+
+/lgf::PNP1 {
+begingate
+1 1.000 -16 0 -32 0 2 polygon
+1 1.000 -16 48 -16 -48 2 polygon
+1 1.000 32 48 -16 22 2 polygon
+1 1.000 32 48 32 64 2 polygon
+1 1.000 32 -48 -16 -22 2 polygon
+1 1.000 32 -48 32 -64 2 polygon
+1.000 240.000 -16 22 generic::arrowhead
+1.000 0.000 0.000 scb
+(C) {/Times-Roman cf} 2 13 0.000 1.000 32 -64 pinlabel
+(B) {/Times-Roman cf} 2 7 0.000 1.000 -32 0 pinlabel
+(E) {/Times-Roman cf} 2 9 0.000 1.000 32 64 pinlabel
+0.180 0.545 0.341 scb
+(spice:Q%i %pC %pB %pE pnp) {/Times-Roman cf} 2 4 0.000 1.000 -244 -139 
+infolabel
+endgate
+} def
+
+/lgf::RESFLOAT {
+begingate
+1 1.000 0 -48 0 -36 2 polygon
+1 1.000 0 48 0 36 2 polygon
+1 1.000 0 -36 -12 -30 14 -18 -12 -6 14 6 -12 18 12 30 0 36 8 polygon
+1.000 0.000 0.000 scb
+(r.1) {/Times-Roman cf} 2 9 0.000 1.000 0 64 pinlabel
+(r.2) {/Times-Roman cf} 2 13 0.000 1.000 0 -64 pinlabel
+0.180 0.545 0.341 scb
+(spice:R%i %pr.1 %pr.2 1.0K) {/Times-Roman cf} 2 0 0.000 1.000 -208 -160 
+infolabel
+(sim:r %pr.1 %pr.2) {/Times-Roman cf} 2 0 0.000 1.000 -208 -208 infolabel
+endgate
+} def
+
+/lgf::CAPFLOAT {
+begingate
+1 1.000 0 -64 0 -6 2 polygon
+1 1.000 0 64 0 6 2 polygon
+1 1.000 -32 -6 32 -6 2 polygon
+1 1.000 -32 6 32 6 2 polygon
+1.000 0.000 0.000 scb
+(c.1) {/Times-Roman cf} 2 9 0.000 1.000 0 64 pinlabel
+(c.2) {/Times-Roman cf} 2 13 0.000 1.000 0 -64 pinlabel
+0.180 0.545 0.341 scb
+(spice:C%i %pc.1 %pc.2 1.0P) {/Times-Roman cf} 2 0 0.000 1.000 -208 -160 
+infolabel
+(sim:c %pc.1 %pc.2) {/Times-Roman cf} 2 0 0.000 1.000 -208 -208 infolabel
+endgate
+} def
+
+/lgf::MOSCAP {
+begingate
+1 1.000 0 4 0 64 2 polygon
+1 1.000 -64 4 64 4 2 polygon
+1 1.000 -64 -4 -8 -4 2 polygon
+1 1.000 8 -4 64 -4 2 polygon
+1 1.000 -56 -36 -16 -36 2 polygon
+1 1.000 36 -36 36 -4 2 polygon
+1 1.000 16 -36 56 -36 2 polygon
+1 1.000 -36 -36 -36 -4 2 polygon
+1 1.000 -48 -44 -24 -44 2 polygon
+1 1.000 -40 -52 -32 -52 2 polygon
+(Vdd) {/Helvetica cf} 2 29 0.000 0.600 36 -40 label
+endgate
+} def
+
+/lgf::DIODE {
+begingate
+1 1.000 0 -48 0 -16 2 polygon
+1 1.000 0 48 0 16 2 polygon
+1 1.000 -18 -16 18 -16 2 polygon
+248 1.000 -18 16 0 -16 18 16 3 polygon
+endgate
+} def
+
+/lgf::OPAMP {
+begingate
+1 1.000 0 -40 0 -80 2 polygon
+0 1.000 -80 -80 -80 80 80 0 3 polygon
+(-) {/Symbol cf} 2 5 0.000 1.000 -64 46 label
+(+) {/Symbol cf} 2 5 0.000 1.000 -64 -46 label
+endgate
+} def
+
+/lgf::WRAMP {
+begingate
+1 1.000 0 -80 0 -45 2 polygon
+1 1.000 48 0 80 0 2 polygon
+0 1.000 -80 -80 -80 80 48 24 48 -24 4 polygon
+(-) {/Symbol cf} 2 5 0.000 1.000 -64 46 label
+(+) {/Symbol cf} 2 5 0.000 1.000 -64 -46 label
+endgate
+} def
+
+/lgf::ARROW1 {
+begingate
+1 0.800 0 -40 0 20 2 polygon
+1.000 0.000 0 40 generic::arrowhead
+endgate
+} def
+
+/lgf::ARROW2 {
+begingate
+1 0.800 -32 -32 16 16 2 polygon
+1.000 45.000 32 32 generic::arrowhead
+endgate
+} def
+
+/lgf::MMETER {
+begingate
+1 1.000 -24 -24 -8 -8 2 polygon
+0 1.000 -8 -8 -8 8 8 8 8 -8 4 polygon
+0.750 /sv 225.000 -32 -32 generic::arrowhead
+endgate
+} def
+
+/lgf::ISCOPE {
+begingate
+1 1.000 8 8 32 32 48 32 3 polygon
+1.000 0.000 0 0 lgf::MMETER
+endgate
+} def
+
+/lgf::TO {
+begingate
+1 1.000 -80 0 -64 0 2 polygon
+1 1.000 -76 -12 -64 0 -76 12 3 polygon
+1.000 0.000 0.000 scb
+(out) {/Times-Roman cf} 2 4 0.000 1.000 -48 0 pinlabel
+(out) {/Times-Roman cf} 2 7 0.000 1.000 -64 0 pinlabel
+endgate
+} def
+
+/lgf::FROM {
+begingate
+1 1.000 76 0 64 12 2 polygon
+1 1.000 76 0 80 0 2 polygon
+1 1.000 76 0 64 -12 2 polygon
+1.000 0.000 0.000 scb
+(out) {/Times-Roman cf} 2 4 0.000 1.000 80 0 pinlabel
+(out) {/Times-Roman cf} 2 7 0.000 1.000 54 0 pinlabel
+endgate
+} def
+
+/lgf::CROSS5 {
+begingate
+1 1.000 32 32 -32 -32 2 polygon
+1 1.000 32 -32 -32 32 2 polygon
+endgate
+} def
+
+/lgf::CROSS3 {
+begingate
+1 1.000 16 32 -32 -16 2 polygon
+1 1.000 -32 32 16 -16 2 polygon
+endgate
+} def
+
+/lgf::CROSS2 {
+begingate
+1 1.000 16 16 -16 -16 2 polygon
+1 1.000 -16 16 16 -16 2 polygon
+endgate
+} def
+
+/lgf::GINST1 {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 0.600 16 36 16 16 2 polygon
+0.600 /sv 0.000 16 48 generic::arrowhead
+endgate
+} def
+
+/lgf::SW2 {
+begingate
+1 1.000 0 -32 -16 16 2 polygon
+257 1.000 0 -32 4 0.000 360.000 xcarc
+257 1.000 -16 16 4 0.000 360.000 xcarc
+257 1.000 16 16 4 0.000 360.000 xcarc
+-0.600 /sv 340.000 -15 12 generic::arrowhead
+endgate
+} def
+
+/lgf::SW4 {
+begingate
+1 1.000 -16 -16 16 -16 2 polygon
+1 1.000 32 32 16 -16 2 polygon
+1 1.000 -32 32 -48 -16 2 polygon
+3 1.000 -40 8 24 8 2 polygon
+257 1.000 16 -16 4 0.000 360.000 xcarc
+257 1.000 32 32 4 0.000 360.000 xcarc
+257 1.000 48 -16 4 0.000 360.000 xcarc
+257 1.000 -32 32 4 0.000 360.000 xcarc
+257 1.000 -16 -16 4 0.000 360.000 xcarc
+257 1.000 -48 -16 4 0.000 360.000 xcarc
+0.600 /sv 200.000 17 -12 generic::arrowhead
+0.600 /sv 200.000 -47 -11 generic::arrowhead
+endgate
+} def
+
+/lgf::NFET5 {
+begingate
+1.000 0.000 0 0 lgf::NFET7T
+endgate
+} def
+
+/lgf::PFET5 {
+begingate
+1.000 0.000 0 0 lgf::PFET7T
+endgate
+} def
+
+/lgf::PFET6 {
+begingate
+1.000 0.000 0 0 lgf::PFET7F
+endgate
+} def
+
+/lgf::NOR {
+begingate
+1 1.000 -40 32 -8 32 2 polygon
+1 1.000 -40 -32 -8 -32 2 polygon
+1 1.000 -24 -16 -24 16 -40 32 -40 -32 spline
+1 1.000 8 32 24 16 32 0 -8 32 spline
+1 1.000 40 0 8 0.000 360.000 xcarc
+1 1.000 48 0 64 0 2 polygon
+1 1.000 8 -32 24 -16 32 0 -8 -32 spline
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+endgate
+} def
+
+/lgf::OR {
+begingate
+1 1.000 -40 32 -8 32 2 polygon
+1 1.000 -40 -32 -8 -32 2 polygon
+1 1.000 -24 -16 -24 16 -40 32 -40 -32 spline
+1 1.000 8 32 24 16 32 0 -8 32 spline
+1 1.000 32 0 64 0 2 polygon
+1 1.000 8 -32 24 -16 32 0 -8 -32 spline
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+endgate
+} def
+
+/lgf::NAND {
+begingate
+1 1.000 24 -32 32 -16 32 0 8 -32 spline
+1 1.000 48 0 64 0 2 polygon
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+1 1.000 24 32 32 16 32 0 8 32 spline
+1 1.000 8 32 -32 32 -32 -32 8 -32 4 polygon
+1 1.000 40 0 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::AND {
+begingate
+1 1.000 24 -32 32 -16 32 0 8 -32 spline
+1 1.000 32 0 64 0 2 polygon
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+1 1.000 24 32 32 16 32 0 8 32 spline
+1 1.000 8 32 -32 32 -32 -32 8 -32 4 polygon
+endgate
+} def
+
+/lgf::INV {
+begingate
+1 1.000 -48 0 -24 0 2 polygon
+1 1.000 -24 32 -24 -32 2 polygon
+1 1.000 -24 32 16 0 -24 -32 3 polygon
+1 1.000 24 0 8 0.000 360.000 xcarc
+1 1.000 32 0 48 0 2 polygon
+endgate
+} def
+
+/lgf::LED {
+begingate
+0 1.000 -16 -16 -16 16 16 16 16 -16 4 polygon
+1.000 0.000 0.000 scb
+241 1.000 0 0 12 0.000 360.000 xcarc
+sce
+1 1.000 0 0 12 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::CLOCK {
+begingate
+0 1.000 -40 -40 -40 40 40 40 40 -40 4 polygon
+1 1.000 40 16 64 16 2 polygon
+1 1.000 40 -16 64 -16 2 polygon
+1 1.000 16 -16 12 0.000 360.000 xcarc
+1.000 0.000 0.000 scb
+241 1.000 16 16 12 0.000 360.000 xcarc
+sce
+1 1.000 16 16 12 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::SWITCH {
+begingate
+1 1.000 16 16 -16 16 -16 -16 16 -16 32 0 16 16 6 polygon
+1.000 0.000 0.000 scb
+241 1.000 0 0 12 0.000 360.000 xcarc
+sce
+1 1.000 0 0 12 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::PULSE {
+begingate
+1.000 0.000 8 0 lgf::SWITCH
+1 1.000 16 16 32 16 48 0 32 -16 16 -16 5 polygon
+endgate
+} def
+
+/lgf::XNOR {
+begingate
+1 1.000 -40 32 -8 32 2 polygon
+1 1.000 -40 -32 -8 -32 2 polygon
+1 1.000 -32 -16 -32 16 -48 32 -48 -32 spline
+1 1.000 8 32 24 16 32 0 -8 32 spline
+1 1.000 40 0 8 0.000 360.000 xcarc
+1 1.000 48 0 64 0 2 polygon
+1 1.000 8 -32 24 -16 32 0 -8 -32 spline
+1 1.000 -40 16 -64 16 2 polygon
+1 1.000 -40 -16 -64 -16 2 polygon
+1 1.000 -24 -16 -24 16 -40 32 -40 -32 spline
+endgate
+} def
+
+/lgf::XOR {
+begingate
+1 1.000 -40 32 -8 32 2 polygon
+1 1.000 -40 -32 -8 -32 2 polygon
+1 1.000 -32 -16 -32 16 -48 32 -48 -32 spline
+1 1.000 8 32 24 16 32 0 -8 32 spline
+1 1.000 32 0 64 0 2 polygon
+1 1.000 8 -32 24 -16 32 0 -8 -32 spline
+1 1.000 -40 16 -64 16 2 polygon
+1 1.000 -40 -16 -64 -16 2 polygon
+1 1.000 -24 -16 -24 16 -40 32 -40 -32 spline
+endgate
+} def
+
+/lgf::AND3 {
+begingate
+1 1.000 24 -48 32 -32 32 0 8 -48 spline
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -32 -32 -64 -32 2 polygon
+1 1.000 24 48 32 32 32 0 8 48 spline
+1 1.000 8 48 -32 48 -32 -48 8 -48 4 polygon
+1 1.000 -32 0 -64 0 2 polygon
+1 1.000 32 0 64 0 2 polygon
+endgate
+} def
+
+/lgf::AND4 {
+begingate
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 24 -64 48 -32 48 0 8 -64 spline
+1 1.000 -32 48 -64 48 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+1 1.000 8 64 -32 64 -32 -64 8 -64 4 polygon
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 48 0 80 0 2 polygon
+1 1.000 24 64 48 32 48 0 8 64 spline
+endgate
+} def
+
+/lgf::AND8 {
+begingate
+1 1.000 -64 -64 -32 -64 2 polygon
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -32 -32 -64 -32 2 polygon
+1 1.000 24 56 48 32 48 0 8 56 spline
+1 1.000 8 56 -32 56 -32 -80 8 -80 4 polygon
+1 1.000 -32 0 -64 0 2 polygon
+1 1.000 48 0 80 0 2 polygon
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 -64 -16 -32 -16 2 polygon
+1 1.000 -64 16 -32 16 2 polygon
+1 1.000 -64 48 -32 48 2 polygon
+1 1.000 32 -80 48 -48 48 0 8 -80 spline
+endgate
+} def
+
+/lgf::NAND3 {
+begingate
+1 1.000 24 -48 32 -32 32 0 8 -48 spline
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -32 -32 -64 -32 2 polygon
+1 1.000 24 48 32 32 32 0 8 48 spline
+1 1.000 8 48 -32 48 -32 -48 8 -48 4 polygon
+1 1.000 -32 0 -64 0 2 polygon
+1 1.000 48 0 64 0 2 polygon
+1 1.000 40 0 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::NAND4 {
+begingate
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 -32 48 -64 48 2 polygon
+1 1.000 -32 -16 -64 -16 2 polygon
+1 1.000 8 64 -32 64 -32 -64 8 -64 4 polygon
+1 1.000 -32 16 -64 16 2 polygon
+1 1.000 64 0 80 0 2 polygon
+1 1.000 56 0 8 0.000 360.000 xcarc
+1 1.000 24 -64 48 -32 48 0 8 -64 spline
+1 1.000 24 64 48 32 48 0 8 64 spline
+endgate
+} def
+
+/lgf::NAND8 {
+begingate
+1 1.000 -64 -64 -32 -64 2 polygon
+1 1.000 32 56 48 32 48 0 8 56 spline
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -32 -32 -64 -32 2 polygon
+1 1.000 32 -80 48 -56 48 0 8 -80 spline
+1 1.000 8 56 -32 56 -32 -80 8 -80 4 polygon
+1 1.000 -32 0 -64 0 2 polygon
+1 1.000 64 0 80 0 2 polygon
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 -64 -16 -32 -16 2 polygon
+1 1.000 -64 16 -32 16 2 polygon
+1 1.000 -64 48 -32 48 2 polygon
+1 1.000 56 0 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::OR3 {
+begingate
+1 1.000 -40 48 -8 48 2 polygon
+1 1.000 -40 -48 -8 -48 2 polygon
+1 1.000 -24 -32 -24 32 -40 48 -40 -48 spline
+1 1.000 8 -48 24 -32 32 0 -8 -48 spline
+1 1.000 32 0 64 0 2 polygon
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -28 0 -64 0 2 polygon
+1 1.000 -64 -32 -32 -32 2 polygon
+1 1.000 8 48 24 32 32 0 -8 48 spline
+endgate
+} def
+
+/lgf::OR4 {
+begingate
+1 1.000 -40 64 -8 64 2 polygon
+1 1.000 -40 -64 -8 -64 2 polygon
+1 1.000 -24 -48 -24 48 -40 64 -40 -64 spline
+1 1.000 48 0 80 0 2 polygon
+1 1.000 -34 48 -64 48 2 polygon
+1 1.000 -29 16 -64 16 2 polygon
+1 1.000 -64 -16 -29 -16 2 polygon
+1 1.000 -64 -48 -34 -48 2 polygon
+1 1.000 8 -64 40 -40 48 0 -8 -64 spline
+1 1.000 8 64 40 40 48 0 -8 64 spline
+endgate
+} def
+
+/lgf::OR8 {
+begingate
+1 1.000 -40 64 -8 64 2 polygon
+1 1.000 -40 -72 -8 -72 2 polygon
+1 1.000 -24 -56 -24 48 -40 64 -40 -72 spline
+1 1.000 48 0 80 0 2 polygon
+1 1.000 -34 48 -64 48 2 polygon
+1 1.000 -29 16 -64 16 2 polygon
+1 1.000 -64 -16 -29 -16 2 polygon
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 8 -72 32 -48 48 0 -8 -72 spline
+1 1.000 -64 32 -30 32 2 polygon
+1 1.000 -64 0 -28 0 2 polygon
+1 1.000 -64 -32 -30 -32 2 polygon
+1 1.000 -64 -64 -36 -64 2 polygon
+1 1.000 8 64 32 48 48 0 -8 64 spline
+endgate
+} def
+
+/lgf::NOR3 {
+begingate
+1 1.000 -40 48 -8 48 2 polygon
+1 1.000 -40 -48 -8 -48 2 polygon
+1 1.000 -24 -32 -24 32 -40 48 -40 -48 spline
+1 1.000 8 -48 24 -32 32 0 -8 -48 spline
+1 1.000 48 0 64 0 2 polygon
+1 1.000 -32 32 -64 32 2 polygon
+1 1.000 -28 0 -64 0 2 polygon
+1 1.000 -64 -32 -32 -32 2 polygon
+1 1.000 8 48 24 32 32 0 -8 48 spline
+1 1.000 40 0 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::NOR4 {
+begingate
+1 1.000 -40 64 -8 64 2 polygon
+1 1.000 -40 -64 -8 -64 2 polygon
+1 1.000 -24 -48 -24 48 -40 64 -40 -64 spline
+1 1.000 64 0 80 0 2 polygon
+1 1.000 -34 48 -64 48 2 polygon
+1 1.000 -29 16 -64 16 2 polygon
+1 1.000 -64 -16 -29 -16 2 polygon
+1 1.000 -64 -48 -34 -48 2 polygon
+1 1.000 56 0 8 0.000 360.000 xcarc
+1 1.000 8 -64 40 -40 48 0 -8 -64 spline
+1 1.000 8 64 40 40 48 0 -8 64 spline
+endgate
+} def
+
+/lgf::NOR8 {
+begingate
+1 1.000 -40 64 -8 64 2 polygon
+1 1.000 -40 -72 -8 -72 2 polygon
+1 1.000 -24 -56 -24 48 -40 64 -40 -72 spline
+1 1.000 64 0 80 0 2 polygon
+1 1.000 -34 48 -64 48 2 polygon
+1 1.000 -29 16 -64 16 2 polygon
+1 1.000 -64 -16 -29 -16 2 polygon
+1 1.000 8 -72 40 -40 48 0 -8 -72 spline
+1 1.000 -64 -48 -32 -48 2 polygon
+1 1.000 8 64 32 48 48 0 -8 64 spline
+1 1.000 -64 32 -30 32 2 polygon
+1 1.000 -64 0 -28 0 2 polygon
+1 1.000 -64 -32 -30 -32 2 polygon
+1 1.000 -64 -64 -36 -64 2 polygon
+1 1.000 56 0 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::TPOS {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 -16 -32 -16 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 0 -16 -16 -32 -32 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(T) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+endgate
+} def
+
+/lgf::TNEG {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 -16 -48 -16 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 0 -16 -16 -32 -32 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(T) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -40 -16 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::DPOS {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 -16 -32 -16 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 0 -16 -16 -32 -32 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(D) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+endgate
+} def
+
+/lgf::DNEG {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 -16 -48 -16 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 0 -16 -16 -32 -32 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(D) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -40 -16 8 0.000 360.000 xcarc
+endgate
+} def
+
+/lgf::GDNEG {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 0 -48 0 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 16 -16 0 -32 -16 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(G) {/Times-Roman cf} 2 4 0.000 0.650 -24 -32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -40 0 8 0.000 360.000 xcarc
+1 1.000 -64 -32 -32 -32 2 polygon
+(D) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+endgate
+} def
+
+/lgf::GDPOS {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 0 -32 0 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -16 64 -16 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 16 -16 0 -32 -16 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -16 label
+(G) {/Times-Roman cf} 2 4 0.000 0.650 -24 -32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -64 -32 -32 -32 2 polygon
+(D) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+1 1.000 -64 32 -32 32 2 polygon
+endgate
+} def
+
+/lgf::JKNEG {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 0 -48 0 2 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -32 64 -32 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 16 -16 0 -32 -16 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -40 0 8 0.000 360.000 xcarc
+1 1.000 -64 -32 -32 -32 2 polygon
+(J) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(K) {/Times-Roman cf} 2 4 0.000 0.650 -24 -32 label
+endgate
+} def
+
+/lgf::JKPOS {
+begingate
+0 1.000 -32 -48 -32 48 32 48 32 -48 4 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -32 64 -32 2 polygon
+1 1.000 0 -56 8 0.000 360.000 xcarc
+1 1.000 0 -64 0 -80 2 polygon
+1 1.000 0 56 8 0.000 360.000 xcarc
+1 1.000 0 64 0 80 2 polygon
+1 1.000 -32 16 -16 0 -32 -16 3 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -64 -32 -32 -32 2 polygon
+(J) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(K) {/Times-Roman cf} 2 4 0.000 0.650 -24 -32 label
+1 1.000 -32 0 -64 0 2 polygon
+endgate
+} def
+
+/lgf::LATCH {
+begingate
+0 1.000 -32 -56 -32 56 32 56 32 -56 4 polygon
+1 1.000 -64 32 -32 32 2 polygon
+1 1.000 32 32 64 32 2 polygon
+1 1.000 32 -32 64 -32 2 polygon
+(Q) {ol} {/Times-Roman cf} 3 7 0.000 0.650 24 -32 label
+(Q) {/Times-Roman cf} 2 7 0.000 0.650 24 32 label
+1 1.000 -64 -32 -32 -32 2 polygon
+(D) {/Times-Roman cf} 2 4 0.000 0.650 -24 32 label
+(L) {/Times-Roman cf} 2 4 0.000 0.650 -24 -32 label
+endgate
+} def
+
+
+% EndLib

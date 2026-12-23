@@ -1,0 +1,4 @@
+.subckt invert In Out
+p In Vdd Out
+n In GND Out
+

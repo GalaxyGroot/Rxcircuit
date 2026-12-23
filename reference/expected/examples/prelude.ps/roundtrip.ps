@@ -1,0 +1,1021 @@
+%!PS-Adobe-3.0
+%%Title: prelude.ps
+%%Creator: XCircuit v3.10 rev 46
+%%CreationDate: Tue Dec 22 03:26:40 2026
+%%Pages: 1
+%%BoundingBox: 0 0 612 792
+%%DocumentNeededResources: font Times-Roman Times-Bold Times-BoldItalic 
+%%EndComments
+%%BeginProlog
+%
+%  PostScript prolog for output from xcircuit
+%  Version: 3.9
+%
+%  Electrical circuit (and otherwise general) drawing program
+%
+%  Written by Tim Edwards 8/5/93--4/12/16  (tim@opencircuitdesign.com)
+%  The Johns Hopkins University (1993-2004)
+%  MultiGiG, Inc. (2004-2012)
+%  Open Circuit Design (2012-2016)
+%
+%%BeginResource: procset XCIRCproc 3.9 1
+%
+% supporting definitions --- these are the primary xcircuit types.
+
+/XCIRCsave save def
+/topmat matrix currentmatrix def
+
+/fontslant { /slant exch def [1 0 slant 1 0 0] 
+    exch findfont exch makefont dup length dict /ndict exch def
+    { 1 index /FID ne { ndict 3 1 roll put } { pop pop } ifelse } forall
+    ndict definefont pop} def
+/ul { count 0 gt { dup type /stringtype eq showflag 1 eq and { gsave 
+   currentpoint topmat setmatrix 0 0 moveto 2 index stringwidth pop (_)
+   false charpath flattenpath pathbbox grestore exch pop 1 index
+   sub setlinewidth exch pop currentpoint 3 -1 roll add moveto 0
+   rlineto stroke moveto } if } if } def
+/ol { count 0 gt { dup type /stringtype eq showflag 1 eq and { gsave gsave
+   currentpoint topmat setmatrix 2 index stringwidth pop 3 index
+   true charpath flattenpath pathbbox grestore exch pop
+   exch pop topmat setmatrix (_) true charpath pathbbox grestore
+   exch pop 1 index sub setlinewidth exch pop currentpoint
+   exch 4 1 roll exch sub add moveto pop 0 rlineto stroke
+   moveto } if } if } def
+/stW { gsave currentpoint newpath moveto true charpath flattenpath
+	pathbbox pop exch pop sub grestore } def
+/Ts {mark Tabs aload pop counttomark 1 add array astore /Tabs exch def Tabs
+	0 currentpoint pop put} def
+/Tbn {mark Tabs aload pop counttomark dup 2 add 1 roll cleartomark 1 sub} def
+/Tb { 0 1 Tbn {Tabs exch get dup currentpoint pop lt
+	{currentpoint exch pop moveto exit} {pop} ifelse } for } def
+/Tf { Tbn -1 0 {Tabs exch get dup currentpoint pop gt
+	{currentpoint exch pop moveto exit} {pop} ifelse } for } def
+/qS { (aa) stW (a a) stW sub 4 div 0 Kn } def
+/hS { qS qS } def
+/pspc 0 def
+/cf0 { scalefont setfont } bind def
+/Kn { dup kY add /kY exch def rmoveto } bind def
+/ss { /fscale fscale 0.67 mul def currentfont 0.67 cf0 0 fscale0 fscale mul
+	0.33 mul neg Kn} def
+/Ss { /fscale fscale 0.67 mul def currentfont 0.67 cf0 0 fscale0 fscale mul
+	0.67 mul Kn } def
+/ns { 0 kY neg Kn /kY 0 def /fscale 1.0 def xfont0 1.0 cf0 } def
+/MR { /twidth exch def } def
+/CRx { } def
+/CR { ns 0 /Bline Bline fscale0 neg add def Bline moveto CRx } def
+/cf { dup type /realtype ne {1.0} if exch findfont exch kY 0 eq
+	{ 40 mul dup /fscale0 exch def cf0 /xfont0 currentfont def}
+	{fscale0 mul fscale mul cf0} ifelse } def
+/ctmk { counttomark dup 2 add -1 roll pop } bind def
+/label { gsave translate 0 0 moveto dup scale neg
+	/rotval exch def /twidth 100000 def /just exch def just 128 and
+	0 gt {/mshow {pop} def} {/mshow {show} def} ifelse just 16 and 0
+	gt {gsave rotval rotate 0 1 dtransform gsave pagemat setmatrix
+	idtransform exch grestore 1 0 dtransform gsave pagemat setmatrix
+	idtransform exch grestore dup abs 1e-9 lt {pop mul 0 gt} {3 1 roll
+	pop pop 0 lt} ifelse grestore {-1 /rotval rotval neg def /just just
+	dup 3 and 1 ne {3 xor} if def} {1} ifelse exch -1e-9 lt {-1 /rotval
+	rotval neg def /just just dup 12 and 4 ne {12 xor} if def} {1}
+	ifelse scale } if /showflag 0 def /fspc pspc def /Bline 0 def
+	/numlines 0 def /padding 0 array def /Tabs 0 array def
+	/fscale 1.0 def /kY 0 def gsave /CRx { linewid padding
+	aload pop numlines 1 add dup /numlines exch def array astore
+	/padding exch def /linewid 0 def } def dup 1 add copy dup 1 0
+	dtransform exch atan rotate {exch dup type /stringtype eq {gsave dup
+	gsave newpath 0 0 moveto true charpath flattenpath pathbbox pop exch
+	pop exch pop grestore currentpoint pop add dup /linewid exch def twidth
+	ge {grestore CR exch 1 add dup 2 add {CR} exch 1 roll exch} {grestore}
+	ifelse true charpath flattenpath} {dup type /arraytype eq {exec} {12
+	string cvs true charpath flattenpath} ifelse} ifelse} repeat
+	CRx /CRx {padding aload pop just 1280 and 0 gt {blockwid exch sub just
+	1024 and 0 gt {0.5 mul} if} {pop 0} ifelse 0 rmoveto numlines 1 sub
+	dup /numlines exch def array astore /padding exch def} def exch pop
+	pathbbox grestore 4 copy pop exch pop exch sub /blockwid exch def
+	3 -1 roll pop 3 1 roll just 1 and 0 gt {just 2 and
+	0 gt {exch pop neg fspc sub} {exch sub 0.5 mul neg} ifelse} {pop neg
+	fspc add} ifelse exch Bline exch just 4 and 0 gt {just 8 and 0 gt
+	{exch pop neg fspc sub} {add 0.5 mul neg} ifelse} {pop neg fspc add}
+	ifelse rotval rotate Kn currentpoint translate /showflag 1 def /Bline
+	0 def /Tabs 0 array def /fscale 1.0 def /kY 0 def CRx {dup type
+	/stringtype eq {mshow} {dup type /arraytype eq {exec} {12 string cvs
+	mshow} ifelse} ifelse} repeat grestore endclip} def
+/pinlabel { 4 index 32 and 0 ne hlevel 0 eq or { /pspc 10 def label
+	/pspc 0 def } { pop pop pop pop pop {pop} repeat } ifelse } def
+/pinglobal { pinlabel } def
+/infolabel { pinlabel } def
+/graphic { gsave 4 index cvx exec /DataSource get resetfile translate 0 0
+	moveto neg rotate dup scale cvx exec image grestore endclip} def
+
+/scb { setrgbcolor } bind def  /sce { defColor aload pop scb } bind def
+/cRedef {/defColor currentcolor 3 array astore def} def
+/begingate {dup type /dicttype ne {1 dict} if begin	% default params
+	dup type /dicttype ne {1 dict} if begin		% instanced params
+	/hlevel hlevel 1 add def /defColor currentcolor sce 3 array astore
+	def gsave sce dup type /nametype eq { pop } if translate 0 0 moveto
+	neg rotate dup type /nametype eq not { dup abs currentlinewidth exch
+	div setlinewidth } { pop } ifelse dup abs scale clipped 1 and 1 eq
+	{/clipped clipped 1 add def} if} bind def
+/endgate { /hlevel hlevel 1 sub def grestore defColor aload pop cRedef
+	scb end end endclip} bind def
+
+/hlevel 0 def
+/endclip {clipped 1 and 1 eq {grestore /clipped clipped 1 sub def} if} def
+/tmpa [1 0 0 1 0 0] def
+/gar {8 8 true tmpa {<c0 c0 00 00 0c 0c 00 00>} imagemask} bind
+{8 8 true tmpa {<30 70 60 02 03 07 06 20>} imagemask} bind
+{8 8 true tmpa {<0c 1e 1e 0c c0 e1 e1 c0>} imagemask} bind
+{8 8 true tmpa {<0f 0f 0f 0f f0 f0 f0 f0>} imagemask} bind
+{8 8 true tmpa {<3f f3 e1 e1 f3 3f 1e 1e>} imagemask} bind
+{8 8 true tmpa {<df cf 8f 9f fd fc f8 f9>} imagemask} bind
+{8 8 true tmpa {<ff 3f 3f ff ff f3 f3 ff>} imagemask} bind 7 array astore def
+/ppaint { gsave clip tmpa dup setmatrix pathbbox neg exch neg 4 2 roll
+  neg 4 -1 roll 2 copy gt {exch} if 8 div ceiling 8 mul 4 2 roll neg 2 copy
+  gt {exch} if 8 div ceiling 8 mul 3 -1 roll -8 5 -1 roll
+  { 3 index exch 5 exch put dup -8 3 index { 3 index
+  exch 4 exch put 3 index exec } for } for pop pop pop pop grestore } bind def
+/setstyles {
+  currentlinewidth mul setlinewidth /style exch def style 2048 and 0 gt
+  clipped 1 and 0 eq and {clip newpath /clipped clipped 1 add def} {
+  style 1 and 0 gt not {closepath} if
+  style 1024 and 0 gt {2 setlinecap 0 setlinejoin} if
+  style 2 and 0 gt {currentlinewidth 4 mul dup 2 array astore 0 setdash} if
+  style 4 and 0 gt {0.5 currentlinewidth 4 mul 2 array astore 0 setdash} if
+  gsave style 16 and 0 gt { style 224 and -5 bitshift style 256 and 0 gt {
+  7 exch sub 8 div dup 1 exch sub currentrgbcolor 3 array astore
+  {3 copy mul add 4 1 roll pop} forall pop pop setrgbcolor eofill}
+  {dup 7 lt {gar exch get ppaint} {pop eofill} ifelse} ifelse}
+  {style 256 and 0 gt {1 setgray eofill} if} ifelse grestore style 8 and 0 gt 
+  style 512 eq or {newpath} {stroke} ifelse grestore endclip} ifelse} def     
+
+/addtoy {exch dup dup 2 mul 3 add 1 roll -1 1 { 4 1 roll dup 4 1 roll add
+	4 -1 roll 2 mul 1 add index 2 mul 2 add 2 roll} for pop} def
+/addtoy1 {1 exch addtoy pop} def
+/addtoy3 {3 exch addtoy pop} def
+/addtoy4 {4 exch addtoy pop} def
+/addtox {exch dup dup 2 mul 3 add 1 roll -1 1 { 4 1 roll dup 4 1 roll 3 -1 roll
+	add exch 4 -1 roll 2 mul 1 add index 2 mul 2 add 2 roll} for pop} def
+/addtox1 {1 exch addtox pop} def
+/addtox3 {3 exch addtox pop} def
+/addtox4 {4 exch addtox pop} def
+/polygon { gsave /num exch def moveto num 1 sub {lineto} repeat setstyles } def
+/xcarc   { gsave newpath arc setstyles } def
+/elb { matrix currentmatrix 7 -1 roll 7 -1 roll translate 5 1 roll 4 -1 roll
+	3 index div 1 scale } def
+/ele { 0 4 1 roll 0 4 1 roll } bind def
+/ellipse { gsave elb newpath ele arc setmatrix setstyles } def
+/pellip  { elb ele arc setmatrix } def
+/nellip  { elb ele arcn setmatrix } def
+/spline  { gsave moveto curveto setstyles } def
+/polyc   { {lineto} repeat } bind def
+/beginpath { gsave moveto } bind def
+/endpath { setstyles } bind def
+/bop	 { 1 setlinecap 2 setlinejoin 6 setmiterlimit 0 0 0 scb cRedef
+	/clipped 0 def} def
+/psinsertion {/PSobj save def /showpage {} def /setpagedevice {pop} def bop
+	rotate translate dup scale} def
+/end_insert {PSobj restore} def
+/setpagemat {/pagemat matrix currentmatrix def} def
+/inchscale  {setpagemat 0.375 mul dup scale} def
+/cmscale    {setpagemat 0.35433071 mul dup scale} def
+
+%%EndResource
+%%EndProlog
+% XCircuit output starts here.
+
+%%BeginSetup
+
+/::hd {
+% -31 -15 38 30 bbox
+begingate
+6 9 beginpath
+-2 25 -38 9 -30 -9 curveto
+-22 -25 14 -9 6 9 curveto
+241 1.000 endpath
+endgate
+} def
+
+/::qn {
+% -38 1 38 127 bbox
+begingate
+1.000 -0.000 -7 16 ::hd
+1 1.000 0 18 0 128 2 polygon
+endgate
+} def
+
+/::qnd {
+% -40 -96 38 127 bbox
+begingate
+1.000 180.000 -40 32 ::qn
+endgate
+} def
+
+/::wn {
+% -44 0 48 32 bbox
+begingate
+-28 32 beginpath
+-48 32 -28 0 -12 0 curveto
+-52 0 -52 32 -28 32 curveto
+12 32 12 0 -12 0 curveto
+8 0 -12 
+32 -28 32 curveto
+241 1.000 endpath
+endgate
+} def
+
+/::lines {
+% 0 -64 3552 128 bbox
+begingate
+1 1.000 0 -32 3552 -32 2 polygon
+1 1.000 0 64 3552 64 2 polygon
+1 1.000 0 0 3552 0 2 polygon
+1 1.000 0 32 3552 32 2 polygon
+1 1.000 0 -64 3552 -64 2 polygon
+endgate
+} def
+
+/::br1 {
+% -33 -160 34 256 bbox
+begingate
+0 96 beginpath
+-76 52 60 -100 -32 -160 curveto
+44 -116 -92 36 0 96 curveto
+241 1.000 endpath
+endgate
+} def
+
+/::bar {
+% 0 -256 0 512 bbox
+begingate
+1 1.500 0 256 0 -256 2 polygon
+endgate
+} def
+
+/::tclef {
+% -44 -42 83 210 bbox
+begingate
+1 1.000 -2 -26 16 180.000 360.000 xcarc
+241 1.000 -8 -26 10 0.000 360.000 xcarc
+1 1.000 14 -26 -4 112 2 polygon
+-4 12 beginpath
+-20 20 -16 50 12 50 curveto
+42 50 36 0 4 0 curveto
+48 0 52 64 12 64 curveto
+-20 64 -28 
+20 -4 12 curveto
+241 1.000 endpath
+4 0 beginpath
+-24 0 -32 16 -32 32 curveto
+-32 80 30 84 30 140 curveto
+30 170 -10 140 -4 112 curveto
+-10 
+156 12 164 22 168 curveto
+28 158 30 152 30 140 curveto
+30 108 -44 92 -44 40 curveto
+-44 8 -16 0 4 0 curveto
+241 
+1.000 endpath
+endgate
+} def
+
+/::bclef {
+% -28 -68 79 100 bbox
+begingate
+1 1.000 0 5 27 90.000 192.000 xcarc
+241 1.000 48 16 3 0.000 360.000 xcarc
+241 1.000 48 -15 3 0.000 360.000 xcarc
+241 1.000 -17 3 10 0.000 360.000 xcarc
+36 -4 beginpath
+36 -44 8 -60 -28 -68 curveto
+40 -52 32 32 0 32 curveto
+28 32 36 12 36 -4 curveto
+241 
+1.000 endpath
+endgate
+} def
+
+/::flt {
+% -8 -2 23 73 bbox
+begingate
+1 1.000 -8 71 -8 -1 2 polygon
+-8 -2 beginpath
+32 22 12 46 -8 30 curveto
+2 40 20 22 -8 -2 curveto
+241 1.000 endpath
+endgate
+} def
+
+/::keyBf {
+% -42 -51 56 121 bbox
+begingate
+1.000 -0.000 -18 -17 ::flt
+1.000 -0.000 14 31 ::flt
+endgate
+} def
+
+/::staff {
+% 15 -275 3601 571 bbox
+begingate
+1.000 -0.000 64 -192 ::lines
+1.000 -0.000 64 192 ::lines
+-1.000 180.000 48 -160 ::br1
+1.000 -0.000 48 160 ::br1
+1.000 -0.000 64 0 ::bar
+1.000 -0.000 3616 0 ::bar
+1.000 -0.000 144 128 ::tclef
+1.000 -0.000 128 -160 ::bclef
+1.000 -0.000 240 -224 ::keyBf
+1.000 -0.000 240 192 ::keyBf
+endgate
+} def
+
+/::hhd {
+% -39 -1 38 34 bbox
+begingate
+6 28 beginpath
+16 12 -20 -12 -30 4 curveto
+-24 -6 12 20 6 28 curveto
+-4 44 -40 20 -30 4 curveto
+-36 12 0 
+38 6 28 curveto
+241 1.000 endpath
+endgate
+} def
+
+/::hn {
+% -39 -1 39 129 bbox
+begingate
+1 1.000 0 23 0 128 2 polygon
+1.000 -0.000 -8 0 ::hhd
+endgate
+} def
+
+/::flg {
+% 0 -52 40 128 bbox
+begingate
+0 76 beginpath
+0 32 68 8 28 -52 curveto
+64 0 0 32 0 32 curveto
+240 1.000 endpath
+endgate
+} def
+
+/::en {
+% -38 1 78 153 bbox
+begingate
+1.000 -0.000 0 0 ::qn
+1.000 -0.000 0 78 ::flg
+endgate
+} def
+
+/::shp {
+% -16 -28 32 88 bbox
+begingate
+240 1.000 -16 24 16 32 16 40 -16 32 4 polygon
+240 1.000 -16 -8 16 0 16 8 -16 0 4 polygon
+1 1.000 -8 56 -8 -28 2 polygon
+1 1.000 8 -24 8 60 2 polygon
+endgate
+} def
+
+/::lnt {
+% -4 -14 64 28 bbox
+begingate
+1 1.750 -4 0 60 0 2 polygon
+endgate
+} def
+
+/::hnt {
+% -52 -1 64 129 bbox
+begingate
+1.000 -0.000 -48 16 ::lnt
+1.000 -0.000 0 0 ::hn
+endgate
+} def
+
+/::hr {
+% -24 0 44 16 bbox
+begingate
+240 1.000 -24 0 -24 16 20 16 20 0 4 polygon
+endgate
+} def
+
+/::qstem1 {
+% -52 -96 64 127 bbox
+begingate
+1.000 180.000 -40 32 ::qn
+1.000 -0.000 -48 16 ::lnt
+endgate
+} def
+
+/::er {
+% -30 -8 27 50 bbox
+begingate
+1 1.300 -3 39 -20 -8 2 polygon
+241 1.000 -24 36 6 0.000 360.000 xcarc
+1 1.000 -18 44 16 237.000 337.000 xcarc
+endgate
+} def
+
+/::qstem2 {
+% -55 -96 64 127 bbox
+begingate
+1.000 180.000 -40 32 ::qn
+1.000 -0.000 -52 0 ::lnt
+endgate
+} def
+
+/::qr {
+% -15 -50 29 100 bbox
+begingate
+1 1.000 3 41 -1 49 2 polygon
+1 1.000 14 -34 -14 6 2 polygon
+8 -26 beginpath
+-2 -12 -30 -22 -6 -50 curveto
+-20 -36 -4 -24 14 -34 curveto
+241 1.000 endpath
+-14 6 beginpath
+-10 30 6 34 -2 50 curveto
+10 26 1 polyc
+-2 14 -6 -6 0 -14 curveto
+241 1.000 endpath
+endgate
+} def
+
+/generic::dot {
+% trivial
+begingate
+248 1.000 0 0 6 0.000 360.000 xcarc
+1.000 0.000 0.000 scb
+(x) {/Times-Roman cf} 2 29 -0.000 1.000 0 0 pinlabel
+endgate
+} def
+
+/::en2 {
+% -40 -130 40 161 bbox
+begingate
+1.000 180.000 -40 32 ::qn
+-1.000 180.000 -40 -54 ::flg
+endgate
+} def
+
+/::nat {
+% -14 -32 22 94 bbox
+begingate
+240 1.000 -14 -8 8 0 8 8 -14 0 4 polygon
+240 1.000 -14 24 8 32 8 40 -14 32 4 polygon
+1 1.000 -14 62 -14 -8 2 polygon
+1 1.000 8 -32 8 40 2 polygon
+endgate
+} def
+
+/::four {
+% -24 -32 48 64 bbox
+begingate
+1 1.000 -24 -10 24 -10 2 polygon
+12 -24 beginpath
+12 -28 16 -32 20 -32 curveto
+-10 -32 1 polyc
+-6 -32 -2 -28 -2 -24 curveto
+12 
+-24 12 18 -2 2 3 polyc
+241 1.000 endpath
+-24 -10 beginpath
+-16 0 -6 20 -6 28 curveto
+-22 -10 14 32 2 polyc
+241 1.000 endpath
+endgate
+} def
+
+/::wnt {
+% -53 0 64 32 bbox
+begingate
+1.000 -0.000 -49 16 ::lnt
+1.000 -0.000 0 0 ::wn
+endgate
+} def
+
+/::hnd {
+% -40 -96 39 129 bbox
+begingate
+1.000 180.000 -40 32 ::hn
+endgate
+} def
+
+/::ent {
+% -52 -130 64 161 bbox
+begingate
+1.000 -0.000 0 0 ::en2
+1.000 -0.000 -48 16 ::lnt
+endgate
+} def
+
+/::qstem3 {
+% -52 1 64 127 bbox
+begingate
+1.000 -0.000 0 0 ::qn
+1.000 -0.000 -48 16 ::lnt
+endgate
+} def
+
+/::qstem4 {
+% -49 1 64 127 bbox
+begingate
+1.000 -0.000 0 0 ::qn
+1.000 -0.000 -45 32 ::lnt
+endgate
+} def
+
+
+%%EndSetup
+
+%%Page: prelude 1
+%%PageOrientation: Portrait
+%%PageBoundingBox: 0 0 610 791
+/pgsave save def bop
+0.4000 inchscale
+2.6000 setlinewidth -7 157 translate
+
+1 1.000 3760 4704 3760 4736 2 polygon
+1 1.000 3648 4688 3648 4720 2 polygon
+1 1.000 3424 4704 3424 4640 2 polygon
+1 1.000 1056 3440 1056 3456 2 polygon
+1 1.000 1224 3344 1224 3304 2 polygon
+1 1.000 2048 4576 2048 4640 2 polygon
+1 1.000 2176 4624 2176 4656 2 polygon
+1 1.000 2672 3824 2672 3920 2 polygon
+1 1.000 2384 3824 2384 3872 2 polygon
+1 1.000 1888 3808 1888 3904 2 polygon
+1 1.000 1600 3808 1600 3856 2 polygon
+1 1.000 3488 3792 3488 3888 2 polygon
+1 1.000 3200 3792 3200 3840 2 polygon
+1 1.000 1752 3008 1752 3104 2 polygon
+1 1.000 1488 3008 1488 3056 2 polygon
+1 1.000 2648 3024 2648 3120 2 polygon
+1 1.000 2384 3024 2384 3072 2 polygon
+1 1.000 960 3088 960 3136 2 polygon
+1 1.000 696 3088 696 3104 2 polygon
+1 1.000 776 3040 776 3120 2 polygon
+1 1.000 1936 4240 1936 4208 2 polygon
+1 1.000 3464 3072 3464 3152 2 polygon
+1 1.000 3640 3040 3640 3144 2 polygon
+1 1.000 3728 3136 3728 3152 2 polygon
+1 1.000 576 2272 576 2344 2 polygon
+1 1.000 760 2304 752 2312 2 polygon
+1 1.000 848 2272 848 2312 2 polygon
+1 1.000 3376 3120 3376 3104 2 polygon
+1 1.000 3288 3040 3288 3096 2 polygon
+1 1.000 3128 1812 3128 1788 2 polygon
+1 1.000 3040 1800 3040 1824 2 polygon
+1 1.000 1952 992 1952 1032 2 polygon
+1 1.000 1400 1008 1400 976 2 polygon
+1 1.000 1176 992 1176 976 2 polygon
+1 1.000 624 784 624 752 2 polygon
+1 1.000 736 784 736 792 2 polygon
+1 1.000 960 800 960 832 2 polygon
+1 1.000 1088 752 1088 760 2 polygon
+1 1.000 1312 768 1312 800 2 polygon
+1 1.000 1200 784 1200 800 2 polygon
+1 1.000 1584 1040 1584 1064 2 polygon
+1 1.000 3024 351 3024 399 2 polygon
+1 1.000 992 2592 992 2568 2 polygon
+1 1.000 1168 2592 1168 2568 2 polygon
+1 1.000 1432 752 1432 808 2 polygon
+1 1.000 1088 760 1088 816 2 polygon
+496 1.000 1712 4576 1712 4592 1808 4576 1808 4560 4 polygon
+496 1.000 1408 4640 1408 4656 1504 4640 1504 4624 4 polygon
+496 1.000 1408 4608 1408 4624 1504 4608 1504 4592 4 polygon
+496 1.000 1104 4672 1104 4688 1200 4672 1200 4656 4 polygon
+496 1.000 1104 4640 1104 4656 1200 4640 1200 4624 4 polygon
+496 1.000 1712 4608 1712 4624 1808 4608 1808 4592 4 polygon
+496 1.000 2624 4640 2624 4656 2736 4672 2736 4656 4 polygon
+496 1.000 816 4688 816 4704 912 4688 912 4672 4 polygon
+496 1.000 3008 4688 3008 4704 3104 4688 3104 4672 4 polygon
+496 1.000 3008 4720 3008 4736 3104 4720 3104 4704 4 polygon
+496 1.000 3200 4720 3200 4736 3312 4688 3312 4672 4 polygon
+496 1.000 3424 4688 3424 4704 3760 4736 3760 4720 4 polygon
+240 1.000 624 3904 624 3920 928 3872 928 3856 4 polygon
+496 1.000 816 4720 816 4736 912 4720 912 4704 4 polygon
+496 1.000 624 3488 624 3504 736 3536 736 3520 4 polygon
+496 1.000 1224 3304 1224 3320 1320 3360 1320 3344 4 polygon
+496 1.000 1936 4608 1936 4624 2304 4688 2304 4672 4 polygon
+496 1.000 1056 3448 1056 3464 1152 3504 1152 3488 4 polygon
+496 1.000 1928 3320 1928 3336 2120 3376 2120 3360 4 polygon
+497 1.000 2384 3856 2384 3872 2672 3920 2672 3904 4 polygon
+496 1.000 2712 3336 2712 3352 2904 3392 2904 3376 4 polygon
+497 1.000 1600 3840 1600 3856 1888 3904 1888 3888 4 polygon
+496 1.000 3200 3824 3200 3840 3488 3888 3488 3872 4 polygon
+496 1.000 3528 3304 3528 3320 3720 3360 3720 3344 4 polygon
+496 1.000 616 1136 616 1152 960 1216 960 1200 4 polygon
+496 1.000 696 3104 696 3120 960 3136 960 3120 4 polygon
+496 1.000 1488 3040 1488 3056 1752 3104 1752 3088 4 polygon
+496 1.000 1872 2520 1872 2536 2048 2576 2048 2560 4 polygon
+496 1.000 2704 2568 2704 2584 2880 2624 2880 2608 4 polygon
+496 1.000 2384 3056 2384 3072 2648 3120 2648 3104 4 polygon
+496 1.000 3464 3136 3464 3152 3728 3152 3728 3136 4 polygon
+496 1.000 576 2328 576 2344 848 2312 848 2296 4 polygon
+496 1.000 960 2280 960 2296 1216 2336 1216 2320 4 polygon
+496 1.000 3200 3072 3200 3088 3376 3120 3376 3104 4 polygon
+496 1.000 2712 2288 2712 2304 2904 2336 2904 2320 4 polygon
+496 1.000 2576 1784 2576 1800 2872 1856 2872 1840 4 polygon
+496 1.000 2208 1936 2208 1952 2512 2000 2512 1984 4 polygon
+528 1816 beginpath
+512 1776 472 1760 432 1776 curveto
+472 1752 512 1768 528 1816 curveto
+241 
+1.000 endpath
+496 1.000 1352 1888 1352 1904 1656 1952 1656 1936 4 polygon
+496 1.000 1728 1736 1728 1752 2024 1808 2024 1792 4 polygon
+496 1.000 3040 1800 3040 1816 3336 1768 3336 1752 4 polygon
+496 1.000 3472 1968 3472 1984 3792 1936 3792 1920 4 polygon
+496 1.000 3024 384 3024 400 3360 352 3360 336 4 polygon
+1.000 -0.000 1088 1072 ::qnd
+1 1.000 1088 384 1088 392 2 polygon
+496 1.000 992 2568 992 2584 1168 2584 1168 2568 4 polygon
+496 1.000 1584 1040 1584 1056 1952 1008 1952 992 4 polygon
+496 1.000 624 776 624 792 960 840 960 824 4 polygon
+1 1.000 2800 382 2800 414 2 polygon
+496 1.000 1856 2240 1856 2256 2064 2296 2064 2280 4 polygon
+496 1.000 2120 1200 2120 1216 2456 1168 2456 1152 4 polygon
+496 1.000 1088 800 1088 816 1432 808 1432 792 4 polygon
+1.000 -0.000 3552 208 ::wn
+1.000 -0.000 224 3584 ::staff
+1.000 -0.000 3088 2608 ::wn
+1.000 -0.000 576 1840 ::hn
+1.000 -0.000 672 4560 ::qn
+1.000 -0.000 2880 4560 ::en
+1.000 -0.000 3352 4480 ::shp
+1.000 -0.000 1408 4528 ::qn
+1.000 -0.000 1504 4512 ::qn
+1.000 -0.000 1280 4560 ::en
+1.000 -0.000 1584 4528 ::en
+1.000 -0.000 1136 4544 ::shp
+1.000 -0.000 1104 4560 ::qn
+1.000 -0.000 1200 4544 ::qn
+1.000 -0.000 1744 4480 ::shp
+1.000 -0.000 1712 4496 ::qn
+1.000 -0.000 1808 4480 ::qn
+1.000 -0.000 2432 4544 ::qn
+1.000 -0.000 2624 4528 ::qn
+1.000 -0.000 2736 4544 ::qn
+1.000 -0.000 2432 4240 ::hnt
+1.000 -0.000 2416 4160 ::hr
+1.000 -0.000 1936 4224 ::hn
+1.000 -0.000 1936 4080 ::hn
+1.000 -0.000 2784 4352 ::bar
+1.000 180.000 2840 4256 ::hn
+1.000 180.000 2840 4528 ::hn
+1.000 -0.000 672 4080 ::wn
+1.000 180.000 2840 4560 ::hn
+1.000 180.000 3384 4512 ::hn
+1.000 -0.000 816 4608 ::qn
+1.000 -0.000 912 4592 ::qn
+1.000 -0.000 992 4608 ::en
+1.000 -0.000 848 4592 ::shp
+1.000 -0.000 3008 4608 ::qn
+1.000 -0.000 3104 4592 ::qn
+1.000 -0.000 3040 4592 ::shp
+1.000 -0.000 3200 4608 ::qn
+1.000 -0.000 3312 4560 ::qn
+1.000 -0.000 3424 4512 ::qn
+1.000 -0.000 3536 4576 ::qn
+1.000 -0.000 3648 4560 ::qn
+1.000 -0.000 3760 4576 ::qn
+1.000 180.000 3608 4208 ::qn
+1.000 -0.000 3424 4240 ::qstem1
+1.000 -0.000 3576 4176 ::shp
+1.000 -0.000 624 3792 ::qn
+1.000 -0.000 736 3776 ::qn
+1.000 -0.000 832 3760 ::qn
+1.000 -0.000 928 3744 ::qn
+1.000 -0.000 1056 3776 ::qn
+1.000 -0.000 1264 3760 ::qn
+1.000 -0.000 1856 4352 ::bar
+1.000 -0.000 1424 3584 ::bar
+1.000 180.000 584 3776 ::hn
+1.000 180.000 584 3744 ::hn
+1.000 180.000 1016 3776 ::qn
+1.000 180.000 1016 3744 ::qn
+1.000 180.000 1224 3760 ::qn
+1.000 180.000 1224 3712 ::qn
+1.000 -0.000 672 4720 ::er
+1.000 -0.000 624 3376 ::qn
+1.000 -0.000 736 3408 ::qn
+1.000 -0.000 832 3488 ::qstem2
+1.000 -0.000 552 3712 ::shp
+1.000 -0.000 1056 3312 ::qn
+1.000 -0.000 1152 3376 ::qn
+1.000 180.000 1224 3456 ::qn
+1.000 180.000 1320 3472 ::qn
+1.000 -0.000 1936 4496 ::qn
+1.000 -0.000 2176 4496 ::qn
+1.000 -0.000 2304 4560 ::qn
+1.000 -0.000 2048 4448 ::qn
+1.000 -0.000 1408 3584 ::bar
+1.000 -0.000 2716 1520 ::qr
+1.000 -0.000 2208 3584 ::bar
+1.000 -0.000 2272 3760 ::er
+1.000 -0.000 2384 3696 ::qn
+1.000 -0.000 2576 3776 ::qn
+1.000 -0.000 2672 3696 ::qn
+1.000 -0.000 2480 3744 ::qn
+1.000 180.000 2712 3472 ::qn
+1.000 180.000 2808 3488 ::qn
+1.000 -0.000 2512 3392 ::hr
+1.000 -0.000 2760 3776 ::qr
+1.000 -0.000 2792 3760 generic::dot
+1.000 -0.000 1520 3760 ::er
+1.000 -0.000 1512 3456 ::en2
+1.000 -0.000 1600 3680 ::qn
+1.000 -0.000 1792 3760 ::qn
+1.000 -0.000 1888 3680 ::qn
+1.000 -0.000 1696 3728 ::qn
+1.000 180.000 1928 3456 ::qn
+1.000 180.000 2024 3472 ::qn
+1.000 180.000 2120 3488 ::qn
+1.000 -0.000 1728 3392 ::hr
+1.000 -0.000 1984 3776 ::qr
+1.000 -0.000 2016 3760 generic::dot
+1.000 -0.000 3008 3584 ::bar
+1.000 -0.000 3088 3760 ::er
+1.000 -0.000 3088 3440 ::en2
+1.000 -0.000 3392 3744 ::qn
+1.000 -0.000 3296 3712 ::qn
+1.000 180.000 3528 3440 ::qn
+1.000 180.000 3624 3456 ::qn
+1.000 180.000 3720 3472 ::qn
+1.000 -0.000 3336 3392 ::hr
+1.000 -0.000 3600 3776 ::qr
+1.000 -0.000 3632 3760 generic::dot
+1.000 -0.000 1360 2992 ::er
+1.000 -0.000 1360 2656 ::en2
+1.000 -0.000 1664 2960 ::qn
+1.000 -0.000 1576 2928 ::qn
+1.000 180.000 1872 2656 ::qn
+1.000 180.000 1960 2672 ::qn
+1.000 180.000 2048 2688 ::qn
+1.000 -0.000 1592 2624 ::hr
+1.000 -0.000 1872 3008 ::qr
+1.000 -0.000 1904 2992 generic::dot
+1.000 -0.000 584 2992 ::er
+1.000 -0.000 576 2688 ::en2
+1.000 -0.000 696 2960 ::qn
+1.000 -0.000 872 2992 ::qn
+1.000 -0.000 960 2960 ::qn
+1.000 -0.000 776 2912 ::qn
+1.000 180.000 992 2720 ::qn
+1.000 180.000 1080 2704 ::qn
+1.000 180.000 1168 2720 ::qn
+1.000 -0.000 760 2624 ::hr
+1.000 -0.000 1080 3008 ::qr
+1.000 -0.000 1112 2992 generic::dot
+1.000 -0.000 2256 2992 ::er
+1.000 -0.000 2256 2672 ::en2
+1.000 -0.000 2560 2976 ::qn
+1.000 -0.000 2472 2944 ::qn
+1.000 180.000 2704 2704 ::qn
+1.000 180.000 2792 2720 ::qn
+1.000 -0.000 2448 2624 ::hr
+1.000 -0.000 2768 3008 ::qr
+1.000 -0.000 2800 2992 generic::dot
+1.000 -0.000 2168 2816 ::bar
+1.000 -0.000 224 2816 ::staff
+1.000 -0.000 224 4352 ::staff
+1.000 -0.000 672 4224 ::wn
+1.000 -0.000 2976 2816 ::bar
+1.000 -0.000 3056 2992 ::er
+1.000 -0.000 3464 2944 ::qn
+1.000 -0.000 3552 3024 ::qn
+1.000 -0.000 3640 2912 ::qn
+1.000 -0.000 3728 3008 ::qn
+1.000 -0.000 664 3408 ::shp
+1.000 180.000 1592 608 ::qn
+1.000 -0.000 1288 2816 ::bar
+1.000 -0.000 1216 2208 ::qn
+1.000 -0.000 1368 2192 ::hn
+1.000 -0.000 576 2144 ::qn
+1.000 -0.000 656 2208 ::qn
+1.000 -0.000 760 2176 ::qn
+1.000 -0.000 848 2144 ::qn
+1.000 -0.000 960 2160 ::qn
+1.000 -0.000 1048 2176 ::qn
+1.000 -0.000 1136 2192 ::qn
+1.000 -0.000 904 2160 ::nat
+1.000 -0.000 976 1856 ::hr
+1.000 -0.000 2096 2048 ::bar
+1.000 -0.000 2944 2048 ::bar
+1.000 -0.000 3200 2944 ::qn
+1.000 -0.000 3288 2912 ::qn
+1.000 -0.000 3376 2976 ::qn
+1.000 -0.000 3128 2944 ::shp
+1.000 -0.000 1368 2224 ::hn
+1.000 -0.000 2208 2192 ::hn
+1.000 -0.000 1368 2144 ::hn
+1.000 -0.000 1304 2224 ::nat
+1.000 -0.000 2144 2160 ::nat
+1.000 -0.000 1960 2144 ::qn
+1.000 -0.000 2064 2160 ::qn
+1.000 -0.000 2000 2160 ::nat
+1.000 -0.000 1744 2224 ::er
+1.000 -0.000 2712 2176 ::qn
+1.000 -0.000 2816 2192 ::qn
+1.000 -0.000 2904 2208 ::qn
+1.000 -0.000 2592 2224 ::er
+1.000 -0.000 3088 2208 ::hn
+1.000 -0.000 3088 2176 ::hn
+1.000 -0.000 3088 2144 ::hn
+1.000 -0.000 696 2176 ::shp
+1.000 -0.000 3400 2192 ::shp
+1.000 -0.000 2208 2160 ::hn
+1.000 -0.000 3472 2160 ::hn
+1.000 -0.000 3472 2192 ::hn
+1.000 -0.000 224 2048 ::staff
+1.000 -0.000 2976 2176 ::shp
+1.000 -0.000 2752 1920 ::nat
+1.000 180.000 2576 1920 ::qn
+1.000 180.000 2672 1936 ::qn
+1.000 180.000 2776 1952 ::qn
+1.000 -0.000 3016 2144 ::shp
+1.000 -0.000 2208 1824 ::qn
+1.000 -0.000 2304 1840 ::qn
+1.000 -0.000 2416 1856 ::qn
+1.000 -0.000 2512 1872 ::qn
+1.000 -0.000 2352 1856 ::nat
+1.000 -0.000 1808 1856 ::nat
+1.000 -0.000 1352 1776 ::qn
+1.000 -0.000 1448 1792 ::qn
+1.000 -0.000 1560 1808 ::qn
+1.000 -0.000 1656 1824 ::qn
+1.000 180.000 2024 1920 ::qn
+1.000 180.000 1728 1872 ::qn
+1.000 180.000 1832 1888 ::qn
+1.000 180.000 1928 1904 ::qn
+1.000 -0.000 1496 1808 ::nat
+1.000 -0.000 1256 2048 ::bar
+1.000 -0.000 2568 1280 ::bar
+1.000 -0.000 3016 1920 ::nat
+1.000 180.000 3336 1920 ::qn
+1.000 180.000 3040 1952 ::qn
+1.000 180.000 3128 1936 ::qn
+1.000 180.000 3232 1904 ::qn
+1.000 -0.000 3608 1824 ::shp
+1.000 -0.000 3472 1856 ::qn
+1.000 -0.000 3568 1840 ::qn
+1.000 -0.000 3680 1824 ::qn
+1.000 -0.000 3792 1808 ::qn
+1.000 -0.000 3728 1808 ::nat
+1.000 -0.000 3304 1888 ::shp
+1.000 180.000 1952 1136 ::qn
+1.000 -0.000 1624 1424 ::hn
+1.000 -0.000 3200 1872 ::shp
+1.000 -0.000 2120 1424 ::hn
+1.000 -0.000 1624 1376 ::hn
+1.000 -0.000 2120 1360 ::hnt
+1.000 -0.000 2736 1392 ::wn
+1.000 -0.000 1088 1136 ::hn
+1.000 -0.000 2736 1104 ::wn
+1.000 -0.000 2736 1024 ::wn
+1.000 -0.000 2992 1408 ::qn
+1.000 -0.000 3296 1440 ::qn
+1.000 -0.000 3600 1472 ::qn
+1.000 -0.000 2664 1104 ::shp
+1.000 -0.000 2916 1408 ::shp
+1.000 -0.000 1152 1088 ::nat
+1.000 -0.000 616 1024 ::qn
+1.000 -0.000 728 1040 ::qn
+1.000 -0.000 856 1056 ::qn
+1.000 -0.000 960 1088 ::qn
+1.000 180.000 1400 1136 ::qn
+1.000 180.000 1176 1120 ::qn
+1.000 180.000 1288 1104 ::qn
+1.000 -0.000 1504 1280 ::bar
+1.000 -0.000 624 1440 ::qn
+1.000 -0.000 856 1424 ::qn
+1.000 -0.000 1096 1424 ::qn
+1.000 -0.000 1328 1408 ::qn
+1.000 180.000 584 1424 ::hn
+1.000 180.000 1056 1408 ::hn
+1.000 -0.000 624 1168 ::hnt
+1.000 -0.000 224 1280 ::staff
+1.000 -0.000 560 1392 ::nat
+1.000 180.000 584 608 ::hn
+1.000 180.000 1048 624 ::hn
+1.000 -0.000 1088 368 ::hnt
+1.000 -0.000 624 624 ::qn
+1.000 -0.000 736 656 ::qn
+1.000 -0.000 848 688 ::qn
+1.000 -0.000 960 672 ::qn
+1.000 -0.000 1088 624 ::qn
+1.000 -0.000 1200 656 ::qn
+1.000 -0.000 1312 640 ::qn
+1.000 -0.000 1432 624 ::qn
+1.000 -0.000 624 240 ::hn
+1.000 -0.000 1088 256 ::hn
+1.000 -0.000 624 352 ::hn
+1.000 -0.000 1632 608 ::hn
+1.000 -0.000 2080 608 ::hn
+1.000 -0.000 2080 640 ::hn
+1.000 -0.000 1504 480 ::bar
+1.000 -0.000 2464 480 ::bar
+1.000 180.000 1584 1184 ::qn
+1.000 180.000 1704 1168 ::qn
+1.000 180.000 1824 1152 ::qn
+1.000 -0.000 1744 400 ::qstem1
+1.000 -0.000 1856 384 ::qstem2
+1.000 -0.000 2688 1376 ::lnt
+1.000 -0.000 1984 368 ::qstem1
+1.000 -0.000 1632 400 ::er
+1.000 -0.000 2576 304 ::er
+1.000 180.000 1592 304 ::hn
+1.000 -0.000 1856 576 ::qr
+1.000 -0.000 792 1056 ::shp
+1.000 -0.000 2496 608 ::shp
+1.000 -0.000 2688 272 ::qn
+1.000 -0.000 2800 256 ::qn
+1.000 -0.000 2912 272 ::qn
+1.000 -0.000 1560 608 ::shp
+1.000 -0.000 2064 304 ::er
+1.000 -0.000 2176 272 ::qn
+1.000 -0.000 2288 288 ::qn
+1.000 -0.000 2400 272 ::qn
+1.000 -0.000 2456 1040 ::qn
+1.000 -0.000 2120 1088 ::qn
+1.000 -0.000 2232 1072 ::qn
+1.000 -0.000 2344 1056 ::qn
+1.000 -0.000 3360 224 ::qn
+1.000 -0.000 3024 224 ::qn
+1.000 -0.000 3136 256 ::qn
+1.000 -0.000 3248 240 ::qn
+1.000 -0.000 2576 208 ::wn
+1.000 -0.000 2576 96 ::wn
+1.000 -0.000 2528 192 ::lnt
+1.000 -0.000 2528 160 ::lnt
+1.000 -0.000 2528 128 ::lnt
+1.000 -0.000 2576 576 ::wn
+1.000 -0.000 2576 608 ::wn
+1.000 -0.000 2576 640 ::wn
+1.000 -0.000 3552 624 ::wn
+1.000 -0.000 3552 544 ::wn
+1.000 -0.000 3504 192 ::lnt
+1.000 -0.000 3504 160 ::lnt
+1.000 -0.000 3552 576 ::wn
+1.000 -0.000 224 480 ::staff
+1.000 -0.000 3552 96 ::wn
+1.000 -0.000 3504 128 ::lnt
+1.000 -0.000 3504 576 ::lnt
+1.000 -0.000 3424 480 ::bar
+1.000 -0.000 3824 480 ::bar
+1.000 -0.000 544 1168 ::shp
+(f) {/Times-BoldItalic cf} 2 5 -0.000 2.250 576 4352 label
+(Prelude in g-minor) {/Times-Bold cf} 2 9 -0.000 3.000 1984 4784 label
+(Tempo I) {/Times-BoldItalic cf} 2 0 -0.000 2.000 384 840 label
+(Andante) {/Times-BoldItalic cf} 2 0 -0.000 2.000 296 4744 label
+(rit . . .) {/Times-BoldItalic cf} 2 0 -0.000 2.000 2944 1256 label
+(rit . . .) {/Times-BoldItalic cf} 2 0 -0.000 2.000 3016 472 label
+(Allegretto) {/Times-BoldItalic cf} 2 0 -0.000 2.000 1424 3920 label
+(Tim Edwards  1992) {/Times-Roman cf} 2 11 -0.000 2.000 3840 4784 label
+704 4256 beginpath
+864 4320 1728 4320 1872 4248 curveto
+1728 4312 864 4312 704 4256 curveto
+241 
+1.000 endpath
+704 4064 beginpath
+864 4000 1728 4000 1872 4072 curveto
+1728 4008 864 4008 704 4064 curveto
+241 
+1.000 endpath
+3136 2608 beginpath
+3224 2560 3664 2560 3824 2600 curveto
+3664 2552 3224 2552 3136 2608 curveto
+
+241 1.000 endpath
+496 1.000 2176 400 2176 416 2400 416 2400 400 4 polygon
+496 1.000 2688 400 2688 416 2912 416 2912 400 4 polygon
+1.000 -0.000 544 4128 ::four
+1.000 -0.000 544 4576 ::four
+1.000 -0.000 544 4512 ::four
+1.000 -0.000 544 4192 ::four
+1 1.000 3336 1752 3336 1796 2 polygon
+1.000 -0.000 2736 1328 ::wnt
+1.000 -0.000 2208 2128 ::hnt
+1.000 -0.000 2432 4464 ::hnd
+1.000 -0.000 672 4496 ::hnd
+1.000 -0.000 2288 3472 ::ent
+1.000 -0.000 2944 3472 ::qstem1
+1.000 -0.000 3488 3664 ::qstem3
+1.000 -0.000 3200 3664 ::qstem3
+1.000 -0.000 1752 2880 ::qstem4
+1.000 -0.000 1488 2880 ::qstem4
+1.000 -0.000 2648 2896 ::qstem3
+1.000 -0.000 2384 2896 ::qstem3
+1.000 -0.000 2920 2704 ::qstem1
+1.000 -0.000 2912 1936 ::qstem1
+496 1.000 1048 960 1048 976 1400 992 1400 976 4 polygon
+1 1.000 624 368 624 384 2 polygon
+496 1.000 1704 304 1704 320 1944 288 1944 272 4 polygon
+1.000 -0.000 1696 384 ::lnt
+1.000 -0.000 1856 2128 ::qstem3
+pgsave restore showpage
+
+%%Trailer
+XCIRCsave restore
+%%EOF

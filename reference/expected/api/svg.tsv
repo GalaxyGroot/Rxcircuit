@@ -1,0 +1,3 @@
+0	write	ok	1
+1	full	ok	1
+2	bad_option	error	Unknown option. | 

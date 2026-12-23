@@ -1,0 +1,16 @@
+0	make_normal	ok	<h1>
+1	make_pin	ok	local
+2	make_global	ok	global
+3	make_info	ok	info
+4	text	ok	lbl
+5	list	ok	{{Font Helvetica} {Text a} Subscript {Text b}}
+6	anchor_get	ok	left bottom
+7	anchor_set	ok	right bottom
+8	justify_set	ok	center
+9	position	ok	{-500 -600}
+10	font_handle	ok	Helvetica
+11	scale_set	ok	2.0
+12	scale_get_handle	ok	1.0
+13	empty	ok	Empty string.  No element created.
+14	bad_part	ok	<h1>
+15	bad_font	error	Bad font name

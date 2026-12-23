@@ -1,0 +1,7 @@
+0	name_top	ok	inv
+1	parts_count	ok	12
+2	bbox	ok	-160 -220 96 221
+3	make	ok	probeobj
+4	make_empty	error	wrong # args: should be "emptyobj [selected | <element_handle>] <option>"
+5	make_force	ok	forcedobj
+6	inst_name	ok	analog::capacitor

@@ -1,0 +1,7 @@
+library_list: quadparts::quadnand quadparts::quadnor quadparts::quador
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: quadparts analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: quadparts /out/libraries/quadparts.lps/.input/quadparts.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: quadparts
+technology_match: exact
+technology_objects: quadnand quadnor quador

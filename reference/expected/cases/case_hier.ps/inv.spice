@@ -1,0 +1,6 @@
+*SPICE circuit <inv> from XCircuit v3.10 rev 46
+
+M1 out in GND GND nmos
+M2 out in Vdd Vdd pmos
+
+.end

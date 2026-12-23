@@ -1,0 +1,201 @@
+### namespace eval and current
+namespace eval foo { namespace current }
+>>>
+rc=0 ::foo
+
+### nested namespace
+namespace eval a::b { namespace current }
+>>>
+rc=0 ::a::b
+
+### namespace proc qualified call
+namespace eval foo { proc bar {} { return [namespace current] } }
+list [foo::bar] [::foo::bar]
+>>>
+rc=0 ::foo ::foo
+
+### namespace variable
+namespace eval foo { variable x 10; proc getx {} { variable x; return $x } }
+foo::getx
+>>>
+rc=0 10
+
+### namespace variable in proc set
+namespace eval foo { variable cnt 0; proc inc {} { variable cnt; incr cnt } }
+foo::inc; foo::inc; set foo::cnt
+>>>
+rc=0 2
+
+### namespace children
+namespace eval p { namespace eval c1 {}; namespace eval c2 {} }
+lsort [namespace children p]
+>>>
+rc=0 ::p::c1 ::p::c2
+
+### namespace exists delete
+namespace eval gone {}
+set a [namespace exists gone]
+namespace delete gone
+list $a [namespace exists gone]
+>>>
+rc=0 1 0
+
+### namespace qualifiers tail
+list [namespace qualifiers ::a::b::c] [namespace tail ::a::b::c] [namespace qualifiers c] [namespace tail c] [namespace qualifiers ::c]
+>>>
+rc=0 ::a::b c {} c {}
+
+### namespace parent
+namespace eval x::y {}
+list [namespace parent x::y] [namespace parent ::x] [namespace parent ::]
+>>>
+rc=0 ::x :: {}
+
+### namespace which
+namespace eval w { proc f {} {} }
+list [namespace which -command w::f] [namespace which -command set] [namespace which -command nosuch]
+>>>
+rc=0 ::w::f ::set {}
+
+### namespace export import
+namespace eval lib { namespace export pub*; proc pubf {} { return pub }; proc priv {} {} }
+namespace import lib::*
+list [pubf] [catch priv]
+>>>
+rc=0 pub 1
+
+### namespace import origin
+namespace eval lib2 { namespace export f; proc f {} {} }
+namespace eval user { namespace import ::lib2::f; namespace origin f }
+>>>
+rc=0 ::lib2::f
+
+### namespace code
+namespace eval nc { proc hi {} { return hi } }
+set c [namespace eval nc { namespace code {hi} }]
+eval $c
+>>>
+rc=0 hi
+
+### namespace inscope
+namespace eval ins { variable v 5 }
+namespace inscope ins { set v }
+>>>
+rc=0 5
+
+### global from namespace proc
+set gv 1
+namespace eval g { proc f {} { global gv; return $gv } }
+g::f
+>>>
+rc=0 1
+
+### namespace resolution falls back to global commands
+namespace eval r { proc f {} { return [string length abc] } }
+r::f
+>>>
+rc=0 3
+
+### namespace relative command lookup
+namespace eval outer { namespace eval inner { proc f {} { return inner } } ; proc g {} { inner::f } }
+outer::g
+>>>
+rc=0 inner
+
+### namespace eval var creation
+namespace eval cv { set local 5 }
+list [info exists cv::local] [info exists ::local]
+>>>
+rc=0 1 0
+
+### namespace eval global fallback [v85]
+set existing 1
+namespace eval fb { set existing 2 }
+list $existing [info exists fb::existing]
+>>>
+rc=0 2 0
+
+### variable without value
+namespace eval vv { variable x }
+list [info exists vv::x] [catch {set vv::x} m] $m
+>>>
+rc=0 0 1 {can't read "vv::x": no such variable}
+
+### upvar to namespace var
+namespace eval u { variable data 7 }
+proc f {} { upvar #0 u::data d; return $d }
+f
+>>>
+rc=0 7
+
+### namespace delete command
+namespace eval dc { proc f {} {} }
+namespace delete dc
+info commands dc::*
+>>>
+rc=0 
+
+### info commands qualified
+namespace eval ic { proc a {} {}; proc b {} {} }
+lsort [info commands ic::*]
+>>>
+rc=0 ::ic::a ::ic::b
+
+### info commands absolute
+namespace eval ic2 { proc a {} {} }
+info commands ::ic2::*
+>>>
+rc=0 ::ic2::a
+
+### info procs
+proc zz1 {} {}; proc zz2 {} {}
+lsort [info procs zz*]
+>>>
+rc=0 zz1 zz2
+
+### namespace ensemble [v90]
+namespace eval ens { namespace export one two; proc one {} {return 1}; proc two {x} {return $x}; namespace ensemble create }
+list [ens one] [ens two 2]
+>>>
+rc=0 1 2
+
+### namespace eval error
+namespace eval ne { error boom }
+>>>
+rc=1 boom
+
+### proc in nonexistent namespace
+proc nosuchns::f {} {}
+>>>
+rc=1 can't create procedure "nosuchns::f": unknown namespace
+
+### set in nonexistent namespace
+set nosuchns2::x 1
+>>>
+rc=1 can't set "nosuchns2::x": parent namespace doesn't exist
+
+### namespace path [v90]
+namespace eval np1 { proc helper {} { return helped } }
+namespace eval np2 { namespace path ::np1; proc f {} { helper } }
+np2::f
+>>>
+rc=0 helped
+
+### namespace upvar
+namespace eval nu { variable v 3 }
+proc f {} { namespace upvar nu v local; set local }
+f
+>>>
+rc=0 3
+
+### namespace current in proc
+namespace eval q { proc f {} { namespace current } }
+q::f
+>>>
+rc=0 ::q
+
+### variable array in namespace
+namespace eval va { variable arr; array set arr {a 1 b 2} }
+lsort [array names va::arr]
+>>>
+rc=0 a b

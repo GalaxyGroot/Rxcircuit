@@ -1,0 +1,7 @@
+.subckt analog::vsource v.m v.p
+.ends
+
+r int1 ext3
+c int1 GND
+X1 GND ext3 analog::vsource
+

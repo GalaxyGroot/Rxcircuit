@@ -1,0 +1,284 @@
+*SPICE circuit <prelude> from XCircuit v3.10 rev 46
+
+.subckt ::qstem3 ext8
+.ends
+
+.subckt ::qstem1 ext5 ext4 ext3
+.ends
+
+.subckt ::qstem4 ext8
+.ends
+
+.subckt ::en2 ext8
+.ends
+
+.subckt ::ent ext10
+X1 ext10 ::en2
+.ends
+
+.subckt ::hnd ext14
+.ends
+
+.subckt ::wnt ext3
+.ends
+
+.subckt ::staff ext599 ext598 ext597 ext596 ext595 ext594 ext593 ext592
++  ext591 ext590 ext589 ext588 ext587 ext586 ext585 ext584 ext583 ext582 ext581 ext580
++  ext579 ext578 ext577 ext576 ext575 ext574 ext573 ext572 ext571 ext570 ext569 ext568
++  ext567 ext566 ext565 ext564 ext563 ext562 ext561 ext560 ext559 ext558 ext557 ext556
++  ext555 ext554 ext553 ext552 ext551 ext550 ext549 ext548 ext547 ext546 ext545 ext544
++  ext543 ext542 ext541 ext540 ext539 ext538 ext537 ext536 ext535 ext534 ext533 ext532
++  ext531 ext530 ext529 ext528 ext527 ext526 ext525 ext524 ext523 ext522 ext521 ext520
++  ext519 ext518 ext517 ext516 ext515 ext514 ext513 ext512 ext511 ext510 ext509 ext508
++  ext507 ext506 ext505 ext504 ext503 ext502 ext501 ext500 ext499 ext498 ext497 ext496
++  ext495 ext494 ext493 ext492 ext491 ext490 ext489 ext488 ext487 ext486 ext485 ext484
++  ext483 ext482 ext481 ext480 ext479 ext478 ext477 ext476 ext475 ext474 ext473 ext472
++  ext471 ext470 ext469 ext468 ext467 ext466 ext465 ext464 ext463 ext462 ext461 ext460
++  ext459 ext458 ext457 ext456 ext455 ext454 ext453 ext452 ext451 ext450 ext449 ext448
++  ext447 ext446 ext445 ext444 ext443 ext442 ext441 ext440 ext439 ext438 ext437 ext436
++  ext435 ext434 ext433 ext432 ext431 ext430 ext429 ext428 ext427 ext426 ext425 ext424
++  ext423 ext422 ext421 ext420 ext419 ext418 ext417 ext416 ext415 ext414 ext413 ext412
++  ext411 ext410 ext409 ext408 ext407 ext406 ext405 ext404 ext403 ext402 ext401 ext400
++  ext399 ext398 ext397 ext396 ext395 ext394 ext393 ext392 ext391 ext390 ext389 ext388
++  ext387 ext386 ext385 ext384 ext383 ext382 ext381 ext380 ext379 ext378 ext377 ext376
++  ext375 ext374 ext373 ext372 ext371 ext370 ext369 ext368 ext367 ext366 ext365 ext364
++  ext363 ext362 ext361 ext360 ext359 ext358 ext357 ext356 ext355 ext354 ext353 ext352
++  ext351 ext350 ext349 ext348 ext347 ext346 ext345 ext344 ext343 ext342 ext341 ext340
++  ext339 ext338 ext337 ext336 ext335 ext334 ext333 ext332 ext331 ext330 ext329 ext328
++  ext327 ext326 ext325 ext324 ext323 ext322 ext321 ext320 ext319 ext318 ext317 ext316
++  ext315 ext314 ext313 ext312 ext311 ext310 ext309 ext308 ext307 ext306 ext305 ext304
++  ext303 ext302 ext301 ext300 ext299 ext298 ext297 ext296 ext295 ext294 ext293 ext292
++  ext291 ext290 ext289 ext288 ext287 ext286 ext285 ext284 ext283 ext282 ext281 ext280
++  ext279 ext278 ext277 ext276 ext275 ext274 ext273 ext272 ext271 ext270 ext269 ext268
++  ext267 ext266 ext265 ext264 ext263 ext262 ext261 ext260 ext259 ext258 ext257 ext256
++  ext255 ext254 ext253 ext252 ext251 ext250 ext249 ext248 ext247 ext246 ext245 ext244
++  ext243 ext242 ext241 ext240 ext239 ext238 ext237 ext236 ext235 ext234 ext233 ext232
++  ext231 ext230 ext229 ext228 ext227 ext226 ext225 ext224 ext223 ext222 ext221 ext220
++  ext219 ext218 ext217 ext216 ext215 ext214 ext213 ext212 ext211 ext210 ext209 ext208
++  ext207 ext206 ext205 ext204 ext203 ext202 ext201 ext200 ext199 ext198 ext197 ext196
++  ext195 ext194 ext193 ext192 ext191 ext190 ext189 ext188 ext187 ext186 ext185 ext184
++  ext183 ext182 ext181 ext180 ext179 ext178 ext177 ext176 ext175 ext174 ext173 ext172
++  ext171 ext170 ext169 ext168 ext167 ext166 ext165 ext164 ext163 ext162 ext161 ext160
++  ext159 ext158 ext157 ext156 ext155 ext154 ext153 ext152 ext151 ext150 ext149 ext148
++  ext147 ext146 ext145 ext144 ext143 ext142 ext141 ext140 ext139 ext138 ext137 ext136
++  ext135 ext134 ext133 ext132 ext131 ext130 ext129 ext128 ext127 ext126 ext125 ext124
++  ext123 ext122 ext121 ext120 ext119 ext118 ext117 ext116 ext115 ext114 ext113 ext112
++  ext111 ext110 ext109 ext108 ext107 ext106 ext105 ext104 ext103 ext102 ext101 ext100
++  ext99 ext98 ext97 ext96 ext95 ext94 ext93 ext92 ext91 ext90 ext89 ext88 ext87 ext86
++  ext85 ext84 ext83 ext82 ext81 ext80 ext79 ext78 ext77 ext76 ext75 ext74 ext73 ext72
++  ext71 ext70 ext69 ext68 ext67 ext66 ext65 ext64 ext63 ext62 ext61 ext60 ext35 ext25
++  ext59
+.ends
+
+.subckt ::qstem2 ext8
+.ends
+
+X1 ext3051 ::qstem3
+X2 ext3044 ext3043 ext3042 ::qstem1
+X3 ext3040 ext3039 ext3038 ::qstem1
+X4 ext3036 ::qstem3
+X5 ext3031 ::qstem3
+X6 ext3021 ::qstem4
+X7 ext3011 ::qstem4
+X8 ext3001 ::qstem3
+X9 ext2991 ::qstem3
+XA ext2981 ext2980 ext2979 ::qstem1
+XB ext2976 ::ent
+XC ext2966 ::hnd
+XD ext2952 ::hnd
+XE ext2936 ::wnt
+XF ext2925 ext2925 ext2925 ext2925 ext2925 ext2925 ext2925 ext2925 ext2925
++  ext2925 ext2915 ext2915 ext2915 ext2915 ext2915 ext2915 ext2915 ext2915 ext2915
++  ext2915 ext2399 ext2417 ext2417 ext2408 ext2408 ext2408 ext2399 ext2399 ext2392
++  ext2392 ext2392 ext2392 ext2374 ext2365 ext2365 ext2356 ext2356 ext2356 ext2347
++  ext2343 ext2343 ext2343 ext2334 ext2334 ext2334 ext2328 ext2328 ext2328 ext2319
++  ext2311 ext2311 ext2297 ext2296 ext2295 ext2289 ext2289 ext2289 ext2271 ext2271
++  ext2271 ext2271 ext2271 ext2271 ext2271 ext2271 ext2271 ext2271 ext2251 ext2251
++  ext2251 ext2251 ext2234 ext2234 ext2234 ext2234 ext2211 ext2211 ext2211 ext2477
++  ext2185 ext2185 ext2185 ext2185 ext2178 ext2178 ext2178 ext2171 ext2171 ext2171
++  ext2164 ext2164 ext2150 ext2477 ext2477 ext2477 ext2905 ext2904 ext2903 ext2902
++  ext2901 ext2900 ext2899 ext2898 ext2897 ext2896 ext2895 ext2894 ext2893 ext2892
++  ext2891 ext2890 ext2889 ext2888 ext2279 ext2887 ext2278 ext2886 ext2885 ext2884
++  ext2883 ext2882 ext2881 ext2880 ext2879 ext2878 ext2877 ext2876 ext2875 ext2874
++  ext2873 ext2872 ext2871 ext2870 ext2477 ext2261 ext2261 ext2261 ext2261 ext2261
++  ext2261 ext2261 ext2261 ext2261 ext2261 ext2869 ext2868 ext2867 ext2866 ext2865
++  ext2864 ext2863 ext2862 ext2861 ext2860 ext2859 ext2858 ext2857 ext2856 ext2855
++  ext2854 ext2853 ext2852 ext2851 ext2850 ext2849 ext2848 ext2847 ext2846 ext2845
++  ext2844 ext2843 ext2842 ext2841 ext2840 ext2839 ext2838 ext2837 ext2836 ext2835
++  ext2834 ext2833 ext2832 ext2831 ext2830 ext2829 ext2828 ext2827 ext2826 ext2825
++  ext2824 ext2823 ext2822 ext2821 ext2820 ext2819 ext2818 ext2817 ext2816 ext2815
++  ext2814 ext2813 ext2812 ext2811 ext2810 ext2809 ext2808 ext2807 ext2806 ext2805
++  ext2804 ext2803 ext2802 ext2801 ext2800 ext2799 ext2798 ext2797 ext2796 ext2795
++  ext2794 ext2793 ext2792 ext2791 ext2790 ext2789 ext2788 ext2787 ext2786 ext2399
++  ext2785 ext2784 ext2783 ext2782 ext2781 ext2780 ext2779 ext2778 ext2777 ext2776
++  ext2775 ext2774 ext2773 ext2772 ext2771 ext2770 ext2769 ext2768 ext2767 ext2766
++  ext2765 ext2764 ext2763 ext2762 ext2761 ext2760 ext2759 ext2758 ext2757 ext2756
++  ext2755 ext2754 ext2753 ext2752 ext2751 ext2750 ext2749 ext2748 ext2747 ext2746
++  ext2745 ext2744 ext2743 ext2742 ext2741 ext2740 ext2739 ext2738 ext2737 ext2736
++  ext2735 ext2734 ext2733 ext2732 ext2731 ext2730 ext2729 ext2728 ext2727 ext2726
++  ext2725 ext2724 ext2723 ext2722 ext2721 ext2720 ext2719 ext2150 ext2718 ext2717
++  ext2716 ext2715 ext2714 ext2713 ext2712 ext2711 ext2710 ext2709 ext2708 ext2707
++  ext2706 ext2705 ext2704 ext2703 ext2702 ext2701 ext2700 ext2699 ext2698 ext2697
++  ext2696 ext2695 ext2694 ext2693 ext2692 ext2691 ext2690 ext2689 ext2688 ext2687
++  ext2686 ext2685 ext2684 ext2683 ext2682 ext2681 ext2680 ext2679 ext2678 ext2677
++  ext2676 ext2675 ext2674 ext2673 ext2672 ext2671 ext2670 ext2669 ext2668 ext2667
++  ext2666 ext2665 ext2664 ext2663 ext2662 ext2661 ext2660 ext2659 ext2658 ext2657
++  ext2656 ext2655 ext2654 ext2653 ext2652 ext2651 ext2650 ext2649 ext2648 ext2647
++  ext2646 ext2645 ext2644 ext2643 ext2642 ext2641 ext2640 ext2639 ext2638 ext2637
++  ext2636 ext2635 ext2634 ext2633 ext2632 ext2631 ext2630 ext2629 ext2628 ext2627
++  ext2626 ext2625 ext2624 ext2623 ext2622 ext2621 ext2620 ext2619 ext2618 ext2617
++  ext2616 ext2615 ext2614 ext2613 ext2612 ext2611 ext2610 ext2609 ext2608 ext2607
++  ext2606 ext2605 ext2604 ext2603 ext2602 ext2601 ext2600 ext2599 ext2598 ext2597
++  ext2596 ext2595 ext2594 ext2593 ext2592 ext2591 ext2590 ext2589 ext2588 ext2587
++  ext2586 ext2585 ext2584 ext2583 ext2582 ext2581 ext2580 ext2579 ext2578 ext2577
++  ext2576 ext2575 ext2574 ext2573 ext2572 ext2571 ext2570 ext2569 ext2568 ext2567
++  ext2566 ext2565 ext2564 ext2563 ext2562 ext2561 ext2560 ext2559 ext2558 ext2557
++  ext2556 ext2555 ext2554 ext2553 ext2552 ext2551 ext2550 ext2549 ext2548 ext2547
++  ext2546 ext2545 ext2544 ext2543 ext2542 ext2541 ext2540 ext2539 ext2538 ext2537
++  ext2536 ext2535 ext2534 ext2533 ext2532 ext2531 ext2530 ext2529 ext2528 ext2527
++  ext2526 ext2525 ext2524 ext2523 ext2522 ext2521 ext2520 ext2519 ext2518 ext2517
++  ext2516 ext2515 ext2514 ext2513 ext2512 ext2511 ext2510 ext2509 ext2508 ext2157
++  ext2157 ext2507 ext2506 ext2505 ext2504 ext2503 ext2502 ext2501 ext2500 ext2499
++  ext2498 ext2497 ext2496 ext2495 ext2494 ext2493 ext2492 ext2491 ext2490 ext2489
++  ext2488 ext2487 ext2486 ext2485 ext2484 ext2483 ext2482 ext2481 ext2480 ext2479
++  ext2478 ext2462 ext2448 ext2477 ::staff
+XG ext2297 ext2296 ext2295 ::qstem1
+XH ext2289 ::qstem2
+XI ext3046 ext2279 ext2278 ::qstem1
+XJ                                                                        
++                         ext2933 ext2383 ext2383 ext2383 ext2382 ext2382 ext2382
++  ext2379 ext2379 ext2377 ext2377 ext2377 ext2377 ext2315 ext2275 ext2275 ext2275
++  ext2275 ext2274 ext2274 ext2274 ext2274 ext2068 ext2068 ext2068 ext2068 ext2093
++  ext2093 ext1628 ext1628 ext1628 ext1628 ext1619 ext1619 ext1610 ext1610 ext1610
++  ext1610 ext1726 ext1592 ext1592 ext1592 ext1592 ext1592 ext1592 ext1592 ext1592
++  ext1592 ext1592 ext1573 ext1573 ext1573 ext1566 ext1566 ext1566 ext1566 ext1559
++  ext1559 ext1550 ext1550 ext1550 ext1541 ext1541 ext1541 ext1541 ext1532 ext1532
++  ext1532 ext1532 ext1523 ext1521 ext1518 ext1510 ext1510 ext1501 ext1501 ext1501
++  ext1492 ext1492 ext1492 ext1492 ext1469 ext1469 ext1463 ext1463 ext1463 ext1469
++  ext1469 ext1469 ext1434 ext1434 ext1434 ext1407 ext1407 ext1407 ext1407 ext1407
++  ext1407 ext1407 ext1407 ext1407 ext1407 ext2063 ext2062 ext2061 ext2060 ext2059
++  ext2058 ext2057 ext2056 ext2055 ext2054 ext2053 ext2052 ext2051 ext2050 ext2049
++  ext2048 ext2047 ext2046 ext2045 ext2044 ext2043 ext2042 ext2041 ext2040 ext2039
++  ext2038 ext2037 ext2036 ext2035 ext2034 ext2033 ext2032 ext2031 ext2030 ext2029
++  ext2028 ext2027 ext2026 ext2025 ext2024 ext2023 ext2022 ext2021 ext2020 ext2019
++  ext2018 ext2017 ext2016 ext2015 ext2014 ext2013 ext2012 ext2011 ext2010 ext2009
++  ext2008 ext2007 ext2006 ext2005 ext2004 ext2003 ext2002 ext2001 ext2000 ext1999
++  ext1998 ext1997 ext1996 ext1995 ext1994 ext1993 ext1992 ext1991 ext1990 ext1989
++  ext1988 ext1987 ext1986 ext1985 ext1984 ext1983 ext1982 ext1981 ext1980 ext1979
++  ext1978 ext1977 ext1976 ext1514 ext1975 ext1514 ext1514 ext1974 ext1973 ext1972
++  ext1971 ext1970 ext1969 ext1968 ext1967 ext1966 ext1965 ext1964 ext1963 ext1962
++  ext1961 ext1960 ext1959 ext1958 ext1957 ext1956 ext1955 ext1954 ext1953 ext1952
++  ext1951 ext1950 ext1949 ext1948 ext1947 ext1946 ext1945 ext1944 ext1943 ext1942
++  ext1941 ext1940 ext1939 ext1938 ext1937 ext1936 ext1935 ext1934 ext1933 ext1932
++  ext1931 ext1930 ext1929 ext1928 ext1927 ext1926 ext1925 ext1924 ext1923 ext1922
++  ext1921 ext1920 ext1919 ext1918 ext1917 ext1916 ext1915 ext1914 ext1913 ext1912
++  ext1911 ext1910 ext1909 ext1908 ext1907 ext1906 ext1905 ext1904 ext1903 ext1902
++  ext1901 ext1900 ext1899 ext1898 ext1897 ext1896 ext1895 ext1894 ext1893 ext1892
++  ext1891 ext1890 ext1889 ext1888 ext1887 ext1886 ext1885 ext1884 ext1883 ext1882
++  ext1881 ext1880 ext1879 ext1878 ext1877 ext1876 ext1875 ext1874 ext1873 ext1872
++  ext1871 ext1870 ext1869 ext1868 ext1867 ext1866 ext1865 ext1864 ext1863 ext1862
++  ext1861 ext1860 ext1859 ext1858 ext1857 ext1856 ext1855 ext1854 ext1853 ext1852
++  ext1851 ext1850 ext1849 ext1848 ext1847 ext1846 ext1845 ext1844 ext1843 ext1842
++  ext1841 ext1840 ext1839 ext1838 ext1837 ext1836 ext1835 ext1834 ext1833 ext1582
++  ext1832 ext1582 ext1831 ext1582 ext1830 ext1829 ext1828 ext1827 ext1826 ext1825
++  ext1824 ext1823 ext1822 ext1821 ext1820 ext1819 ext1818 ext1817 ext1816 ext1815
++  ext1814 ext1813 ext1812 ext1811 ext1810 ext1809 ext1808 ext1807 ext1806 ext1805
++  ext1804 ext1803 ext1802 ext1801 ext1800 ext1799 ext1798 ext1797 ext1796 ext1795
++  ext1794 ext1793 ext1792 ext1791 ext1790 ext1789 ext1788 ext1787 ext1786 ext1785
++  ext1784 ext1783 ext1782 ext1781 ext1780 ext1779 ext1778 ext1777 ext1776 ext1775
++  ext1774 ext1773 ext1772 ext1771 ext1770 ext1769 ext1768 ext1767 ext1766 ext1765
++  ext1764 ext1763 ext1762 ext1761 ext1760 ext1759 ext1758 ext1757 ext1756 ext1755
++  ext1754 ext1753 ext1752 ext1751 ext1750 ext1749 ext1748 ext1747 ext1746 ext1745
++  ext1744 ext1743 ext1742 ext1741 ext1740 ext1739 ext1738 ext1737 ext1736 ext1735
++  ext1734 ext1733 ext1732 ext1731 ext1730 ext1729 ext1728 ext1727 ext1699 ext1684
++  ext1726 ::staff
+XK                                                                        
++                                                                                
++                                                ext3042 ext1428 ext1428 ext1425
++  ext1425 ext1425 ext1425 ext1422 ext1422 ext1422 ext1421 ext1421 ext1421 ext1418
++  ext1418 ext1416 ext1416 ext1416 ext1416 ext1413 ext1413 ext1413 ext1413 ext1354
++  ext1354 ext1354 ext1354 ext1351 ext1351 ext1351 ext1351 ext1348 ext1347 ext1347
++  ext1347 ext1347 ext1347 ext1347 ext1347 ext1347 ext1347 ext1347 ext1397 ext1397
++  ext1394 ext1394 ext1394 ext1394 ext1331 ext1331 ext1331 ext1392 ext1392 ext1392
++  ext1325 ext1325 ext1325 ext1325 ext1321 ext1321 ext1321 ext1390 ext1390 ext1390
++  ext1390 ext1314 ext1314 ext1314 ext1314 ext1388 ext1388 ext1388 ext1388 ext1306
++  ext1305 ext1304 ext1386 ext1386 ext1384 ext1384 ext1383 ext1383 ext1383 ext1294
++  ext1294 ext1294 ext1294 ext1294 ext1381 ext1381 ext1381 ext1381 ext1287 ext1287
++  ext1287 ext1287 ext1283 ext911 ext925 ext931 ext1086 ext1086 ext1086 ext1086 ext1294
++  ext1065 ext1065 ext1065 ext1065 ext1065 ext1043 ext1043 ext1043 ext1035 ext1035
++  ext1035 ext1035 ext1294 ext1294 ext1294 ext1019 ext1019 ext1017 ext1017 ext1017
++  ext1017 ext1009 ext1009 ext1009 ext1001 ext1001 ext997 ext997 ext1294 ext1294 ext997
++  ext975 ext975 ext975 ext975 ext975 ext975 ext975 ext975 ext975 ext975 ext965 ext965
++  ext965 ext965 ext965 ext965 ext965 ext965 ext965 ext965 ext955 ext955 ext955 ext955
++  ext947 ext947 ext947 ext947 ext939 ext931 ext931 ext931 ext925 ext925 ext925 ext919
++  ext919 ext919 ext911 ext911 ext911 ext997 ext997 ext1282 ext1281 ext1280 ext1279
++  ext1278 ext1277 ext1276 ext1275 ext1274 ext1273 ext1272 ext1271 ext1270 ext1269
++  ext1268 ext3051 ext1266 ext3051 ext1264 ext3051 ext1262 ext1261 ext1260 ext1259
++  ext1258 ext1257 ext1256 ext1255 ext1254 ext1253 ext1252 ext1251 ext1250 ext1249
++  ext1248 ext1247 ext1246 ext1245 ext1244 ext1243 ext1242 ext1241 ext1240 ext1239
++  ext1238 ext1237 ext1236 ext1235 ext1234 ext1233 ext1232 ext1231 ext999 ext999 ext1230
++  ext1229 ext1228 ext1227 ext1226 ext1225 ext1224 ext1223 ext1222 ext1221 ext1220
++  ext1219 ext1218 ext1217 ext1216 ext1215 ext1214 ext1213 ext1212 ext1211 ext1210
++  ext1209 ext1208 ext1207 ext1206 ext1205 ext1204 ext1203 ext1202 ext1201 ext1200
++  ext1199 ext1198 ext1197 ext1196 ext1195 ext1194 ext1193 ext1192 ext1191 ext1190
++  ext1189 ext1188 ext1187 ext1186 ext1185 ext1184 ext1183 ext1182 ext1181 ext1180
++  ext1179 ext1178 ext1177 ext1176 ext1175 ext1174 ext1173 ext1172 ext1171 ext1170
++  ext1169 ext1168 ext1167 ext1166 ext1165 ext1164 ext1163 ext1162 ext1161 ext1160
++  ext1159 ext1158 ext1157 ext1156 ext1155 ext1154 ext1153 ext1152 ext939 ext1151
++  ext1150 ext1149 ext1148 ext1147 ext1146 ext1145 ext1144 ext1143 ext1142 ext1141
++  ext1140 ext1139 ext1138 ext1137 ext1136 ext1135 ext1134 ext1133 ext1132 ext1131
++  ext1130 ext1129 ext1128 ext1127 ext1126 ext1125 ext1124 ext1123 ext1122 ext1109
++  ext1094 ext1294 ::staff
+XL                                                                        
++                                                                                
++                                                                                
++                                                                                
++                                                                     ext277
++  int21 ext277 ext277 ext277 ext271 ext271 ext263 ext263 ext263 ext263 ext257 ext257
++  ext257 ext257 ext181 ext181 ext181 ext181 ext181 ext181 ext181 ext181 ext181 ext181
++  ext161 ext158 ext148 ext135 ext134 ext134 ext134 ext134 ext134 ext134 ext134 ext134
++  ext123 ext120 ext874 ext873 ext872 ext871 ext870 ext869 ext868 ext867 ext866 ext865
++  ext864 ext863 ext862 ext861 ext860 ext859 ext858 ext857 ext856 ext855 ext854 ext853
++  ext852 ext851 ext850 ext849 ext848 ext847 ext846 ext845 ext844 ext843 ext842 ext841
++  ext840 ext839 ext838 ext837 ext836 ext835 ext834 ext833 ext832 ext831 ext830 ext829
++  ext828 ext827 ext826 ext825 ext824 ext823 ext822 ext821 ext820 ext819 ext818 ext817
++  ext816 ext134 ext815 ext814 ext813 ext812 ext811 ext810 ext809 ext808 ext807 ext806
++  ext805 ext804 ext803 ext802 ext801 ext800 ext799 ext798 ext797 ext796 ext795 ext794
++  ext793 ext792 ext791 ext790 ext789 ext788 ext787 ext786 ext785 ext784 ext783 ext782
++  ext781 ext780 ext779 ext778 ext777 ext776 ext775 ext774 ext773 ext772 ext771 ext770
++  ext769 ext768 ext767 ext766 ext765 ext764 ext763 ext762 ext761 ext760 ext759 ext758
++  ext757 ext756 ext755 ext754 ext753 ext752 ext751 ext722 ext707 ext750 ::staff
+XM                                                                        
++                                                                                
++                                                                                
++                                                                                
++                                                                                
++                             ext3038 ext696 ext696 ext696 ext693 ext693 ext693
++  ext690 ext690 ext690 ext690 ext686 ext686 ext686 ext686 ext686 ext686 ext686 ext686
++  ext686 ext686 ext877 ext877 ext674 ext674 ext674 ext876 ext876 ext669 ext669 ext669
++  ext666 ext666 ext666 ext666 ext666 ext666 ext666 ext666 ext666 ext666 ext3011
++  ext3021 ext514 ext669 ext674 ext693 ext520 ext534 ext588 ext588 ext588 ext588 ext588
++  ext588 ext588 ext588 ext588 ext588 ext577 ext576 ext576 ext576 ext576 ext568 ext568
++  ext568 ext568 ext560 ext560 ext560 ext560 ext552 ext552 ext552 ext544 ext544 ext544
++  ext544 ext535 ext534 ext534 ext534 ext528 ext528 ext528 ext528 ext520 ext520 ext520
++  ext514 ext514 ext514 ext508 ext508 ext502 ext502 ext502 ext494 ext494 ext494 ext494
++  ext488 ext488 ext488 ext488 ext479 ext478 ext478 ext478 ext478 ext470 ext470 ext462
++  ext462 ext462 ext454 ext454 ext454 ext454 ext446 ext446 ext446 ext446 ext438 ext628
++  ext613 ext3036 ::staff
+XN ext544 ::en2
+XO ext488 ::en2
+XP ext438 ::en2
+XQ ext392 ::en2
+XR ext335 ::en2
+XS ext231 ::qstem2
+XT   ext161 ::qstem1
+XU                                                                        
++                                                                                
++                                                                                
++                                                                                
++                                                                                
++                                                                                
++                                                                           ext87
++  ext72 ext429 ::staff
+
+.end

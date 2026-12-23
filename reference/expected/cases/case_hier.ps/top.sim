@@ -1,0 +1,8 @@
+.subckt inv out in
+n in GND out
+p in Vdd out
+.ends
+
+X1 Y int3 inv
+X2 int3 A inv
+

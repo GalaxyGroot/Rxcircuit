@@ -1,0 +1,5 @@
+| sim circuit "vcoblock" from XCircuit v3.10 rev 46
+e int3 GND GND
+b int10 GND int4
+b int2 int4 int2
+b int2 int4 int3

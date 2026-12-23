@@ -1,0 +1,2 @@
+0	make	ok	{0 0} {10 20} {30 20} {40 0}
+1	wrong_count	error	wrong # args: should be "xcircuit::spline option ?arg ...?"

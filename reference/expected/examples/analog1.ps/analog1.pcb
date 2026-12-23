@@ -1,0 +1,4 @@
+GND         M_2-S   M_1-S   
+Vdd         R_2-r.1   R_1-r.1   
+int2        R_2-r.2   M_2-G   M_1-G   M_1-D   
+Vout        R_1-r.2   M_2-D   

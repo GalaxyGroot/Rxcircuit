@@ -1,0 +1,8 @@
+target/
+/dist
+.DS_Store
+/reference/expected.old/
+__pycache__/
+# written by tests; they record local paths
+/crates/rxc-ui/analog1.*
+/crates/rxc-script/inv.probe

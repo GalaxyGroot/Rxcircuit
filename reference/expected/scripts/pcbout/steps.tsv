@@ -1,0 +1,5 @@
+start	ok	3.10
+load	ok	1
+source	error	invalid command name ".xcircuit.menubar.netlistbutton.netlistmenu"
+convert	error	couldn't execute "/usr/local/share/pcb/QueryLibrary.sh": no such file or directory
+exists	ok	1

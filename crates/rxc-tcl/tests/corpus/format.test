@@ -1,0 +1,434 @@
+### format 0: format %d 42
+format %d 42
+>>>
+rc=0 42
+
+### format 1: format %5d 42
+format %5d 42
+>>>
+rc=0    42
+
+### format 2: format %-5d| 42
+format %-5d| 42
+>>>
+rc=0 42   |
+
+### format 3: format %05d 42
+format %05d 42
+>>>
+rc=0 00042
+
+### format 4: format %+d 42
+format %+d 42
+>>>
+rc=0 +42
+
+### format 5: format "% d" 42
+format "% d" 42
+>>>
+rc=0  42
+
+### format 6: format %x 255
+format %x 255
+>>>
+rc=0 ff
+
+### format 7: format %X 255
+format %X 255
+>>>
+rc=0 FF
+
+### format 8: format %#x 255
+format %#x 255
+>>>
+rc=0 0xff
+
+### format 9: format %o 8
+format %o 8
+>>>
+rc=0 10
+
+### format 10: format %#o 8 [v85]
+format %#o 8
+>>>
+rc=0 010
+
+### format 11: format %c 65
+format %c 65
+>>>
+rc=0 A
+
+### format 12: format %s hello
+format %s hello
+>>>
+rc=0 hello
+
+### format 13: format %10s hi
+format %10s hi
+>>>
+rc=0         hi
+
+### format 14: format %-10s| hi
+format %-10s| hi
+>>>
+rc=0 hi        |
+
+### format 15: format %.2s hello
+format %.2s hello
+>>>
+rc=0 he
+
+### format 16: format %f 3.14159
+format %f 3.14159
+>>>
+rc=0 3.141590
+
+### format 17: format %.2f 3.14159
+format %.2f 3.14159
+>>>
+rc=0 3.14
+
+### format 18: format %10.3f 3.14159
+format %10.3f 3.14159
+>>>
+rc=0      3.142
+
+### format 19: format %e 12345.678
+format %e 12345.678
+>>>
+rc=0 1.234568e+04
+
+### format 20: format %.3e 0.00012
+format %.3e 0.00012
+>>>
+rc=0 1.200e-04
+
+### format 21: format %E 12345.678
+format %E 12345.678
+>>>
+rc=0 1.234568E+04
+
+### format 22: format %g 0.0001
+format %g 0.0001
+>>>
+rc=0 0.0001
+
+### format 23: format %g 0.00001
+format %g 0.00001
+>>>
+rc=0 1e-05
+
+### format 24: format %g 123456
+format %g 123456
+>>>
+rc=0 123456
+
+### format 25: format %g 1234567
+format %g 1234567
+>>>
+rc=0 1.23457e+06
+
+### format 26: format %g 100
+format %g 100
+>>>
+rc=0 100
+
+### format 27: format %.3g 3.14159
+format %.3g 3.14159
+>>>
+rc=0 3.14
+
+### format 28: format %G 1e-10
+format %G 1e-10
+>>>
+rc=0 1E-10
+
+### format 29: format %#g 1.5
+format %#g 1.5
+>>>
+rc=0 1.50000
+
+### format 30: format %% 
+format %% 
+>>>
+rc=0 %
+
+### format 31: format "%s=%d" x 5
+format "%s=%d" x 5
+>>>
+rc=0 x=5
+
+### format 32: format "%2$s %1$s" a b
+format "%2$s %1$s" a b
+>>>
+rc=1 expected floating-point number but got "a"
+
+### format 33: format %*d 6 42
+format %*d 6 42
+>>>
+rc=0     42
+
+### format 34: format %-*d| 6 42
+format %-*d| 6 42
+>>>
+rc=0 42    |
+
+### format 35: format %.*f 2 3.14159
+format %.*f 2 3.14159
+>>>
+rc=0 3.14
+
+### format 36: format %d 3.5
+format %d 3.5
+>>>
+rc=1 expected integer but got "3.5"
+
+### format 37: format %d abc
+format %d abc
+>>>
+rc=1 expected integer but got "abc"
+
+### format 38: format %d
+format %d
+>>>
+rc=1 not enough arguments for all format specifiers
+
+### format 39: format %q 1 [v85]
+format %q 1
+>>>
+rc=1 bad field specifier "q"
+
+### format 40: format "%1$s %s" a b
+format "%1$s %s" a b
+>>>
+rc=1 expected floating-point number but got "a"
+
+### format 41: format %u -1 [v85]
+format %u -1
+>>>
+rc=0 18446744073709551615
+
+### format 42: format %x -1 [v85]
+format %x -1
+>>>
+rc=0 ffffffffffffffff
+
+### format 43: format %ld 9999999999
+format %ld 9999999999
+>>>
+rc=0 9999999999
+
+### format 44: format %hd 70000
+format %hd 70000
+>>>
+rc=0 4464
+
+### format 45: format %.0f 2.5
+format %.0f 2.5
+>>>
+rc=0 2
+
+### format 46: format %.0f 3.5
+format %.0f 3.5
+>>>
+rc=0 4
+
+### format 47: format %.3d 7
+format %.3d 7
+>>>
+rc=0 007
+
+### format 48: format %i 12
+format %i 12
+>>>
+rc=0 12
+
+### format 49: format %5.1f -2.25
+format %5.1f -2.25
+>>>
+rc=0  -2.2
+
+### format 50: format %08.3f -3.14159
+format %08.3f -3.14159
+>>>
+rc=0 -003.142
+
+### format 51: format %s {a b c}
+format %s {a b c}
+>>>
+rc=0 a b c
+
+### format 52: format %c 233
+format %c 233
+>>>
+rc=0 é
+
+### format 53: format %.1f 0.05
+format %.1f 0.05
+>>>
+rc=0 0.1
+
+### format 54: format %.1f 0.15
+format %.1f 0.15
+>>>
+rc=0 0.1
+
+### format 55: format %.1f 0.25
+format %.1f 0.25
+>>>
+rc=0 0.2
+
+### format 56: format %f 1e20
+format %f 1e20
+>>>
+rc=0 100000000000000000000.000000
+
+### format 57: format %g 1e100
+format %g 1e100
+>>>
+rc=0 1e+100
+
+### format 58: format %e 0
+format %e 0
+>>>
+rc=0 0.000000e+00
+
+### format 59: format %g 0
+format %g 0
+>>>
+rc=0 0
+
+### format 60: format %5s%-5s| a b
+format %5s%-5s| a b
+>>>
+rc=0     ab    |
+
+### format 61: format "%-8s|%8s|" ab cd
+format "%-8s|%8s|" ab cd
+>>>
+rc=0 ab      |      cd|
+
+### format 62: format %3c 65
+format %3c 65
+>>>
+rc=0   A
+
+### format 63: format "%s %s" a
+format "%s %s" a
+>>>
+rc=1 not enough arguments for all format specifiers
+
+### format 64: format abc
+format abc
+>>>
+rc=0 abc
+
+### format 65: format %b 5 [v90]
+format %b 5
+>>>
+rc=0 101
+
+### format 66: scan "12 abc 3.5" "%d %s %f"
+scan "12 abc 3.5" "%d %s %f"
+>>>
+rc=0 12 abc 3.5
+
+### format 67: scan "12 abc" "%d %d"
+scan "12 abc" "%d %d"
+>>>
+rc=0 12 {}
+
+### format 68: scan "0x1f" "%x"
+scan "0x1f" "%x"
+>>>
+rc=0 31
+
+### format 69: scan "abc123" "%[a-z]%d"
+scan "abc123" "%[a-z]%d"
+>>>
+rc=1 invalid command name "a-z"
+
+### format 70: scan "  42" "%d%n"
+scan "  42" "%d%n"
+>>>
+rc=0 42 4
+
+### format 71: scan "a" %c
+scan "a" %c
+>>>
+rc=0 97
+
+### format 72: scan "12:34" "%d:%d"
+scan "12:34" "%d:%d"
+>>>
+rc=0 12 34
+
+### format 73: scan "hello world" "%s"
+scan "hello world" "%s"
+>>>
+rc=0 hello
+
+### format 74: scan "3.0e2" "%f"
+scan "3.0e2" "%f"
+>>>
+rc=0 300.0
+
+### format 75: scan "-17" "%d"
+scan "-17" "%d"
+>>>
+rc=0 -17
+
+### format 76: scan "077" "%o"
+scan "077" "%o"
+>>>
+rc=0 63
+
+### format 77: scan "  abc" "%3c"
+scan "  abc" "%3c"
+>>>
+rc=1 field width may not be specified in %c conversion
+
+### format 78: scan "1,2,3" "%d,%d,%d"
+scan "1,2,3" "%d,%d,%d"
+>>>
+rc=0 1 2 3
+
+### format 79: scan "abc" "%d"
+scan "abc" "%d"
+>>>
+rc=0 {}
+
+### format 80: scan "12abc" "%d%s"
+scan "12abc" "%d%s"
+>>>
+rc=0 12 abc
+
+### format 81: scan "x=5" "x=%d"
+scan "x=5" "x=%d"
+>>>
+rc=0 5
+
+### format 82: scan "ab cd" "%2s%s"
+scan "ab cd" "%2s%s"
+>>>
+rc=0 ab cd
+
+### format 83: scan "" "%d"
+scan "" "%d"
+>>>
+rc=0 
+
+### scan with vars
+set n [scan "10 20" "%d %d" a b]; list $n $a $b
+>>>
+rc=0 2 10 20
+
+### scan partial vars
+set n [scan "10 x" "%d %d" a b]; list $n $a [info exists b]
+>>>
+rc=0 1 10 0
+
+### scan eof
+scan "" "%d" a
+>>>
+rc=0 -1

@@ -1,0 +1,9 @@
+page_filename: /out/examples/FlareLED.ps/.input/FlareLED.ps
+page_label: FlareLED
+page_bbox: {-2494 -1168} {784 1584}
+page_size: 8.5 x 11.0 in
+page_scale: 1.0
+page_orientation: 0
+page_encapsulation: full
+page_links: 1
+page_list: 1

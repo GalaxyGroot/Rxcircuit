@@ -1,0 +1,7 @@
+*SPICE (flattened) circuit "top" from XCircuit v3.10 rev 46
+
+M1 Y int3 GND GND nmos
+M2 Y int3 Vdd Vdd pmos
+M3 int3 A GND GND nmos
+M4 int3 A Vdd Vdd pmos
+.end

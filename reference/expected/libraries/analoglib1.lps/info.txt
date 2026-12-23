@@ -1,0 +1,7 @@
+library_list: analoglib::arrowhead analoglib::source analoglib::capacitor analoglib::polarized analoglib::resistor analoglib::inductor analoglib::vsource analoglib::isource analoglib::acsource analoglib::nmos analoglib::pmos analoglib::npn analoglib::pnp
+library_directory: Generic AnalogLib ASICedu {User Library}
+technology_list: analoglib analogAsicedu analoglib2 analoglib3 digital avlsi analog generic
+technology_files: analoglib /out/libraries/analoglib1.lps/.input/analoglib1.lps analogAsicedu /opt/xcircuit/analogAsicedu.lps analoglib2 {(no associated file)} analoglib3 /opt/xcircuit/analoglib3.lps digital /opt/xcircuit/digital.lps avlsi /opt/xcircuit/avlsi.lps analog /opt/xcircuit/analog.lps generic /opt/xcircuit/generic.lps
+technology_name: analoglib
+technology_match: exact
+technology_objects: arrowhead source capacitor polarized resistor inductor vsource isource acsource nmos pmos npn pnp

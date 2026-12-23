@@ -1,0 +1,5 @@
+*SPICE (flattened) circuit "invert" from XCircuit v3.10 rev 46
+
+M1 Out In Vdd Vdd pmos
+M2 Out In GND GND nmos
+.end
