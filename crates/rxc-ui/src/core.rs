@@ -16,6 +16,7 @@ use rxc_script::{InterpEval, Script};
 use rxc_tcl::{Interp, TclError};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -187,7 +188,7 @@ impl Core {
             }
         }));
         let queue: Queue = Rc::new(RefCell::new(Vec::new()));
-        install_window_commands(&mut script.interp, &queue);
+        install_window_commands(&mut script.interp, &queue, script.engine.clone());
         let mut c = Core {
             script,
             queue,
@@ -1214,14 +1215,51 @@ pub fn inches(v: f64) -> String {
     format!("{inch:.3} in")
 }
 
+/// `exportpdf <"Current page"|"All pages"> <file>`: what File > Export > Export PDF runs.
+fn export_pdf_command(engine: Rc<RefCell<Engine>>) -> rxc_tcl::CmdFn {
+    Rc::new(move |it: &mut Interp, a: &[String]| {
+        let (Some(pages), Some(file)) = (a.get(1), a.get(2)) else {
+            return Err(TclError::msg(
+                "wrong # args: should be \"exportpdf pages file\"",
+            ));
+        };
+        let mut path = PathBuf::from(file);
+        if path.extension().is_none() {
+            path.set_extension("pdf");
+        }
+        let Ok(mut e) = engine.try_borrow_mut() else {
+            return Err(TclError::msg("the drawing is busy"));
+        };
+        let mut ev = InterpEval(it);
+        let pages = if pages.starts_with("All") {
+            e.page_list()
+        } else {
+            vec![e.doc.page]
+        };
+        for &p in &pages {
+            rxc_text::bbox::calcbbox_page(&mut e.doc, p, &mut ev);
+        }
+        let pdf = e
+            .atomic("Export PDF", rxc_engine::Undo::Skip, |e| {
+                Ok(rxc_render::pdf_export(&mut e.doc, &mut ev, &pages))
+            })
+            .map_err(TclError::msg)?;
+        std::fs::write(&path, pdf)
+            .map_err(|err| TclError::msg(format!("cannot write {}: {err}", path.display())))?;
+        e.wprintf(format!("PDF written to {}", path.display()));
+        Ok(String::new())
+    })
+}
+
 /// The window commands: Tk procedures of the wrapper that open dialogs or act on the
 /// window, and the view commands (`zoom`, `pan`), which in batch mode only refresh.
-fn install_window_commands(it: &mut Interp, q: &Queue) {
+fn install_window_commands(it: &mut Interp, q: &Queue, engine: Rc<RefCell<Engine>>) {
     let reg = |it: &mut Interp, name: &str, c: UiCmd| {
         let q = q.clone();
         let f: rxc_tcl::CmdFn = Rc::new(move |_i: &mut Interp, _a: &[String]| push(&q, c.clone()));
         it.register(name, f);
     };
+    it.register("exportpdf", export_pdf_command(engine));
     it.register(
         "help",
         Rc::new(|_i: &mut Interp, a: &[String]| {

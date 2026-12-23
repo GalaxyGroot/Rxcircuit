@@ -740,6 +740,11 @@ impl Tools {
             .iter()
             .find(|(w, _)| *w == path)
             .map_or(path, |(_, c)| c.to_string());
+        if path == "File > Export > Export PDF" {
+            return Err(format!(
+                "{path} asks for a file name: use the export_pdf tool."
+            ));
+        }
         if let Some(&(name, script)) = WINDOW_ENTRIES.iter().find(|(n, _)| *n == path) {
             let Some(script) = script else {
                 return Err(format!(

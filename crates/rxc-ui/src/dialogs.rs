@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 /// The wrapper's `xcircuit::prompt...` procedures (and the other dialog procedures)
 /// the window provides.
-pub const PROMPTS: [&str; 33] = [
+pub const PROMPTS: [&str; 34] = [
     "promptloadfile",
     "promptsavepage",
     "promptwriteall",
@@ -48,6 +48,7 @@ pub const PROMPTS: [&str; 33] = [
     "picknewcolor",
     "promptmakesymbol",
     "promptmakeobject",
+    "promptexportpdf",
 ];
 
 /// A choice list added to a dialog (`addtechlist`, `addliblist`): a menu button whose
@@ -82,7 +83,9 @@ pub struct FileDlg {
 impl FileDlg {
     /// Whether the command writes the chosen file.
     pub(crate) fn saves(&self) -> bool {
-        self.cmd.split_whitespace().any(|w| w == "save")
+        self.cmd
+            .split_whitespace()
+            .any(|w| w == "save" || w == "exportpdf")
     }
 }
 
@@ -324,6 +327,25 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             with_choices(d, c)
         }
         "promptsavepage" => file("Save page as", "ps", "xcircuit::page save %v"),
+        "promptexportpdf" => {
+            let mut d = file("Export PDF", "pdf", "exportpdf %p %v");
+            if let Dialog::File(f) = &mut d {
+                let drawing = tcl_list(core, "list [xcircuit::page filename]");
+                let stem = drawing
+                    .first()
+                    .and_then(|n| Path::new(n).file_stem())
+                    .map(|s| s.to_string_lossy().into_owned());
+                f.name = format!("{}.pdf", stem.as_deref().unwrap_or("drawing"));
+            }
+            let pages = Choice {
+                label: "Pages:".into(),
+                key: "%p",
+                options: vec!["Current page".into(), "All pages".into()],
+                value: "Current page".into(),
+                var: None,
+            };
+            with_choices(d, vec![pages])
+        }
         "promptexecscript" => file("Select script to execute", "tcl xcircuitrc", "source %v"),
         "promptloadlibrary" => {
             let d = file(

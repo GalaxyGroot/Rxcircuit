@@ -581,3 +581,33 @@ fn only_saving_dialogs_ask_for_a_name() {
         assert_eq!(f.saves(), saves, "{}", f.cmd);
     }
 }
+
+#[test]
+fn export_pdf_from_the_file_menu() {
+    let mut c = core(None);
+    c.eval(&format!(
+        "xcircuit::page load {{{}}}",
+        example("analog1.ps")
+    ))
+    .unwrap();
+    c.run_menu("File > Export > Export PDF").unwrap();
+    let Some(Dialog::File(f)) = c.dialogs.pop() else {
+        panic!("no file dialog: {:?}", c.dialogs)
+    };
+    assert!(f.saves(), "{}", f.cmd);
+    assert_eq!(f.name, "analog1.pdf");
+    assert_eq!(f.choices[0].options, ["Current page", "All pages"]);
+    let out = std::env::temp_dir().join(format!("rxc-export-{}.pdf", std::process::id()));
+    for pages in ["Current page", "All pages"] {
+        let mut choices = f.choices.clone();
+        choices[0].value = pages.into();
+        let cmd = dialogs::fill_choices(&f.cmd, &out.to_string_lossy(), &choices);
+        c.eval(&cmd).unwrap();
+        assert!(std::fs::read(&out).unwrap().starts_with(b"%PDF"), "{pages}");
+        std::fs::remove_file(&out).unwrap();
+    }
+    // a file that cannot be written is an error
+    let bad = out.join("no").join("x.pdf");
+    let cmd = dialogs::fill_choices(&f.cmd, &bad.to_string_lossy(), &f.choices);
+    assert!(c.eval(&cmd).is_err());
+}

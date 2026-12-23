@@ -429,6 +429,15 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
                     catalog: false,
                 });
             }
+            // an Rxcircuit addition: the window's way to the PDF writer
+            if e.name == "File > Export > Export SVG" {
+                out.push(MenuEntry {
+                    path: "File > Export > Export PDF".into(),
+                    action: Action::Tcl("xcircuit::promptexportpdf".into()),
+                    keys: Vec::new(),
+                    catalog: false,
+                });
+            }
             if e.name == "Text > Font > Add New Font" {
                 out.extend(families.take().unwrap_or_default());
             }
