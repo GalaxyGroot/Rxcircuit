@@ -20,6 +20,8 @@ pub(crate) fn handler(name: &str) -> Option<Handler> {
         "technology" => technology,
         "symbol" | "schematic" => symschem,
         "netlist" => netlist,
+        "renumber" => renumber,
+        "checknumbers" => checknumbers,
         "svg" => svg,
         "config" => config,
         "undo" => undo,
@@ -1508,7 +1510,12 @@ fn netlist(cx: &mut Cx, objv: &[String]) -> Res {
         }
         11 => {
             let forget = objc == 3 && arg(objv, 2) == "-forget";
-            with_ev!(cx, |e, ev| e.netlist_autonumber(forget, ev));
+            if forget {
+                with_ev!(cx, |e, ev| e.netlist_autonumber(true, ev));
+            } else {
+                // in reading order; C takes the order in which the parts were drawn
+                with_ev!(cx, |e, ev| e.number_parts(false, ev)).map_err(Some)?;
+            }
         }
         12 => {
             with_ev!(cx, |e, ev| e.netlist_ratsnest(ev));
@@ -1516,6 +1523,46 @@ fn netlist(cx: &mut Cx, objv: &[String]) -> Res {
         _ => {}
     }
     cx.done(objv, result)
+}
+
+/// Rxcircuit's own commands for component numbers: name, usage, description.
+pub const NUMBER_COMMANDS: [(&str, &str, &str); 2] = [
+    (
+        "renumber",
+        "renumber",
+        "Number all components again from 1, from top to bottom, then left to right, each \
+         letter on its own (M1, M2, R1). Names that are not a number, such as Mbias, stay. \
+         The names in the netlist change too. To number only the parts that still show \
+         \"?\", use netlist autonumber.",
+    ),
+    (
+        "checknumbers",
+        "checknumbers",
+        "List the components without a number (M?) and the numbers used more than once, and \
+         select them in the drawing.",
+    ),
+];
+
+fn renumber(cx: &mut Cx, objv: &[String]) -> Res {
+    if objv.len() != 1 {
+        return err(wrong_args(objv, 1, "(no arguments)"));
+    }
+    let made = with_ev!(cx, |e, ev| e.number_parts(true, ev)).map_err(Some)?;
+    let text = if made.is_empty() {
+        "The components are numbered in order already.".to_string()
+    } else {
+        let list: Vec<String> = made.iter().map(|(a, b)| format!("{a} -> {b}")).collect();
+        format!("Renumbered {}: {}", made.len(), list.join(", "))
+    };
+    cx.done(objv, Some(text))
+}
+
+fn checknumbers(cx: &mut Cx, objv: &[String]) -> Res {
+    if objv.len() != 1 {
+        return err(wrong_args(objv, 1, "(no arguments)"));
+    }
+    let report = with_ev!(cx, |e, ev| e.check_numbers(ev)).map_err(Some)?;
+    cx.done(objv, Some(report.to_string()))
 }
 
 // ------------------------------------------------------------------ svg

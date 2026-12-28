@@ -380,12 +380,28 @@ pub const TCL_CONSOLE_ENTRY: &str = "File > Terminal > Tcl Console";
 /// The shell terminal window's entry.
 pub const SHELL_ENTRY: &str = "File > Terminal > Shell";
 
+/// XCircuit's Options > Help!, shown in the About menu; the old paths still work.
+pub const HELP_ENTRY: &str = "About > Help";
+
+/// The submenu of XCircuit's "Netlist > Auto-number Components" and "Un-number
+/// Components", with Rxcircuit's own entries; the old paths still work.
+const NUMBERS: &str = "Netlist > Component Numbers";
+const NUMBER_ALIASES: [&str; 2] = [
+    "Netlist > Auto-number Components",
+    "Netlist > Un-number Components",
+];
+
 /// The menu path an entry is shown at (an old path of a moved entry maps to the new).
 pub fn canonical_path(path: &str) -> String {
     if path == TCL_CONSOLE_ALIAS {
         TCL_CONSOLE_ENTRY.to_string()
-    } else if path == "Options > Help!" {
-        "Options > Help".to_string()
+    } else if ["Options > Help!", "Options > Help"].contains(&path) {
+        HELP_ENTRY.to_string()
+    } else if let (true, Some(label)) = (
+        NUMBER_ALIASES.contains(&path),
+        path.strip_prefix("Netlist > "),
+    ) {
+        format!("{NUMBERS} > {label}")
     } else if [TOOLBAR_ALIAS, TOOLBAR_OLD_ENTRY, "Options > Show Toolbar"].contains(&path) {
         TOOLBAR_ENTRY.to_string()
     } else if let Some(rest) = path.strip_prefix(UNITS_ALIAS) {
@@ -447,6 +463,19 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
                 keys: e.list("keys").iter().map(|s| s.to_string()).collect(),
                 catalog: true,
             });
+            if e.name == NUMBER_ALIASES[0] {
+                for (label, cmd) in [
+                    ("Renumber Components...", UiCmd::Renumber),
+                    ("Check Component Numbers", UiCmd::InConsole("checknumbers")),
+                ] {
+                    out.push(MenuEntry {
+                        path: format!("{NUMBERS} > {label}"),
+                        action: Action::Ui(cmd),
+                        keys: Vec::new(),
+                        catalog: false,
+                    });
+                }
+            }
             // the shell terminal goes with the Tcl console
             if e.name == TCL_CONSOLE_ALIAS {
                 out.push(MenuEntry {
@@ -528,6 +557,34 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
         keys: Vec::new(),
         catalog: false,
     });
+    let own = [
+        ("Simulate > Run Drawing", UiCmd::InConsole("simulate")),
+        (
+            "Simulate > Run Test Circuit...",
+            UiCmd::Prompt("promptsimulate".into(), Vec::new()),
+        ),
+        ("Simulate > Stop", UiCmd::StopSimulation),
+        ("Simulate > Open Waveforms", UiCmd::InConsole("waves")),
+        ("Simulate > Simulator Settings...", UiCmd::SimulatorSettings),
+        ("About > About Rxcircuit", UiCmd::About),
+        ("About > Command Catalog...", UiCmd::Catalog),
+    ];
+    let tutorials = TUTORIALS.map(|(name, file)| {
+        let path = format!("About > Tutorials > {name}");
+        (path, UiCmd::Tutorial(file))
+    });
+    for (path, cmd) in own
+        .map(|(p, c)| (p.to_string(), c))
+        .into_iter()
+        .chain(tutorials)
+    {
+        out.push(MenuEntry {
+            path,
+            action: Action::Ui(cmd),
+            keys: Vec::new(),
+            catalog: false,
+        });
+    }
     out
 }
 
@@ -557,7 +614,7 @@ pub fn engine_function(path: &str) -> Option<&'static str> {
         "Edit > Rotate/Flip > Rescale" => "Rescale",
         "Text > Make Text" => "Text",
         "Text > Insert > Character" => "Special",
-        "Options > Help" => "Help",
+        HELP_ENTRY => "Help",
         "Options > Snap-to > Snap On/Off" => "Snap To",
         "Options > Grid > Double Snap" => "Double Snap",
         "Options > Grid > Halve Snap" => "Halve Snap",
@@ -669,7 +726,7 @@ pub const TEXT_MARKS: [(&str, u8); 6] = [
 
 /// Menu entries (and submenus) with a dividing line above them, as XCircuit's menus
 /// have (`wrapper.tcl`).
-pub const DIVIDED: [&str; 24] = [
+pub const DIVIDED: [&str; 27] = [
     "File > Read XCircuit File",
     "File > Load Dependencies",
     "File > Library Manager",
@@ -694,6 +751,9 @@ pub const DIVIDED: [&str; 24] = [
     "Window > Library Directory",
     "Window > Page Directory",
     "Netlist > Write SPICE netlist",
+    "Netlist > Component Numbers > Un-number Components",
+    "Simulate > Open Waveforms",
+    "Simulate > Simulator Settings...",
 ];
 
 /// The state of a `TEXT_MARKS` entry for the text cursor's (script, line style).
@@ -711,11 +771,12 @@ pub fn starts_group(previous: &str, path: &str) -> bool {
 
 /// Entries the catalog lists out of XCircuit's menu order: (menu, entry, the entry it
 /// follows; "" puts it last).
-const MOVED: [(&str, &str, &str); 6] = [
+const MOVED: [(&str, &str, &str); 7] = [
     ("File", "Import", "Load Dependencies"),
     ("File", "Export", "Import"),
     ("Text", "Modify Text...", ""),
     ("Text", "Make Text", ""),
+    ("About", "Help", "About Rxcircuit"),
     ("Netlist", "Convert Label To...", "Make Global Pin"),
     (
         "Netlist",
@@ -742,6 +803,21 @@ fn reorder(roots: &mut [Node]) {
     }
 }
 
+/// The menus of the menu bar: XCircuit's, then Rxcircuit's own.
+pub const MENUS: [&str; 8] = [
+    "File", "Edit", "Text", "Options", "Window", "Netlist", "Simulate", "About",
+];
+
+/// The circuits of About > Tutorials: name, script in `runtime/lib/tutorials`.
+pub const TUTORIALS: [(&str, &str); 6] = [
+    ("Inverter", "inverter"),
+    ("NAND Gate", "nand2"),
+    ("NOR Gate", "nor2"),
+    ("Transmission Gate", "tgate"),
+    ("2-to-1 Multiplexer", "mux2"),
+    ("5-Transistor Amplifier", "amp5t"),
+];
+
 /// A menu tree node.
 #[derive(Clone, Debug, Default)]
 pub struct Node {
@@ -753,7 +829,7 @@ pub struct Node {
 
 /// The menu bar: top-level menus in XCircuit's order, each a tree of entries.
 pub fn tree(entries: &[MenuEntry]) -> Vec<Node> {
-    let mut roots: Vec<Node> = ["File", "Edit", "Text", "Options", "Window", "Netlist"]
+    let mut roots: Vec<Node> = MENUS
         .iter()
         .map(|l| Node {
             label: l.to_string(),
@@ -852,10 +928,7 @@ mod tests {
         assert!(e.len() > 110);
         let t = tree(&e);
         let names: Vec<&str> = t.iter().map(|n| n.label.as_str()).collect();
-        assert_eq!(
-            names,
-            ["File", "Edit", "Text", "Options", "Window", "Netlist"]
-        );
+        assert_eq!(names, MENUS);
         // every entry is a leaf exactly once
         fn leaves(n: &Node, out: &mut Vec<usize>) {
             if let Some(i) = n.entry {

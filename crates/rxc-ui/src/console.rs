@@ -210,7 +210,7 @@ impl Console {
     }
 
     /// Add text (one or more lines); more than [`MAX_RESULT_LINES`] lines are cut.
-    fn push(&mut self, k: LineKind, s: &str) {
+    pub(crate) fn push(&mut self, k: LineKind, s: &str) {
         let body = s.strip_suffix('\n').unwrap_or(s);
         let n = body.split('\n').count();
         for l in body.split('\n').take(MAX_RESULT_LINES) {

@@ -19,7 +19,7 @@ use std::rc::Rc;
 
 /// Native stack of the interpreter thread and the part rxc-tcl may use: enough for Tcl's
 /// 1000 nested proc levels in a debug build (see crates/rxc-tcl/README.md).
-const STACK: usize = 256 << 20;
+pub const STACK: usize = 256 << 20;
 const STACK_BUDGET: usize = 200 << 20;
 
 /// What to evaluate.

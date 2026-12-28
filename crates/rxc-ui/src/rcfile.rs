@@ -4,27 +4,16 @@
 //!
 //! It is read from the home folder only: a startup file in the current folder would run
 //! for anyone who opened Rxcircuit among someone else's drawings. Besides ordinary Tcl
-//! it has two commands of its own, `toolbar left|right` and `keybindings <file>`
-//! ([`crate::Core::load_rcfile`]).
+//! it has commands of its own, `toolbar left|right` and `keybindings <file>`
+//! ([`crate::Core::load_rcfile`]), and the line `simulator <path of rsvsim>`
+//! ([`rxc_script::sim`]).
 
 use std::path::{Path, PathBuf};
 
 /// The file's name.
-pub const FILE_NAME: &str = ".rxcircuitrc";
+pub const FILE_NAME: &str = rxc_script::sim::RC_FILE;
 
-/// The user's home folder.
-pub fn home() -> Option<PathBuf> {
-    let var = |n: &str| {
-        std::env::var_os(n)
-            .filter(|v| !v.is_empty())
-            .map(PathBuf::from)
-    };
-    if cfg!(windows) {
-        var("USERPROFILE").or_else(|| var("HOME"))
-    } else {
-        var("HOME")
-    }
-}
+pub use rxc_script::sim::home;
 
 /// Where the startup file is.
 pub fn default_path() -> Option<PathBuf> {
@@ -55,7 +44,11 @@ pub fn template(keys: &str) -> String {
          # keybindings ~/my-keybindings.tcl\n\
          \n\
          # Toolbar side: left or right (Options > Toolbar changes this line)\n\
-         toolbar right\n"
+         toolbar right\n\
+         \n\
+         # rSVsim, which runs the simulations (Simulate > Simulator Settings changes this\n\
+         # line). Without one, the variable RSVSIM and then PATH are used.\n\
+         # simulator /path/to/rsvsim\n"
     )
 }
 
@@ -67,9 +60,30 @@ pub fn with_toolbar(text: &str, left: bool) -> String {
     } else {
         "toolbar right"
     };
+    with_line(text, line, |l| {
+        l.split_whitespace().next() == Some("toolbar")
+    })
+}
+
+/// `text` with its `simulator` line set to `path`; an empty path takes the line away.
+pub fn with_simulator(text: &str, path: &str) -> String {
+    let is = |l: &str| rxc_script::sim::simulator_line(l).is_some();
+    if path.is_empty() {
+        let mut out: String = text
+            .lines()
+            .filter(|l| !is(l))
+            .collect::<Vec<_>>()
+            .join("\n");
+        out.push('\n');
+        return out;
+    }
+    with_line(text, &format!("simulator {path}"), is)
+}
+
+/// `text` with the last line that `is` one of its kind replaced, or `line` added.
+fn with_line(text: &str, line: &str, is: impl Fn(&str) -> bool) -> String {
     let mut lines: Vec<&str> = text.lines().collect();
-    let is_toolbar = |l: &&str| l.split_whitespace().next() == Some("toolbar");
-    match lines.iter().rposition(is_toolbar) {
+    match lines.iter().rposition(|l| is(l)) {
         Some(k) => {
             if let Some(l) = lines.get_mut(k) {
                 *l = line;

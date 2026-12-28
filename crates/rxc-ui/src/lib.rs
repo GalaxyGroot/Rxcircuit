@@ -8,6 +8,7 @@
 //! or Tcl through the shared `rxc-script` interpreter ([`core`]), so everything is
 //! undoable and scriptable; the drawing is the `rxc-render` raster renderer.
 
+pub mod about;
 pub mod app;
 #[cfg(not(target_arch = "wasm32"))]
 mod browse;
@@ -23,9 +24,11 @@ pub mod keys;
 pub mod mcp;
 pub mod menus;
 pub mod native_menu;
+mod numbers;
 pub mod rcfile;
 #[cfg(not(target_arch = "wasm32"))]
 mod register;
+pub mod simulate;
 pub mod state;
 pub mod terminal;
 pub mod view;
@@ -45,6 +48,8 @@ mod tests_menu;
 mod tests_p8;
 #[cfg(test)]
 mod tests_rc;
+#[cfg(test)]
+mod tests_sim;
 
 pub use app::{App, Shot};
 pub use core::Core;

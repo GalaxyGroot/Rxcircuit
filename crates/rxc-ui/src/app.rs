@@ -1411,10 +1411,12 @@ impl eframe::App for App {
     /// Runs before each frame, and without one while the window is hidden.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         crate::mcp::run(ctx, &mut self.core);
+        crate::simulate::run(ctx, &mut self.core);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.core.mcp.stop();
+        self.core.script.sim.stop();
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

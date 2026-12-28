@@ -178,10 +178,7 @@ fn native_plan_mirrors_the_window_menus() {
             Plan::Item(_) => None,
         })
         .collect();
-    assert_eq!(
-        tops,
-        ["File", "Edit", "Text", "Options", "Window", "Netlist"]
-    );
+    assert_eq!(tops, menus::MENUS);
     let leaves = items(&plan);
     assert_eq!(leaves.len(), app.entry_paths().len());
     for i in &leaves {

@@ -80,6 +80,55 @@ pub const COMMANDS: &[Command] = &[
         ],
     },
     Command {
+        name: "number",
+        group: "Schematic",
+        summary: "number the components (M1, M2, R1), or check the numbers",
+        args: "<drawing.ps> [options]",
+        details: "Gives a number to every component that still shows \"?\" and saves the\n\
+                  drawing. Parts are taken from top to bottom, then left to right. With\n\
+                  --renumber all of them start again from 1 (names such as Mbias stay): the\n\
+                  names in the netlist change too. --check changes nothing and fails if a\n\
+                  number is missing or used twice.",
+        options: &[
+            ("--renumber", "number all components again"),
+            (
+                "--check",
+                "only report; exit status 1 if something is wrong",
+            ),
+            ("-o FILE", "save to FILE instead of the drawing itself"),
+            ("--page N", "only this page, from 1 (default: every page)"),
+        ],
+        examples: &[
+            "rxcircuit number amp.ps --check",
+            "rxcircuit number amp.ps --renumber -o amp2.ps",
+        ],
+    },
+    Command {
+        name: "simulate",
+        group: "Simulation",
+        summary: "simulate a schematic with ngspice (through rSVsim)",
+        args: "<drawing.ps> [test.cir] [options]",
+        details: "Writes the drawing's netlist and runs it. Alone, the drawing holds its\n\
+                  sources and analysis as info labels: spice1:, spice2:, ... go before the\n\
+                  devices, spice-1:, spice-2:, ... after (spice-1:.tran 1n 1u). A test circuit\n\
+                  loads the netlist, written beside it, with .include <drawing>.spc.\n\
+                  rSVsim is found by the line `simulator <path>` in .rxcircuitrc, the\n\
+                  variable RSVSIM, or PATH. It runs ngspice, here or in Docker:\n\
+                  see `rsvsim help spice`.",
+        options: &[
+            PAGE,
+            ("--vision", "open the waveforms afterwards"),
+            (
+                "--backend docker",
+                "and the other options of `rsvsim spice`",
+            ),
+        ],
+        examples: &[
+            "rxcircuit simulate inverter.ps --vision",
+            "rxcircuit simulate amp.ps amp_tb.cir --plot \"v(out)\" -o out.png",
+        ],
+    },
+    Command {
         name: "convert",
         group: "Export",
         summary: "export by the output extension (.ps .eps .svg .png .pdf)",
@@ -205,7 +254,8 @@ pub fn overview() -> String {
          Examples:\n\
          \x20 rxcircuit gui amp.ps\n\
          \x20 rxcircuit convert amp.ps amp.pdf\n\
-         \x20 rxcircuit netlist amp.ps spice -\n",
+         \x20 rxcircuit netlist amp.ps spice -\n\
+         \x20 rxcircuit simulate amp.ps --vision\n",
         env!("CARGO_PKG_VERSION")
     );
     let mut group = "";
@@ -219,7 +269,8 @@ pub fn overview() -> String {
     let _ = write!(
         s,
         "\nEnvironment:\n\
-         \x20 XCIRCUIT_LIB_DIR  directory of XCircuit's libraries and fonts\n\n\
+         \x20 XCIRCUIT_LIB_DIR  directory of XCircuit's libraries and fonts\n\
+         \x20 RSVSIM            the rsvsim program (simulate)\n\n\
          Exit status: 0 success, 1 failure, 2 usage error (run, eval: the script's).\n\n\
          Run `rxcircuit help <command>` for a command's arguments and examples.\n\
          More: {WEBSITE}\n"

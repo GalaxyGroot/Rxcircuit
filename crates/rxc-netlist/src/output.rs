@@ -298,7 +298,7 @@ impl Cx<'_> {
         1
     }
 
-    fn call_devname(&self, c: &Call) -> Vec<u8> {
+    pub(crate) fn call_devname(&self, c: &Call) -> Vec<u8> {
         let n = match &c.devname {
             Some(d) => d.clone(),
             None => self.name(c.callobj).into_bytes(),

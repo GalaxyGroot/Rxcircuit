@@ -24,6 +24,7 @@ pub use cursor::text_cursor_line;
 pub use pdf::{pdf_export, pdf_export_all};
 pub use png::{decode_png, decode_png_reduced, encode_png, Image};
 pub use raster::{
-    render_instance_as_placed, render_instance_view, render_page_rgba, view_matrix, RenderOptions,
+    render_editor_view, render_instance_as_placed, render_instance_view, render_page_rgba,
+    view_matrix, PinMarks, RenderOptions,
 };
 pub use svg::svg_export;

@@ -8,8 +8,10 @@ use std::process::ExitCode;
 
 mod convert;
 mod help;
+mod number;
 mod reference;
 mod script;
+mod simulate;
 
 /// Library search directories: $XCIRCUIT_LIB_DIR, then the installed library next to the
 /// executable (`../Resources/lib` in a macOS bundle, `lib` or `../lib` elsewhere), then the
@@ -163,6 +165,8 @@ fn main() -> ExitCode {
             convert::convert(&env, &args[2..], Some(convert::Kind::Png)),
         ),
         Some("netlist") => finish("netlist", convert::netlist(&env, &args[2..])),
+        Some("number") => finish("number", number::number(env, &args[2..])),
+        Some("simulate") => finish("simulate", simulate::simulate(env, &args[2..])),
         Some("run") if args.len() >= 3 => {
             script::run(env, script::Job::File(args[2].clone(), args[3..].to_vec()))
         }

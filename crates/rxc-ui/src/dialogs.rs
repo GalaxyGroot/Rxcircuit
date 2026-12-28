@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 /// The wrapper's `xcircuit::prompt...` procedures (and the other dialog procedures)
 /// the window provides.
-pub const PROMPTS: [&str; 34] = [
+pub const PROMPTS: [&str; 35] = [
     "promptloadfile",
     "promptsavepage",
     "promptwriteall",
@@ -49,6 +49,7 @@ pub const PROMPTS: [&str; 34] = [
     "promptmakesymbol",
     "promptmakeobject",
     "promptexportpdf",
+    "promptsimulate",
 ];
 
 /// A choice list added to a dialog (`addtechlist`, `addliblist`): a menu button whose
@@ -143,6 +144,14 @@ pub enum Dialog {
     File(FileDlg),
     Prompt(PromptDlg),
     Help,
+    /// About Rxcircuit.
+    About,
+    /// The searchable list of menu entries and Tcl commands.
+    Catalog(crate::about::CatalogDlg),
+    /// The names renumbering changes: old, new.
+    Renumber(Vec<(String, String)>),
+    /// Where rSVsim is.
+    Simulator(crate::simulate::SimulatorDlg),
     /// This window's MCP server and how to connect a client to it.
     Mcp,
     /// The key-binding editor.
@@ -385,6 +394,11 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             };
             with_choices(d, vec![pages])
         }
+        "promptsimulate" => file(
+            "Select the test circuit (it includes the drawing's netlist)",
+            "cir sp spice ckt net",
+            "simulate %v",
+        ),
         "promptexecscript" => file("Select script to execute", "tcl xcircuitrc", "source %v"),
         "promptloadlibrary" => {
             let d = file(
@@ -602,25 +616,7 @@ pub fn key_help(core: &mut Core) -> Dialog {
 /// The logo, name and version at the top of the Help window.
 fn help_header(ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
-        let id = egui::Id::unique("rxc-help-logo");
-        let tex = ui
-            .ctx()
-            .data(|d| d.get_temp::<egui::TextureHandle>(id))
-            .or_else(|| {
-                let icon = crate::icon::app_icon()?;
-                let size = [icon.width as usize, icon.height as usize];
-                let image = egui::ColorImage::from_rgba_unmultiplied(size, &icon.rgba);
-                let smooth = egui::TextureOptions {
-                    mipmap_mode: Some(egui::TextureFilter::Linear),
-                    ..egui::TextureOptions::LINEAR
-                };
-                let tex = ui.ctx().load_texture("rxc-logo", image, smooth);
-                ui.ctx().data_mut(|d| d.insert_temp(id, tex.clone()));
-                Some(tex)
-            });
-        if let Some(tex) = tex {
-            ui.add(egui::Image::new(&tex).fit_to_exact_size(egui::Vec2::splat(56.0)));
-        }
+        crate::about::logo(ui, 56.0);
         ui.vertical(|ui| {
             ui.heading("Rxcircuit");
             ui.label(concat!("Version ", env!("CARGO_PKG_VERSION")));
@@ -1096,6 +1092,10 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
             Dialog::File(f) => f.title.clone(),
             Dialog::Prompt(p) => p.title.clone(),
             Dialog::Help => "Help".into(),
+            Dialog::About => "About Rxcircuit".into(),
+            Dialog::Catalog(_) => "Command Catalog".into(),
+            Dialog::Renumber(_) => "Renumber Components".into(),
+            Dialog::Simulator(_) => "Simulator Settings".into(),
             Dialog::Mcp => "Rxcircuit MCP Server".into(),
             Dialog::Keys(_) => "Key Bindings".into(),
             Dialog::Pages => "Page Directory".into(),
@@ -1116,6 +1116,10 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
             Dialog::Pages => [500.0, 540.0],
             Dialog::Library { .. } => [760.0, 580.0],
             Dialog::Help => [460.0, 360.0],
+            Dialog::About => [480.0, 430.0],
+            Dialog::Catalog(_) => [820.0, 600.0],
+            Dialog::Renumber(_) => [460.0, 300.0],
+            Dialog::Simulator(_) => [600.0, 260.0],
             Dialog::Mcp => [600.0, 420.0],
             _ => [420.0, 220.0],
         };
@@ -1133,6 +1137,30 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                     Dialog::Unsaved(u) => unsaved_ui(ui, core, u),
                     Dialog::Special(sp) => special_ui(ui, sp),
                     Dialog::Mcp => crate::mcp::show(ui, core),
+                    Dialog::About => crate::about::about_ui(ui),
+                    Dialog::Renumber(c) => crate::numbers::show(ui, c),
+                    Dialog::Simulator(s) => crate::simulate::show(ui, core, s),
+                    Dialog::Catalog(c) => {
+                        use crate::about::Chosen;
+                        match crate::about::catalog_ui(ui, c) {
+                            Some(Chosen::Menu(path)) => {
+                                then = Some(Box::new(move |c: &mut Core| {
+                                    if let Err(e) = c.run_menu(&path) {
+                                        c.status = e;
+                                    }
+                                }));
+                            }
+                            Some(Chosen::Type(tcl)) => {
+                                then = Some(Box::new(move |c: &mut Core| {
+                                    c.console.cursor = tcl.len();
+                                    c.console.input = tcl;
+                                    c.console.raise();
+                                }));
+                            }
+                            None => {}
+                        }
+                        Outcome::Keep
+                    }
                     Dialog::Help => {
                         help_header(ui);
                         ui.label(HELP);
@@ -1452,6 +1480,11 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
             Outcome::Run(_) | Outcome::RunOverPage(_) => {
                 let r = match outcome {
                     Outcome::RunOverPage(tcl) => core.run_over_page(&tcl),
+                    // these print their results in the console: show it
+                    Outcome::Run(tcl) if tcl.starts_with("simulate ") || tcl == "renumber" => {
+                        core.run_in_console(&tcl);
+                        Ok(String::new())
+                    }
                     Outcome::Run(tcl) => core.eval(&tcl),
                     _ => Ok(String::new()),
                 };

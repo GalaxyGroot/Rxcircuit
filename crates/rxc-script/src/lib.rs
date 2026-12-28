@@ -20,6 +20,11 @@ mod cmds_doc;
 mod cmds_elem;
 mod cmds_misc;
 pub mod probes;
+pub use cmds_doc::NUMBER_COMMANDS;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod process;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod sim;
 
 /// A grid or snap spacing in the page's units (`measurestr`).
 pub fn measure(v: f32, page: &rxc_model::Page) -> String {
@@ -96,7 +101,7 @@ impl ExprEval for InterpEval<'_> {
 pub(crate) type Handler = fn(&mut Cx, &[String]) -> Res;
 
 /// The `xcircuit::` commands (`xc_commands` in xcwrap.c).
-pub const COMMANDS: [&str; 51] = [
+pub const COMMANDS: [&str; 53] = [
     "action",
     "standardaction",
     "start",
@@ -148,6 +153,8 @@ pub const COMMANDS: [&str; 51] = [
     "spice",
     "svg",
     "simple",
+    "renumber",
+    "checknumbers",
 ];
 
 fn handler(name: &str) -> Option<Handler> {
@@ -323,6 +330,9 @@ pub struct Script {
     pub interp: Interp,
     pub engine: Rc<RefCell<Engine>>,
     pub tags: TagTable,
+    /// The simulations (`simulate`, `waves`, ...).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub sim: Rc<sim::Sim>,
 }
 
 impl Script {
@@ -362,10 +372,19 @@ impl Script {
                 let _ = interp.set_var("XCIRCUIT_SRC_DIR", &d);
             }
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let sim = {
+            let sim = Rc::new(sim::Sim::default());
+            *sim.rc.borrow_mut() = sim::home().map(|h| h.join(sim::RC_FILE));
+            sim::install(&mut interp, &sim, &engine);
+            sim
+        };
         Script {
             interp,
             engine,
             tags,
+            #[cfg(not(target_arch = "wasm32"))]
+            sim,
         }
     }
 

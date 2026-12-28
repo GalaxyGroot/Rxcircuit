@@ -38,7 +38,7 @@ pub struct NetElements {
 }
 
 impl Netlister {
-    fn cx<'a>(&'a mut self, doc: &'a mut Doc, ev: &'a mut dyn ExprEval) -> Cx<'a> {
+    pub(crate) fn cx<'a>(&'a mut self, doc: &'a mut Doc, ev: &'a mut dyn ExprEval) -> Cx<'a> {
         Cx { doc, ev, n: self }
     }
 

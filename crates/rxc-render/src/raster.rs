@@ -131,6 +131,7 @@ pub fn render_page_rgba(
             clip: None,
             saved: Vec::new(),
         },
+        marks: None,
     };
     let mut top = pinst;
     r.object(&ctm, &mut top, 0, FOREGROUND, wirewidth, eval);
@@ -165,7 +166,31 @@ pub fn render_instance_view(
     w: u32,
     h: u32,
 ) -> Image {
-    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 0)
+    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 0, None)
+}
+
+/// The "x" the window draws where a pin or info label is attached; exports have none.
+#[derive(Clone, Copy, Debug)]
+pub struct PinMarks {
+    /// Pixels per point of the screen.
+    pub ppp: f32,
+    /// Also mark the pins of the placed objects (`config pinpositions`, C `pinpointon`).
+    pub placed: bool,
+}
+
+/// [`render_instance_view`] with the pins marked.
+#[allow(clippy::too_many_arguments)]
+pub fn render_editor_view(
+    doc: &mut Doc,
+    eval: &mut dyn ExprEval,
+    inst: &Instance,
+    wirewidth: f32,
+    ctm: &Matrix,
+    w: u32,
+    h: u32,
+    marks: PinMarks,
+) -> Image {
+    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 0, Some(marks))
 }
 
 /// [`render_instance_view`] with `inst` drawn as a placed instance (level 1), as library
@@ -180,7 +205,7 @@ pub fn render_instance_as_placed(
     w: u32,
     h: u32,
 ) -> Image {
-    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 1)
+    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 1, None)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -193,6 +218,7 @@ fn render_instance_at_level(
     w: u32,
     h: u32,
     level: usize,
+    marks: Option<PinMarks>,
 ) -> Image {
     let (w, h) = (w.clamp(1, MAX_DIM), h.clamp(1, MAX_DIM));
     let finite = [ctm.a, ctm.b, ctm.c, ctm.d, ctm.e, ctm.f]
@@ -206,6 +232,7 @@ fn render_instance_at_level(
             clip: None,
             saved: Vec::new(),
         },
+        marks,
     };
     if finite && det.abs() > 1e-12 {
         let ww = if wirewidth.is_finite() {
@@ -350,6 +377,7 @@ impl Surface for RasterSurface {
 pub(crate) struct Renderer<'d, S: Surface> {
     pub(crate) doc: &'d mut Doc,
     pub(crate) out: S,
+    pub(crate) marks: Option<PinMarks>,
 }
 
 pub(crate) fn tf(m: &Matrix, x: f32, y: f32) -> P {
@@ -612,6 +640,16 @@ impl<S: Surface> Renderer<'_, S> {
                         };
                         self.string(&lctm, l, curcolor, &ctx, eval);
                     }
+                    if let Some(k) = self.marks.filter(|_| {
+                        // the netlister's temporary labels start without a font
+                        l.pin != 0 && matches!(l.string.first(), Some(StringPart::Font(_)))
+                    }) {
+                        let shown = l.anchor & PINVISIBLE != 0;
+                        let placed = k.placed && (shown || (level == 1 && l.pin != INFO));
+                        if level == 0 || placed {
+                            self.pin_mark(&lctm, l.position, k.ppp, curcolor);
+                        }
+                    }
                 }
                 k => self.element(&lctm, k, curcolor, passwidth, false),
             }
@@ -692,7 +730,24 @@ impl<S: Surface> Renderer<'_, S> {
         }
     }
 
-    /// `UDrawString0` (without the pin "X").
+    /// `UDrawXDown`: an "x", 6 points wide at any zoom.
+    fn pin_mark(&mut self, m: &Matrix, at: Point, ppp: f32, color: i32) {
+        let c = tf(m, f32::from(at.x), f32::from(at.y));
+        let r = 3.0 * ppp;
+        let st = StrokeStyle {
+            width: ppp.max(1.0),
+            cap: Cap::Butt,
+            join: Join::Miter,
+            dash: None,
+        };
+        let rgb = self.rgb(color);
+        for d in [r, -r] {
+            let pts = [P::new(c.x - r, c.y - d), P::new(c.x + r, c.y + d)];
+            self.out.stroke(&pts, false, &st, rgb);
+        }
+    }
+
+    /// `UDrawString0` (the pin's "x" is [`Self::pin_mark`]).
     fn string(
         &mut self,
         ctm: &Matrix,

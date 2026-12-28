@@ -10,6 +10,7 @@
 
 pub mod connect;
 pub mod highlight;
+pub mod numbers;
 pub mod output;
 pub mod query;
 pub mod state;

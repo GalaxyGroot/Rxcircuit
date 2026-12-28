@@ -19,6 +19,7 @@ pub mod import;
 pub mod keys;
 pub mod library;
 pub mod netlist;
+pub mod numbers;
 pub mod pages;
 pub mod params;
 pub mod registry;

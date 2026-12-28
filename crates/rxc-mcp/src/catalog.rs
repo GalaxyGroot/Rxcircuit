@@ -62,9 +62,34 @@ fn words(q: &str) -> Vec<String> {
 }
 
 impl Catalog {
-    /// Parse the embedded catalog.
+    /// The embedded catalog, with Rxcircuit's own commands after XCircuit's.
     pub fn embedded() -> Result<Catalog, String> {
-        Catalog::parse(CATALOG_JSON)
+        let mut c = Catalog::parse(CATALOG_JSON)?;
+        let own = rxc_script::sim::COMMANDS
+            .into_iter()
+            .chain(rxc_script::NUMBER_COMMANDS)
+            .map(|(name, usage, description)| {
+                Json::obj([
+                    ("kind", Json::str("command")),
+                    ("name", Json::str(name)),
+                    ("usage", Json::str(usage)),
+                    ("description", Json::str(description)),
+                    ("run_with", Json::str("eval_tcl")),
+                ])
+            });
+        for json in own {
+            let text = |k: &str| json.get(k).and_then(Json::as_str).unwrap_or_default();
+            c.entries.push(Entry {
+                name: text("name").to_string(),
+                kind: text("kind").to_string(),
+                kind_index: 0,
+                haystack: [text("name"), text("usage"), text("description")]
+                    .join(" ")
+                    .to_lowercase(),
+                json: json.clone(),
+            });
+        }
+        Ok(c)
     }
 
     pub fn parse(text: &str) -> Result<Catalog, String> {
@@ -239,7 +264,10 @@ mod tests {
     #[test]
     fn catalog_contents() {
         let c = Catalog::embedded().unwrap();
-        assert_eq!(c.count("commands"), 50);
+        assert_eq!(
+            c.count("commands"),
+            50 + rxc_script::sim::COMMANDS.len() + rxc_script::NUMBER_COMMANDS.len()
+        );
         assert!(c.count("functions") > 100);
         assert!(c.count("menus") > 80);
         assert_eq!(c.count("procs"), 163);

@@ -163,6 +163,7 @@ impl Core {
             interp: rxc_tcl::Interp::new(),
             engine: self.script.engine.clone(),
             tags: self.script.tags.clone(),
+            sim: self.script.sim.clone(),
         };
         let (session, lent) = Session::lend(std::mem::replace(&mut self.script, empty));
         let mut t = Tools::new(session);

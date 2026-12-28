@@ -12,7 +12,7 @@ use crate::{keyfile, rcfile};
 use rxc_engine::tools::{Preview, Tool, ToolEvent, ToolResult, UiRequest, PRESSTIME_MS};
 use rxc_engine::{Engine, Env, InstRef};
 use rxc_model::{CM, DEC_INCH, SELECTCOLOR};
-use rxc_render::{render_instance_view, view_matrix, Image};
+use rxc_render::{render_editor_view, view_matrix, Image, PinMarks};
 use rxc_script::{InterpEval, Script};
 use rxc_tcl::{Interp, TclError};
 use std::cell::RefCell;
@@ -60,6 +60,19 @@ pub enum UiCmd {
     /// The shell terminal window (File > Terminal > Shell).
     Terminal,
     Help,
+    /// About Rxcircuit.
+    About,
+    /// The searchable list of menu entries and Tcl commands.
+    Catalog,
+    /// Draw this tutorial circuit (`runtime/lib/tutorials`).
+    Tutorial(&'static str),
+    /// Run this command in the console, as if it was typed there.
+    InConsole(&'static str),
+    /// Stop the simulation.
+    StopSimulation,
+    SimulatorSettings,
+    /// Show what renumbering changes, and ask.
+    Renumber,
     KeyHelp,
     LibraryManager,
     PageDirectory,
@@ -188,6 +201,28 @@ impl Core {
                 *c = rxc_model::ColorEntry::from_pixel(0x00cd00);
             }
         }
+        // pins and info labels have their own colors (the C resources `localpincolor`
+        // "Red", `globalpincolor` "Orange2", `infolabelcolor` "SeaGreen", ...), which are
+        // in the color list too
+        use rxc_model::consts::*;
+        for (index, pixel) in [
+            (LOCALPINCOLOR, 0x0000ff),
+            (GLOBALPINCOLOR, 0x009aee),
+            (INFOLABELCOLOR, 0x578b2e),
+            (RATSNESTCOLOR, 0x2b5a8b),
+            (BBOXCOLOR, 0x2fffad),
+            (FIXEDBBOXCOLOR, 0xcbc0ff),
+            (CLIPMASKCOLOR, 0xe6e0b0),
+        ] {
+            if let Some(c) = engine.doc.colors.get_mut(index as usize) {
+                if c.pixel == 0 {
+                    *c = rxc_model::ColorEntry::from_pixel(pixel);
+                }
+            }
+            if index != CLIPMASKCOLOR {
+                engine.doc.add_color_pixel(pixel);
+            }
+        }
         // a window has a size: library pages are laid out in rows (`composelib`)
         engine.window_size = Some((800.0, 600.0));
         // Mac trackpads and mice have no middle button: XCircuit's `-2` bindings
@@ -205,6 +240,10 @@ impl Core {
         let out = Rc::new(RefCell::new(String::new()));
         let queue: Queue = Rc::new(RefCell::new(Vec::new()));
         install_window_commands(&mut script.interp, &queue, script.engine.clone());
+        // simulations run beside the window; only the startup file sets the simulator
+        script.sim.background.set(true);
+        *script.sim.rc.borrow_mut() = None;
+        *script.sim.folder.borrow_mut() = rcfile::home().map(|h| h.join("rxcircuit-sim"));
         let mut c = Core {
             script,
             queue,
@@ -289,6 +328,7 @@ impl Core {
         let Some(path) = self.rcfile.clone() else {
             return;
         };
+        *self.script.sim.rc.borrow_mut() = Some(path.clone());
         let text = match keyfile::read(&path) {
             Ok(Some(t)) => t,
             Ok(None) if create => {
@@ -333,6 +373,10 @@ impl Core {
         );
         let mut errors = Vec::new();
         for (line, cmd) in keyfile::commands(&text) {
+            // a setting, not Tcl (its path has backslashes): read at each run
+            if rxc_script::sim::simulator_line(&cmd).is_some() {
+                continue;
+            }
             if let Err(e) = self.script.interp.eval_global(&cmd) {
                 errors.push(format!("line {line}: {}", e.message().trim_end()));
             }
@@ -482,6 +526,8 @@ impl Core {
             if cmds.is_empty() {
                 break;
             }
+            // the script may have changed the page: its zoom is for the new one
+            self.sync_view(false);
             for c in cmds {
                 self.ui_cmd(c);
             }
@@ -515,6 +561,22 @@ impl Core {
             UiCmd::Console => self.console.raise(),
             UiCmd::Terminal => self.terminal.open = true,
             UiCmd::Help => self.open(Dialog::Help),
+            UiCmd::About => self.open(Dialog::About),
+            UiCmd::Catalog => {
+                let d = crate::about::catalog(self);
+                self.open(Dialog::Catalog(d));
+            }
+            UiCmd::Tutorial(name) => self.tutorial(name),
+            UiCmd::InConsole(cmd) => self.run_in_console(cmd),
+            UiCmd::StopSimulation => self.stop_simulation(),
+            UiCmd::Renumber => match self.number_changes() {
+                Ok(c) => self.open(Dialog::Renumber(c)),
+                Err(e) => self.status = e,
+            },
+            UiCmd::SimulatorSettings => {
+                let d = crate::simulate::settings(self);
+                self.open(Dialog::Simulator(d));
+            }
             UiCmd::McpInfo => self.open(Dialog::Mcp),
             UiCmd::NewWindow => {
                 // tests must not start processes
@@ -1081,7 +1143,11 @@ impl Core {
         let v = self.view;
         let m = view_matrix((v.scale * ppp) as f32, v.x0 as f32, v.y0 as f32, h as f32);
         let mut ev = InterpEval(interp);
-        let img = render_instance_view(&mut e.doc, &mut ev, &inst, ww, &m, w, h);
+        let marks = PinMarks {
+            ppp: ppp as f32,
+            placed: e.settings.pinpointon,
+        };
+        let img = render_editor_view(&mut e.doc, &mut ev, &inst, ww, &m, w, h, marks);
         if let Some(o) = obj.and_then(|o| e.doc.obj_mut(o)) {
             for (i, c) in saved {
                 if let Some(p) = o.parts.get_mut(i) {

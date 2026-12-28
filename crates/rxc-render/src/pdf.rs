@@ -92,6 +92,7 @@ fn render_page(doc: &mut Doc, eval: &mut dyn ExprEval, page: usize) -> Option<Pa
             alphas: Vec::new(),
             depth: 0,
         },
+        marks: None,
     };
     let mut top = pinst;
     r.object(&ctm, &mut top, 0, FOREGROUND, wirewidth, eval);

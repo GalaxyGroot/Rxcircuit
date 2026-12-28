@@ -575,12 +575,12 @@ fn help_and_toolbar_entries_have_their_names_and_keys() {
         .into_iter()
         .map(|e| e.path)
         .collect();
-    for path in ["Options > Help", "Options > Toolbar > Hidden"] {
+    for path in ["About > Help", "Options > Toolbar > Hidden"] {
         assert!(paths.iter().any(|p| p == path), "{path}");
     }
     // no second shortcut on the menu entry itself
     for e in crate::menus::entries() {
-        if e.path == "Options > Help" {
+        if e.path == "About > Help" {
             assert!(e.keys.is_empty(), "{:?}", e.keys);
         }
     }
@@ -588,7 +588,8 @@ fn help_and_toolbar_entries_have_their_names_and_keys() {
     assert_eq!(c.function_keys("Help"), ["?"]);
     // the earlier names still work
     for (old, new) in [
-        ("Options > Help!", "Options > Help"),
+        ("Options > Help!", "About > Help"),
+        ("Options > Help", "About > Help"),
         ("Options > Show Toolbar", "Options > Toolbar > Hidden"),
     ] {
         assert_eq!(crate::menus::canonical_path(old), new);

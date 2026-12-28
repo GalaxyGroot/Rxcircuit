@@ -2,9 +2,10 @@
 //! The `run_command` tool: any `rxcircuit` command line, as its own process (so a long
 //! command does not stop the window), with its output returned.
 
+use rxc_script::process::{hide, kill, own_group};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -61,43 +62,6 @@ fn drain(rx: &mpsc::Receiver<Vec<u8>>, until: Instant) -> String {
     s
 }
 
-/// End a command and what it started.
-fn kill(child: &mut Child) {
-    #[cfg(windows)]
-    let mut c = {
-        let mut c = Command::new("taskkill");
-        c.args(["/T", "/F", "/PID", &child.id().to_string()]);
-        c
-    };
-    #[cfg(not(windows))]
-    let mut c = {
-        // the command leads its own process group
-        let mut c = Command::new("kill");
-        c.args(["-KILL", "--", &format!("-{}", child.id())]);
-        c
-    };
-    hide(&mut c);
-    let _ = c
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    let _ = child.kill();
-    let _ = child.wait();
-}
-
-/// No console window flashes up on Windows.
-fn hide(c: &mut Command) {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        c.creation_flags(CREATE_NO_WINDOW);
-    }
-    #[cfg(not(windows))]
-    let _ = c;
-}
-
 /// Whether `args` open a window that stays: `gui ...`, or a file alone.
 fn opens_window(args: &[String], dir: Option<&Path>) -> bool {
     match args.first().map(String::as_str) {
@@ -148,11 +112,7 @@ pub fn run(
         std::thread::spawn(move || child.wait());
         return Ok(format!("opened an Rxcircuit window (process {pid})"));
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        c.process_group(0);
-    }
+    own_group(&mut c);
     let mut child = c
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

@@ -1214,7 +1214,16 @@ enum MenuAction {
 }
 
 /// Menu names of the Rxcircuit window that are not the catalog's: (window, catalog).
-const RENAMED: [(&str, &str); 5] = [
+const RENAMED: [(&str, &str); 8] = [
+    (
+        "Netlist > Component Numbers > Auto-number Components",
+        "Netlist > Auto-number Components",
+    ),
+    (
+        "Netlist > Component Numbers > Un-number Components",
+        "Netlist > Un-number Components",
+    ),
+    ("About > Help", "Options > Help"),
     ("Options > Help!", "Options > Help"),
     ("Options > Show Toolbar", "Options > Disable Toolbar"),
     ("Options > Show/Hide Toolbar", "Options > Disable Toolbar"),
@@ -1227,7 +1236,15 @@ const RENAMED: [(&str, &str); 5] = [
 
 /// Entries of the Rxcircuit window that the catalog does not list, with the script each
 /// runs; `None` for those that only act on a window.
-const WINDOW_ENTRIES: [(&str, Option<&str>); 14] = [
+const WINDOW_ENTRIES: [(&str, Option<&str>); 29] = [
+    (
+        "Netlist > Component Numbers > Renumber Components...",
+        Some("renumber"),
+    ),
+    (
+        "Netlist > Component Numbers > Check Component Numbers",
+        Some("checknumbers"),
+    ),
     (
         "Options > Grid > Grid On/Off",
         Some("if {[xcircuit::config grid]} {xcircuit::config grid off} else {xcircuit::config grid on}"),
@@ -1271,6 +1288,37 @@ const WINDOW_ENTRIES: [(&str, Option<&str>); 14] = [
     (
         "Netlist > Unhighlight Connectivity",
         Some("xcircuit::netlist unhighlight"),
+    ),
+    ("Simulate > Run Drawing", Some("simulate")),
+    ("Simulate > Run Test Circuit...", None),
+    ("Simulate > Stop", None),
+    ("Simulate > Open Waveforms", Some("waves")),
+    ("Simulate > Simulator Settings...", None),
+    ("About > About Rxcircuit", None),
+    ("About > Command Catalog...", None),
+    (
+        "About > Tutorials > Inverter",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials inverter.tcl]"),
+    ),
+    (
+        "About > Tutorials > NAND Gate",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials nand2.tcl]"),
+    ),
+    (
+        "About > Tutorials > NOR Gate",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials nor2.tcl]"),
+    ),
+    (
+        "About > Tutorials > Transmission Gate",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials tgate.tcl]"),
+    ),
+    (
+        "About > Tutorials > 2-to-1 Multiplexer",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials mux2.tcl]"),
+    ),
+    (
+        "About > Tutorials > 5-Transistor Amplifier",
+        Some("source [file join $::XCIRCUIT_LIB_DIR tutorials amp5t.tcl]"),
     ),
 ];
 

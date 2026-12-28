@@ -848,10 +848,7 @@ mod tests {
                 Plan::Item(_) => None,
             })
             .collect();
-        assert_eq!(
-            names,
-            ["File", "Edit", "Text", "Options", "Window", "Netlist"]
-        );
+        assert_eq!(names, crate::menus::MENUS);
         // every entry appears once, in the entries' paths
         let leaves = items(&p);
         assert_eq!(leaves.len(), e.len());

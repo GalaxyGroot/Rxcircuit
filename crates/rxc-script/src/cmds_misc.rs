@@ -466,7 +466,7 @@ fn spice(_cx: &mut Cx, objv: &[String]) -> Res {
     )
     .map_err(Some)?;
     match idx {
-        0 => err("unable to run ngspice"),
+        0 => err("unable to run ngspice: use simulate, which runs it through rSVsim"),
         4 | 8 => err("Spice process busy or nonexistant"),
         5 => ok("init"),
         _ => ok(""),

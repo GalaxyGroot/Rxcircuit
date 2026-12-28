@@ -12,7 +12,7 @@ use std::path::Path;
 mod common;
 use common::{bin, code, normalize, root, run, scratch};
 
-const COMMANDS: [&str; 14] = [
+const COMMANDS: [&str; 16] = [
     "info",
     "save",
     "convert",
@@ -20,6 +20,8 @@ const COMMANDS: [&str; 14] = [
     "png",
     "pdf",
     "netlist",
+    "number",
+    "simulate",
     "run",
     "eval",
     "mcp",
