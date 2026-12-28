@@ -14,14 +14,16 @@ fn config_path() -> Option<PathBuf> {
     Some(PathBuf::from(dir).join(".claude.json"))
 }
 
-/// The command of a `rxcircuit` server entry, if it runs `<some>/rxcircuit mcp`.
-fn old_command<'a>(servers: Option<&'a Json>, cli: &str) -> Option<&'a str> {
-    let entry = servers?.get("rxcircuit")?;
+/// The command of server entry `name`, if it runs `<some>/rxcircuit mcp` (or
+/// `mcp --attach`).
+fn old_command<'a>(servers: Option<&'a Json>, name: &str, cli: &str) -> Option<&'a str> {
+    let entry = servers?.get(name)?;
     let command = entry.get("command")?.as_str()?;
-    let name = command.rsplit(['/', '\\']).next()?;
-    let ours = matches!(name, "rxcircuit" | "rxcircuit.exe" | "rxcircuit-bin");
+    let program = command.rsplit(['/', '\\']).next()?;
+    let ours = matches!(program, "rxcircuit" | "rxcircuit.exe" | "rxcircuit-bin");
     let args = entry.get("args")?.as_array()?;
-    let serves = args.len() == 1 && args.first().and_then(Json::as_str) == Some("mcp");
+    let args: Vec<_> = args.iter().map(|a| a.as_str().unwrap_or("")).collect();
+    let serves = matches!(args[..], ["mcp"] | ["mcp", "--attach", ..]);
     (ours && serves && command != cli).then_some(command)
 }
 
@@ -34,8 +36,10 @@ fn repointed(config: &str, cli: &str) -> Option<String> {
     let new = Json::str(cli).to_json();
     let mut text = config.to_string();
     for scope in entries {
-        if let Some(old) = old_command(scope.get("mcpServers"), cli) {
-            text = text.replace(&Json::str(old).to_json(), &new);
+        for name in ["rxcircuit", "rxcircuit-window"] {
+            if let Some(old) = old_command(scope.get("mcpServers"), name, cli) {
+                text = text.replace(&Json::str(old).to_json(), &new);
+            }
         }
     }
     (text != config).then_some(text)
@@ -83,6 +87,7 @@ mod tests {
   "token": "keep \u00e9",
   "mcpServers": {
     "rxcircuit": {"type": "stdio", "command": "C:\\old\\rxcircuit.exe", "args": ["mcp"], "env": {"A": "1"}},
+    "rxcircuit-window": {"command": "/older/rxcircuit", "args": ["mcp", "--attach"]},
     "other": {"command": "C:\\old\\other.exe", "args": ["mcp"]}
   },
   "projects": {"p": {"mcpServers": {"rxcircuit": {"command": "/older/rxcircuit", "args": ["mcp"]}}}}

@@ -143,7 +143,7 @@ pub enum Dialog {
     File(FileDlg),
     Prompt(PromptDlg),
     Help,
-    /// How to connect Claude Code to Rxcircuit's MCP server.
+    /// This window's MCP server and how to connect a client to it.
     Mcp,
     /// The key-binding editor.
     Keys(crate::keyedit::KeysDlg),
@@ -676,7 +676,7 @@ fn list_dir(d: &FileDlg) -> (Vec<String>, Vec<String>) {
 type Then = Box<dyn FnOnce(&mut Core)>;
 
 /// What a dialog asks for after it is drawn.
-enum Outcome {
+pub(crate) enum Outcome {
     Keep,
     Close,
     Run(String),
@@ -1116,7 +1116,7 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
             Dialog::Pages => [500.0, 540.0],
             Dialog::Library { .. } => [760.0, 580.0],
             Dialog::Help => [460.0, 360.0],
-            Dialog::Mcp => [560.0, 300.0],
+            Dialog::Mcp => [600.0, 420.0],
             _ => [420.0, 220.0],
         };
         let _ = k;
@@ -1132,38 +1132,7 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                     Dialog::Prompt(p) => prompt_ui(ui, core, p),
                     Dialog::Unsaved(u) => unsaved_ui(ui, core, u),
                     Dialog::Special(sp) => special_ui(ui, sp),
-                    Dialog::Mcp => {
-                        let exe = std::env::current_exe()
-                            .map(|p| p.display().to_string())
-                            .unwrap_or_else(|_| "rxcircuit".into());
-                        let cmd = format!("claude mcp add rxcircuit --scope user -- \"{exe}\" mcp");
-                        ui.label(
-                            "Rxcircuit is an MCP server for Claude Code (and other MCP clients): \
-                             `rxcircuit mcp` talks MCP on stdin/stdout and drives its own \
-                             Rxcircuit session (open, edit, render, netlist, Tcl). XCircuit's \
-                             socket into a running window is not needed.",
-                        );
-                        ui.add_space(6.0);
-                        ui.strong(
-                            "Register it with Claude Code once (Rxcircuit keeps the path up to date):",
-                        );
-                        ui.add(
-                            egui::TextEdit::multiline(&mut cmd.as_str())
-                                .desired_rows(2)
-                                .desired_width(f32::INFINITY)
-                                .font(egui::TextStyle::Monospace),
-                        );
-                        let mut o = Outcome::Keep;
-                        ui.horizontal(|ui| {
-                            if ui.button("Copy command").clicked() {
-                                ui.ctx().copy_text(cmd.clone());
-                            }
-                            if ui.button("Close").clicked() {
-                                o = Outcome::Close;
-                            }
-                        });
-                        o
-                    }
+                    Dialog::Mcp => crate::mcp::show(ui, core),
                     Dialog::Help => {
                         help_header(ui);
                         ui.label(HELP);

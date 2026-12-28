@@ -336,7 +336,8 @@ fn tools_list_schemas() {
             "undo",
             "redo",
             "render",
-            "export_pdf"
+            "export_pdf",
+            "run_command",
         ]
     );
     for x in tools {

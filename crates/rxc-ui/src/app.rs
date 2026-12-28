@@ -1408,6 +1408,15 @@ pub fn save_color_image(img: &egui::ColorImage, path: &std::path::Path) -> Resul
 }
 
 impl eframe::App for App {
+    /// Runs before each frame, and without one while the window is hidden.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        crate::mcp::run(ctx, &mut self.core);
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.core.mcp.stop();
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.frame_ui(ui);
     }

@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: MIT
 //! The MCP tools: the 14 tools of `xc_mcp/xcircuit_mcp.py` (same names, arguments and
 //! replies where they apply) on the in-process session, plus `render` (a page as a PNG
-//! image for the model) and `export_pdf`.
+//! image for the model), `export_pdf` and `run_command` (any `rxcircuit` command line). In a
+//! window the session works on the window's script ([`Session::lend`]); the window itself
+//! runs the menus ([`menu_for_window`]) and takes the [`WINDOW_IMAGE`].
 
 use crate::base64;
 use crate::catalog::{summary_line, Catalog, KINDS};
+use crate::command;
 use crate::json::Json;
 use crate::session::{Evaluated, Session};
 use rxc_engine::keys;
 use std::path::Path;
+use std::time::Duration;
 
 /// Server name reported by `initialize`.
 pub const SERVER_NAME: &str = "rxcircuit";
@@ -24,6 +28,10 @@ pub const MAX_RENDER_DIM: i64 = 4096;
 pub const DPI_RANGE: (f64, f64) = (10.0, 600.0);
 /// Longest string argument accepted (scripts included), in bytes.
 pub const MAX_ARG_BYTES: usize = 4 * 1024 * 1024;
+
+/// The tool that runs a command line, and (in a window only) the one that takes a picture.
+pub const RUN_COMMAND: &str = "run_command";
+pub const WINDOW_IMAGE: &str = "window_image";
 
 /// One item of a tool result's `content` array.
 #[derive(Clone, Debug, PartialEq)]
@@ -49,7 +57,7 @@ impl Content {
     }
 }
 
-type ToolResult = Result<Vec<Content>, String>;
+pub type ToolResult = Result<Vec<Content>, String>;
 
 fn text(s: impl Into<String>) -> ToolResult {
     Ok(vec![Content::Text(s.into())])
@@ -141,6 +149,17 @@ instance (make <object> {x y}), polygon, label, arc, spline, path, select, desel
 copy, move {dx dy}, rotate, flip, parameter, color, border, fill, zoom, pan, netlist, svg,
 undo, redo, refresh, config. There is no window: commands that need the pointer or a dialog
 report an error. exit, xcircuit::quit and reading stdin are disabled; exec and sockets are off.";
+
+const EVAL_IN_WINDOW: &str =
+    "Run a Tcl script in the open Rxcircuit window and return its result and printed output.
+The script runs in the window's own interpreter (rxc-tcl, pure Rust) on the drawing the user
+sees; every change shows at once and can be undone with xcircuit::undo (or the undo tool).
+Multi-line scripts are fine. Useful xcircuit:: commands: page (load, save, make, reset,
+filename, goto), library, instance (make <object> {x y}), polygon, label, arc, spline, path,
+select, deselect, delete, copy, move {dx dy}, rotate, flip, parameter, color, border, fill,
+zoom (in, out, view, factor), pan, netlist, svg, undo, redo, refresh, config. prompt... commands
+open a dialog for the user. exit, xcircuit::quit and reading stdin are disabled; exec and
+sockets are off.";
 
 /// All tools, in `tools/list` order.
 pub fn tool_defs() -> Vec<ToolDef> {
@@ -287,7 +306,137 @@ pub fn tool_defs() -> Vec<ToolDef> {
             vec!["path"],
             true,
         ),
+        t(
+            RUN_COMMAND,
+            "Run an rxcircuit command line as its own process and return its output: info, save, netlist, convert, svg, png, pdf, run (a Tcl script file), eval, gui (opens a window), reference, help, version. Start with args [\"help\"] or [\"help\", \"netlist\"]. It works on files, not on the open document: save_file first to see your changes in it.",
+            vec![
+                ("args", Json::obj([
+                    ("type", Json::str("array")),
+                    ("items", Json::obj([("type", Json::str("string"))])),
+                    ("description", Json::str("the words after `rxcircuit`, e.g. [\"netlist\", \"amp.ps\", \"spice\", \"-\"]")),
+                ])),
+                ("dir", prop("string", "folder to run in, an absolute path (optional; default: the server's)")),
+                ("timeout", int_prop("seconds it may take (optional; default 120)", 1, command::TIMEOUT.1)),
+            ],
+            vec!["args"],
+            false,
+        ),
     ]
+}
+
+/// The tools of an open window: those above, on the drawing the user sees, and a picture
+/// of the window.
+pub fn window_defs() -> Vec<ToolDef> {
+    let mut v = tool_defs();
+    for d in &mut v {
+        if d.name == "open_file" {
+            d.props.push((
+                "replace",
+                prop(
+                    "boolean",
+                    "open it although the current page has unsaved changes, which are lost (default false)",
+                ),
+            ));
+        }
+        let new = match d.name {
+            "list_servers" => "The Rxcircuit window this server is in.",
+            "xcircuit_status" => {
+                "Check the Rxcircuit window and report the current page and its file name."
+            }
+            "eval_tcl" => EVAL_IN_WINDOW,
+            "run_function" => {
+                "Run a key-binding function by name, as if its key were pressed (xcircuit::action). Functions act on the selection; one that needs the pointer starts at its last position. Find names with search_functions."
+            }
+            "run_menu" => {
+                "Invoke a menu entry of the window by its path, e.g. 'Edit > Rotate/Flip > Flip Horizontal'. Entries that open a dialog are refused unless allow_dialog is true: the dialog then opens for the user to answer. Quit and Close Window are refused."
+            }
+            "list_live" => {
+                "What the Rxcircuit window has now: all xcircuit:: commands, all key-binding functions with their current keys (including the user's own), or all menu entries."
+            }
+            _ => continue,
+        };
+        d.description = new.to_string();
+    }
+    v.push(ToolDef {
+        name: WINDOW_IMAGE,
+        description: "A picture (PNG) of the whole Rxcircuit window as the user sees it: menus, toolbar, the visible part of the drawing, status line. Dialogs and the console are windows of their own and are not in it. Use render for a whole page.".into(),
+        props: vec![],
+        required: vec![],
+        server_id: false,
+    });
+    v
+}
+
+/// The `run_command` tool. `cancelled` is asked while the command runs.
+pub fn run_command(a: &Args, cancelled: &dyn Fn() -> bool) -> ToolResult {
+    let mut args = Vec::new();
+    for w in a.get("args").and_then(Json::as_array).unwrap_or_default() {
+        match w.as_str() {
+            Some(s) if s.len() <= MAX_ARG_BYTES && !s.contains('\0') => args.push(s.to_string()),
+            _ => return Err("'args' must be an array of strings".into()),
+        }
+    }
+    if args.is_empty() {
+        return Err("'args' must be a list of words, e.g. [\"help\"]".into());
+    }
+    let dir = a.opt_str("dir")?.filter(|d| !d.is_empty()).map(Path::new);
+    if dir.is_some_and(|d| !d.is_absolute()) {
+        return Err("'dir' must be an absolute path".into());
+    }
+    let seconds = a
+        .opt_int("timeout", 1, command::TIMEOUT.1)?
+        .unwrap_or(command::TIMEOUT.0);
+    let program = command::program().ok_or("cannot find the rxcircuit program")?;
+    let limit = Duration::from_secs(seconds.unsigned_abs());
+    text(command::run(&program, &args, dir, limit, cancelled)?)
+}
+
+/// `run_menu` in a window: the menu path to run there, or why it is refused.
+pub fn menu_for_window(args: &Json) -> Result<String, String> {
+    let defs = tool_defs();
+    let def = defs
+        .iter()
+        .find(|d| d.name == "run_menu")
+        .ok_or("no run_menu tool")?;
+    let a = Args::check(def, args)?;
+    let path = menu_path(a.str("path")?);
+    let cat = Catalog::embedded()?;
+    let known = renamed(&path);
+    let entry = cat.find(&known, Some(2));
+    let tcl = entry.and_then(|e| e.field("tcl")).unwrap_or("");
+    let name = entry.map_or(path.as_str(), |e| e.name.as_str());
+    let last = name.rsplit(" > ").next().unwrap_or("").to_lowercase();
+    if menu_refused(tcl) || matches!(last.as_str(), "quit" | "exit" | "close window") {
+        return Err(format!(
+            "{name} would close Rxcircuit or a window: refused for remote clients"
+        ));
+    }
+    let dialog = entry.is_some_and(|e| e.flag("opens_dialog"))
+        || path.ends_with("...")
+        || DIALOG_TOOLBAR.iter().any(|(p, _)| *p == name);
+    if dialog && a.opt_bool("allow_dialog")? != Some(true) {
+        return Err(format!(
+            "{name} opens a dialog that waits for the user. Use eval_tcl with the underlying commands instead (describe_function shows them), or call run_menu with allow_dialog=true to open the dialog for the user."
+        ));
+    }
+    Ok(entry.map_or(path.clone(), |e| e.name.clone()))
+}
+
+/// A menu path with its separators as in the catalog.
+fn menu_path(raw: &str) -> String {
+    raw.split('>')
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join(" > ")
+}
+
+/// The catalog's name of a menu entry the window calls something else.
+fn renamed(path: &str) -> String {
+    RENAMED
+        .iter()
+        .find(|(w, _)| *w == path)
+        .map_or(path, |(_, c)| c)
+        .to_string()
 }
 
 // ------------------------------------------------------------------ arguments
@@ -492,6 +641,7 @@ impl Tools {
             "redo" => self.undo_redo(false),
             "render" => self.render(&a),
             "export_pdf" => self.export_pdf(&a),
+            RUN_COMMAND => run_command(&a, &|| false),
             _ => Err(format!("tool {name} is not implemented")),
         })
     }
@@ -521,8 +671,13 @@ impl Tools {
 
     fn list_servers(&mut self) -> ToolResult {
         let summary = self.page_summary();
+        let what = if self.session.window {
+            "the open window"
+        } else {
+            "in-process (this MCP server)"
+        };
         text(format!(
-            "Rxcircuit sessions:\n- {}: in-process (this MCP server), pid {}, reachable; {summary}",
+            "Rxcircuit sessions:\n- {}: {what}, pid {}, reachable; {summary}",
             session_id(),
             std::process::id()
         ))
@@ -535,8 +690,13 @@ impl Tools {
             .with_engine(|e, _| e.history_len())
             .unwrap_or((0, 0));
         text(format!(
-            "connected to {} (in-process Rxcircuit {}): {summary}; {u} undo step(s), {r} redo step(s)",
+            "connected to {} ({} Rxcircuit {}): {summary}; {u} undo step(s), {r} redo step(s)",
             session_id(),
+            if self.session.window {
+                "the open window of"
+            } else {
+                "in-process"
+            },
             rxc_model::PROG_VERSION
         ))
     }
@@ -729,17 +889,10 @@ impl Tools {
 
     fn run_menu(&mut self, a: &Args) -> ToolResult {
         let raw = a.str("path")?;
-        let path = raw
-            .split('>')
-            .map(str::trim)
-            .collect::<Vec<_>>()
-            .join(" > ");
+        let path = menu_path(raw);
         let allow_dialog = a.opt_bool("allow_dialog")?.unwrap_or(false);
         let cat = self.catalog()?;
-        let path = RENAMED
-            .iter()
-            .find(|(w, _)| *w == path)
-            .map_or(path, |(_, c)| c.to_string());
+        let path = renamed(&path);
         if path == "File > Export > Export PDF" {
             return Err(format!(
                 "{path} asks for a file name: use the export_pdf tool."
@@ -841,6 +994,8 @@ impl Tools {
                             || DIALOG_TOOLBAR.iter().any(|(p, _)| *p == e.name)
                         {
                             " (opens a dialog)"
+                        } else if self.session.window {
+                            ""
                         } else if matches!(menu_action(&e.name, tcl), MenuAction::NeedsWindow(_)) {
                             " (needs a window)"
                         } else {
@@ -850,6 +1005,7 @@ impl Tools {
                     })
                     .chain(WINDOW_ENTRIES.iter().map(|(n, script)| match script {
                         Some(_) => n.to_string(),
+                        None if self.session.window => n.to_string(),
                         None => format!("{n} (needs a window)"),
                     }))
                     .collect()

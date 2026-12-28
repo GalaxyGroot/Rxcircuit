@@ -15,7 +15,7 @@ Tcl/Tk or XQuartz.
 - **Familiar interface:** XCircuit's menus, toolbar and key bindings, plus a Tcl console and
   a shell window.
 - **Automation:** a command-line tool and an [MCP server](crates/rxc-mcp/README.md) for
-  Claude Code and other MCP clients.
+  Claude Code and other MCP clients, which can also work in the window you have open.
 
 Rxcircuit is in early development (0.1.x). Its output is tested against reference files
 produced by the original C program.

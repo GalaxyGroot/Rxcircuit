@@ -402,3 +402,64 @@ fn eval_prints_result() {
     assert_eq!(code(&o), 1);
     assert!(String::from_utf8_lossy(&o.stderr).contains("invalid command name \"nosuchcommand\""));
 }
+
+/// Send `lines` to `rxcircuit mcp` and return its replies.
+fn mcp(lines: &[String]) -> Vec<String> {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut p = bin()
+        .arg("mcp")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut i = p.stdin.take().unwrap();
+    for l in lines {
+        writeln!(i, "{l}").unwrap();
+    }
+    drop(i);
+    let o = p.wait_with_output().unwrap();
+    text(&o.stdout).lines().map(str::to_string).collect()
+}
+
+/// `run_command` runs every command of the program, except this server.
+#[test]
+fn mcp_runs_command_lines() {
+    let d = scratch("mcp-run");
+    let ps = plain_path(&root().join("reference/corpus/examples/analog1.ps"));
+    let dir = d.display().to_string().replace('\\', "\\\\");
+    let call = |args: &str, more: &str| {
+        format!(
+            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"run_command","arguments":{{"args":{args},"dir":"{dir}"{more}}}}}}}"#
+        )
+    };
+    let r = mcp(&[
+        call(r#"["help"]"#, ""),
+        call(&format!(r#"["convert","{ps}","out.svg"]"#), ""),
+        call(&format!(r#"["info","{ps}"]"#), ""),
+        call(r#"["info","missing.ps"]"#, ""),
+        call(r#"["mcp"]"#, ""),
+        call(r#"["eval","after 9000"]"#, r#","timeout":1"#),
+        call(r#"["eval","expr {6*7}"]"#, ""),
+    ]);
+    assert_eq!(r.len(), 7, "{r:?}");
+    let ok = |i: usize| r[i].contains(r#""isError":false"#);
+    assert!(ok(0), "{}", r[0]);
+    for c in COMMANDS {
+        assert!(r[0].contains(c), "help lacks {c}");
+    }
+    assert!(ok(1) && d.join("out.svg").is_file(), "{}", r[1]);
+    assert!(ok(2), "{}", r[2]);
+    assert!(!ok(3) && r[3].contains("exit status 1"), "{}", r[3]);
+    assert!(!ok(4) && r[4].contains("this server"), "{}", r[4]);
+    assert!(!ok(5) && r[5].contains("timeout"), "{}", r[5]);
+    assert!(ok(6) && r[6].contains("42"), "{}", r[6]);
+}
+
+/// A path for a JSON string.
+fn plain_path(p: &Path) -> String {
+    common::plain(p.canonicalize().unwrap())
+        .display()
+        .to_string()
+        .replace('\\', "\\\\")
+}

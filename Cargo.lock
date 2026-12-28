@@ -2603,7 +2603,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "rxc-cli"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-engine",
  "rxc-format",
@@ -2619,7 +2619,7 @@ dependencies = [
 
 [[package]]
 name = "rxc-engine"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-format",
  "rxc-geom",
@@ -2631,7 +2631,7 @@ dependencies = [
 
 [[package]]
 name = "rxc-format"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-geom",
  "rxc-model",
@@ -2641,11 +2641,11 @@ dependencies = [
 
 [[package]]
 name = "rxc-geom"
-version = "0.1.6"
+version = "0.1.7"
 
 [[package]]
 name = "rxc-mcp"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-engine",
  "rxc-model",
@@ -2657,14 +2657,14 @@ dependencies = [
 
 [[package]]
 name = "rxc-model"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-geom",
 ]
 
 [[package]]
 name = "rxc-netlist"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-format",
  "rxc-geom",
@@ -2674,7 +2674,7 @@ dependencies = [
 
 [[package]]
 name = "rxc-render"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "pdf-writer",
  "rxc-format",
@@ -2685,7 +2685,7 @@ dependencies = [
 
 [[package]]
 name = "rxc-script"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-engine",
  "rxc-format",
@@ -2697,11 +2697,11 @@ dependencies = [
 
 [[package]]
 name = "rxc-tcl"
-version = "0.1.6"
+version = "0.1.7"
 
 [[package]]
 name = "rxc-text"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "rxc-geom",
  "rxc-model",
@@ -2709,7 +2709,7 @@ dependencies = [
 
 [[package]]
 name = "rxc-ui"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "alacritty_terminal",
  "eframe",
@@ -3960,7 +3960,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.6"
+version = "0.1.7"
 
 [[package]]
 name = "yoke"

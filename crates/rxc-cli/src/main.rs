@@ -178,6 +178,16 @@ fn main() -> ExitCode {
                 }
             }
         }
+        // the same, for the drawing of an open window
+        Some("mcp") if args.get(2).map(String::as_str) == Some("--attach") && args.len() <= 4 => {
+            match rxc_ui::mcp::attach(args.get(3).map(String::as_str)) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("rxcircuit mcp --attach: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         Some("gui") => gui(env, &args[2..]),
         Some(f) if args.len() == 2 && std::path::Path::new(f).is_file() => gui(env, &args[1..]),
         Some("help" | "--help" | "-h") => match args.get(2..).unwrap_or_default() {
@@ -202,7 +212,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// `gui [file] [--screenshot out.png] [--size WxH] [--eval tcl]`
+/// `gui [file] [--screenshot out.png] [--size WxH] [--eval tcl] [--mcp-serve [port]]`
 fn gui(env: rxc_format::Env, args: &[String]) -> ExitCode {
     let mut opts = rxc_ui::Options::default();
     let mut i = 0;
@@ -222,6 +232,20 @@ fn gui(env: rxc_format::Env, args: &[String]) -> ExitCode {
                 }
                 None => return misused("gui"),
             },
+            "--mcp-serve" => {
+                // a number after it is the port, anything else the next argument
+                let port = args
+                    .get(i + 1)
+                    .filter(|a| !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()));
+                opts.mcp_serve = match port.map(|p| p.parse()) {
+                    None => Some(0),
+                    Some(Ok(p)) => {
+                        i += 1;
+                        Some(p)
+                    }
+                    Some(Err(_)) => return misused("gui"),
+                };
+            }
             "--size" => {
                 let size = args.get(i + 1).and_then(|s| {
                     let (w, h) = s.split_once('x')?;

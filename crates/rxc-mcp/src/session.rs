@@ -65,7 +65,24 @@ pub struct Evaluated {
 pub struct Session {
     pub script: Script,
     out: Rc<RefCell<OutBuf>>,
+    /// The script is an open window's ([`Session::lend`]).
+    pub window: bool,
+    /// Everything printed so far, for the window's console.
+    shown: String,
 }
+
+/// What [`Session::give_back`] puts back: the commands the guards replaced.
+pub struct Lent(Vec<(&'static str, rxc_tcl::CmdFn)>);
+
+/// The commands that would end the server (or close the window).
+const EXITS: [&str; 6] = [
+    "exit",
+    "quit",
+    "quitnocheck",
+    "xcircuit::quit",
+    "xcircuit::quitnocheck",
+    "xcircuit::closewindow",
+];
 
 fn refuse(msg: &'static str) -> rxc_tcl::CmdFn {
     Rc::new(move |_it: &mut Interp, _a: &[String]| Err(TclError::msg(msg)))
@@ -90,7 +107,53 @@ impl Session {
              if {![info exists ::XCOps(technology)]} {set ::XCOps(technology) (user)}\n\
              if {![info exists ::XCOps(library)]} {set ::XCOps(library) User}",
         );
-        Session { script, out }
+        Session {
+            script,
+            out,
+            window: false,
+            shown: String::new(),
+        }
+    }
+
+    /// A session on the window's own script, for one call: what it prints is caught, and
+    /// ending the program and long sleeps are refused. The window sets its output again
+    /// after [`Session::give_back`].
+    pub fn lend(mut script: Script) -> (Session, Lent) {
+        let out = Rc::new(RefCell::new(OutBuf::default()));
+        let sink = out.clone();
+        script
+            .interp
+            .set_output(Box::new(move |_chan: &str, text: &str| {
+                sink.borrow_mut().push(text);
+            }));
+        script.interp.set_step_limit(Some(STEP_LIMIT));
+        let mut kept = Vec::new();
+        for name in EXITS {
+            if let Some(f) = script.interp.take_native(name) {
+                script.interp.register(name, refuse(EXIT_REFUSED));
+                kept.push((name, f));
+            }
+        }
+        if let Some(f) = script.interp.take_native("after") {
+            script.interp.register("after", short_after(f.clone()));
+            kept.push(("after", f));
+        }
+        let s = Session {
+            script,
+            out,
+            window: true,
+            shown: String::new(),
+        };
+        (s, Lent(kept))
+    }
+
+    /// The window's script as it was, and what was printed.
+    pub fn give_back(mut self, lent: Lent) -> (Script, String) {
+        for (name, f) in lent.0 {
+            self.script.interp.register(name, f);
+        }
+        self.script.interp.set_step_limit(None);
+        (self.script, self.shown)
     }
 
     fn log_len(&self) -> usize {
@@ -121,6 +184,9 @@ impl Session {
         let msgs = self.take_messages(start);
         let mut out = std::mem::take(&mut *self.out.borrow_mut());
         out.push(&msgs);
+        if self.window {
+            self.shown.push_str(&out.text);
+        }
         let (ok, result) = match r {
             Ok(v) => (true, v),
             Err(TclError::Exit(_)) => (false, EXIT_REFUSED.to_string()),
@@ -173,13 +239,7 @@ impl Session {
 
 /// Replace the commands that would end the server or read its stdin.
 fn install_guards(it: &mut Interp) {
-    for name in [
-        "exit",
-        "quit",
-        "quitnocheck",
-        "xcircuit::quit",
-        "xcircuit::quitnocheck",
-    ] {
+    for name in EXITS.into_iter().filter(|n| *n != "xcircuit::closewindow") {
         it.register(name, refuse(EXIT_REFUSED));
     }
     for name in ["gets", "read", "chan"] {
@@ -197,18 +257,22 @@ fn install_guards(it: &mut Interp) {
         it.register(name, f);
     }
     if let Some(real) = it.take_native("after") {
-        let f: rxc_tcl::CmdFn = Rc::new(move |it: &mut Interp, a: &[String]| {
-            if a.len() == 2 {
-                if let Some(ms) = a.get(1).and_then(|s| rxc_tcl::parse_int(s)) {
-                    if ms > MAX_SLEEP_MS {
-                        return Err(TclError::msg(format!(
-                            "after: sleeps longer than {MAX_SLEEP_MS} ms are disabled for remote clients"
-                        )));
-                    }
+        it.register("after", short_after(real));
+    }
+}
+
+/// `after` without long sleeps.
+fn short_after(real: rxc_tcl::CmdFn) -> rxc_tcl::CmdFn {
+    Rc::new(move |it: &mut Interp, a: &[String]| {
+        if a.len() == 2 {
+            if let Some(ms) = a.get(1).and_then(|s| rxc_tcl::parse_int(s)) {
+                if ms > MAX_SLEEP_MS {
+                    return Err(TclError::msg(format!(
+                        "after: sleeps longer than {MAX_SLEEP_MS} ms are disabled for remote clients"
+                    )));
                 }
             }
-            real(it, a)
-        });
-        it.register("after", f);
-    }
+        }
+        real(it, a)
+    })
 }

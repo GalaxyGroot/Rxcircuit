@@ -19,6 +19,8 @@ mod icon;
 pub mod keyedit;
 pub mod keyfile;
 pub mod keys;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod mcp;
 pub mod menus;
 pub mod native_menu;
 pub mod rcfile;
@@ -35,6 +37,8 @@ mod tests;
 mod tests_console;
 #[cfg(test)]
 mod tests_keys;
+#[cfg(test)]
+mod tests_mcp;
 #[cfg(test)]
 mod tests_menu;
 #[cfg(test)]
@@ -59,6 +63,8 @@ pub struct Options {
     pub size: Option<(f32, f32)>,
     /// Tcl run in the window's interpreter after startup (as typed in the console).
     pub eval: Vec<String>,
+    /// Start the MCP server on this port (0: the system chooses).
+    pub mcp_serve: Option<u16>,
 }
 
 /// Open the window and run until it is closed.
@@ -111,6 +117,9 @@ pub fn run(env: Env, opts: Options) -> Result<(), String> {
         Box::new(move |cc| {
             if native_menu {
                 app.init_native_menu(&cc.egui_ctx);
+            }
+            if let Some(port) = opts.mcp_serve {
+                mcp::serve(&mut app.core, &cc.egui_ctx, port);
             }
             Ok(Box::new(app))
         }),

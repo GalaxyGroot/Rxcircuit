@@ -39,7 +39,7 @@ pub enum UiCmd {
     GridStyle(bool),
     /// Open another Rxcircuit window (a new process: XCircuit's File > New Window).
     NewWindow,
-    /// How to use Rxcircuit as an MCP server (XCircuit's File > XCircuit MCP).
+    /// The MCP server of this window (XCircuit's File > XCircuit MCP).
     McpInfo,
     /// Toggle XCircuit's 2-button mouse bindings (`xcircuit -2`).
     TwoButtonMouse,
@@ -115,6 +115,10 @@ pub struct Core {
     /// Bring the main window to the front (e.g. after picking an object in the Library
     /// Manager window); cleared by the window once done.
     pub focus_main: bool,
+    /// The MCP server of this window ([`crate::mcp`]).
+    pub mcp: crate::mcp::Panel,
+    /// While a client's call runs: what is printed, for its reply.
+    pub(crate) heard: Option<String>,
     /// The user's key-binding file ([`crate::keyfile`]); `None`: none is used.
     pub keyfile: Option<std::path::PathBuf>,
     /// Errors of the last load of the key-binding file ("line 3: ...").
@@ -199,13 +203,6 @@ impl Core {
                 .retain(|m| m.contains("Error") || m.contains("Warn"));
         }
         let out = Rc::new(RefCell::new(String::new()));
-        let sink = out.clone();
-        script.interp.set_output(Box::new(move |_c: &str, t: &str| {
-            let mut o = sink.borrow_mut();
-            if o.len() < MAX_OUTPUT {
-                o.push_str(t);
-            }
-        }));
         let queue: Queue = Rc::new(RefCell::new(Vec::new()));
         install_window_commands(&mut script.interp, &queue, script.engine.clone());
         let mut c = Core {
@@ -232,6 +229,8 @@ impl Core {
             warp: None,
             pointer: None,
             focus_main: false,
+            mcp: crate::mcp::Panel::default(),
+            heard: None,
             keyfile: None,
             keyfile_errors: Vec::new(),
             keyfile_seen: None,
@@ -239,6 +238,7 @@ impl Core {
             views: HashMap::new(),
             top: None,
         };
+        c.catch_output();
         // Bind the left button to selection (`xcircuit::button1action` is not run at
         // startup in the C program either: Button1 does "Select" by default).
         match file {
@@ -246,6 +246,18 @@ impl Core {
             None => c.sync_view(true),
         }
         c
+    }
+
+    /// Printed output goes to [`Core::collect`].
+    pub(crate) fn catch_output(&mut self) {
+        let sink = self.out.clone();
+        let interp = &mut self.script.interp;
+        interp.set_output(Box::new(move |_c: &str, t: &str| {
+            let mut o = sink.borrow_mut();
+            if o.len() < MAX_OUTPUT {
+                o.push_str(t);
+            }
+        }));
     }
 
     /// What a launch does after XCircuit's defaults: the startup file, the key-binding
@@ -386,6 +398,13 @@ impl Core {
             }
             Err(e) => Err(e.message()),
         };
+        self.settle();
+        r
+    }
+
+    /// After a script or a client's call: carry out window requests, collect messages,
+    /// follow the engine's state.
+    pub(crate) fn settle(&mut self) {
         self.generation += 1;
         self.collect();
         self.run_queue();
@@ -406,7 +425,6 @@ impl Core {
             self.request(q);
         }
         self.sync_special();
-        r
     }
 
     /// Keep the special-character chooser open exactly while the engine waits for its
@@ -434,6 +452,9 @@ impl Core {
     fn collect(&mut self) {
         let out = std::mem::take(&mut *self.out.borrow_mut());
         if !out.is_empty() {
+            if let Some(h) = &mut self.heard {
+                h.push_str(&out);
+            }
             self.console.output(&out);
         }
         let Ok(mut e) = self.script.engine.try_borrow_mut() else {
@@ -447,6 +468,10 @@ impl Core {
                 continue;
             }
             self.console.message(&m);
+            if let Some(h) = &mut self.heard {
+                h.push_str(&m);
+                h.push('\n');
+            }
             self.status = m;
         }
     }

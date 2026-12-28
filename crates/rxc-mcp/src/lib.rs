@@ -2,12 +2,17 @@
 //! rxc-mcp (L5): an MCP (Model Context Protocol) server, so Claude Code and other MCP
 //! clients can drive Rxcircuit.
 //!
-//! JSON-RPC 2.0 over stdio, one message per line (MCP's stdio transport). The server owns
-//! the document in-process: one [`session::Session`] (an `rxc_script::Script` on one
-//! engine) serves every tool, so Tcl, functions, menus and undo/redo act on the same
-//! document. The tools are those of `xc_mcp/xcircuit_mcp.py` (which drives the C
-//! XCircuit over a socket) with the same names and arguments, plus `render` and
-//! `export_pdf`; see `tools`.
+//! JSON-RPC 2.0, one message per line (MCP's stdio transport), over:
+//! - **stdio** (`rxcircuit mcp`): the server owns the document in-process: one
+//!   [`session::Session`] (an `rxc_script::Script` on one engine) serves every tool, so Tcl,
+//!   functions, menus and undo/redo act on the same document;
+//! - **local TCP** ([`tcp`]): an open window serves the drawing the user sees, to clients on
+//!   this computer that know its token; the window runs the calls ([`remote`]).
+//!   `rxcircuit mcp --attach` bridges stdio to it.
+//!
+//! The tools are those of `xc_mcp/xcircuit_mcp.py` (which drives the C
+//! XCircuit over a socket) with the same names and arguments, plus `render` `export_pdf`
+//! and `run_command`; see `tools`.
 //!
 //! Messages are untrusted input: lines are limited to [`MAX_LINE`] bytes, the JSON parser
 //! is strict and bounded, arguments are type-checked against the tool schemas, and
@@ -15,8 +20,11 @@
 
 pub mod base64;
 pub mod catalog;
+pub mod command;
 pub mod json;
+pub mod remote;
 pub mod session;
+pub mod tcp;
 pub mod tools;
 
 use json::Json;
@@ -40,11 +48,33 @@ const INSTRUCTIONS: &str = "Drives Rxcircuit, a Rust reimplementation of the XCi
 editor, in-process (no window). To find how to do something, use search_functions (a catalog \
 of all commands, key functions and menu entries), then describe_function; run them with \
 eval_tcl, run_function or run_menu. Use render to look at the drawing (PNG) or export_svg for \
-the SVG text. Every change can be undone with undo.";
+the SVG text. Every change can be undone with undo. run_command runs an rxcircuit command \
+line (convert, netlist, gui, ...) as its own process.";
+
+/// What a server offers: its tools, and who runs them.
+pub trait Backend {
+    /// The `instructions` of `initialize`.
+    fn instructions(&self) -> &'static str;
+    fn defs(&self) -> &[tools::ToolDef];
+    /// Run tool `name`. `None` for an unknown tool; `Err` text for a tool error.
+    fn call(&mut self, name: &str, args: &Json) -> Option<tools::ToolResult>;
+}
+
+impl Backend for tools::Tools {
+    fn instructions(&self) -> &'static str {
+        INSTRUCTIONS
+    }
+    fn defs(&self) -> &[tools::ToolDef] {
+        &self.defs
+    }
+    fn call(&mut self, name: &str, args: &Json) -> Option<tools::ToolResult> {
+        tools::Tools::call(self, name, args)
+    }
+}
 
 /// The MCP server: protocol handling over the tools.
-pub struct Server {
-    pub tools: tools::Tools,
+pub struct Server<B = tools::Tools> {
+    pub tools: B,
     pub initialized: bool,
 }
 
@@ -75,8 +105,15 @@ fn error(id: Json, code: i64, message: impl Into<String>) -> String {
 impl Server {
     /// A server with a new session on `env` (library directories).
     pub fn new(env: Env) -> Server {
+        Server::with(tools::Tools::new(session::Session::new(env)))
+    }
+}
+
+impl<B: Backend> Server<B> {
+    /// A server of `tools`.
+    pub fn with(tools: B) -> Server<B> {
         Server {
-            tools: tools::Tools::new(session::Session::new(env)),
+            tools,
             initialized: false,
         }
     }
@@ -155,13 +192,13 @@ impl Server {
                                 ("version", Json::str(SERVER_VERSION)),
                             ]),
                         ),
-                        ("instructions", Json::str(INSTRUCTIONS)),
+                        ("instructions", Json::str(self.tools.instructions())),
                     ]),
                 )
             }
             "ping" => response(id, Json::obj::<&str>([])),
             "tools/list" => {
-                let list: Vec<Json> = self.tools.defs.iter().map(|d| d.to_json()).collect();
+                let list: Vec<Json> = self.tools.defs().iter().map(|d| d.to_json()).collect();
                 response(id, Json::obj([("tools", Json::Arr(list))]))
             }
             "tools/call" => {
@@ -258,9 +295,9 @@ pub fn serve(mut input: impl BufRead, mut output: impl Write, env: Env) -> io::R
     serve_with(&mut server, &mut input, &mut output)
 }
 
-/// Serve with an existing server (tests).
-pub fn serve_with(
-    server: &mut Server,
+/// Serve with an existing server.
+pub fn serve_with<B: Backend>(
+    server: &mut Server<B>,
     input: &mut impl BufRead,
     output: &mut impl Write,
 ) -> io::Result<()> {

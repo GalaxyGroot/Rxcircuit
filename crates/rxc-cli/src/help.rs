@@ -40,6 +40,10 @@ pub const COMMANDS: &[Command] = &[
             ),
             ("--size WxH", "window size, 100 to 10000 each way"),
             ("--eval <tcl>", "run Tcl in the window's console at startup"),
+            (
+                "--mcp-serve [port]",
+                "start the window's MCP server (see help mcp)",
+            ),
         ],
         examples: &["rxcircuit gui amp.ps", "rxcircuit amp.ps"],
     },
@@ -146,10 +150,19 @@ pub const COMMANDS: &[Command] = &[
         name: "mcp",
         group: "Scripting",
         summary: "serve MCP on standard input and output",
-        args: "",
-        details: "Started by an MCP client such as Claude Code, not by hand.",
-        options: &[],
-        examples: &["claude mcp add rxcircuit -- rxcircuit mcp"],
+        args: "[--attach [server]]",
+        details: "Started by an MCP client such as Claude Code, not by hand.\n\
+                  Alone it has a drawing of its own, without a window. --attach connects\n\
+                  to the drawing in an open window; start the server there first, with\n\
+                  File > Rxcircuit MCP Server or `rxcircuit gui --mcp-serve`.",
+        options: &[(
+            "--attach [server]",
+            "an open window: the newest, or rxcircuit-<process id>",
+        )],
+        examples: &[
+            "claude mcp add rxcircuit -- rxcircuit mcp",
+            "claude mcp add rxcircuit-window -- rxcircuit mcp --attach",
+        ],
     },
     Command {
         name: "reference",
