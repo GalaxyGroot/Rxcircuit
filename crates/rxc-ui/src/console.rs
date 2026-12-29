@@ -722,7 +722,7 @@ pub fn complete(core: &mut Core, script: &str) -> bool {
         .call(&[
             "info".to_string(),
             "complete".to_string(),
-            script.to_string(),
+            rxc_model::path::typed(script),
         ])
         .map(|r| r.trim() == "1")
         .unwrap_or(true)
@@ -780,7 +780,7 @@ pub fn submit(core: &mut Core) {
     core.console.remember(&cmd);
     // the window cannot be interrupted while a command runs: stop a runaway loop
     core.script.interp.set_step_limit(Some(STEP_LIMIT));
-    let result = core.eval(&cmd);
+    let result = core.eval(&rxc_model::path::typed(&cmd));
     core.script.interp.set_step_limit(None);
     match result {
         Ok(r) if !r.is_empty() => core.console.push(LineKind::Result, &r),
@@ -1504,6 +1504,33 @@ mod tests {
 
     fn texts(c: &Core) -> Vec<String> {
         c.console.lines.iter().map(|(_, l)| l.clone()).collect()
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_windows_path_can_be_typed() {
+        let mut c = core();
+        for line in [
+            r"file dirname D:\tools\new\inv.ps",
+            r"file dirname D:/tools/new/inv.ps",
+            r#"file dirname "D:\tools\new\inv.ps""#,
+        ] {
+            typed(&mut c, line);
+            submit(&mut c);
+            let t = texts(&c);
+            assert_eq!(
+                t[t.len() - 2..],
+                [format!("% {line}"), "D:/tools/new".into()]
+            );
+        }
+        // the last `\` does not hide the quote
+        assert!(complete(&mut c, r#"cd "D:\my cells\""#));
+        // recalled as it was typed
+        assert!(c
+            .console
+            .history
+            .iter()
+            .any(|h| h.contains(r"D:\tools\new")));
     }
 
     #[test]

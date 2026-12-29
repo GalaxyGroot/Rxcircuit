@@ -170,7 +170,9 @@ fn main() -> ExitCode {
         Some("run") if args.len() >= 3 => {
             script::run(env, script::Job::File(args[2].clone(), args[3..].to_vec()))
         }
-        Some("eval") if args.len() == 3 => script::run(env, script::Job::Text(args[2].clone())),
+        Some("eval") if args.len() == 3 => {
+            script::run(env, script::Job::Text(rxc_model::path::typed(&args[2])))
+        }
         // MCP server over stdio (rxc-mcp); stdout carries only JSON-RPC.
         Some("mcp") if args.len() == 2 => {
             let stdin = std::io::stdin();

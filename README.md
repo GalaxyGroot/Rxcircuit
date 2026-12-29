@@ -45,6 +45,10 @@ cargo run --release -- help                                       # all commands
 In the Windows download, double-click `rxcircuit-gui.exe` to open the window;
 `rxcircuit.exe` is the command-line tool.
 
+On Windows a path can be typed in the console as Windows writes it, or with `/`; put a path with
+spaces in quotes: `page load "D:\my cells\inv.ps"`. In a script file, use `/` or braces:
+`{D:\cells\inv.ps}`.
+
 To build a package for your system (written to `dist/`), run `packaging/package.sh`.
 
 ### Simulating

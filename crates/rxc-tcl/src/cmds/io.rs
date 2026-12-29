@@ -579,15 +579,32 @@ fn norm_sep(p: &str) -> String {
     }
 }
 
+/// The root a path (with `/`) starts at: `/`, or on Windows a drive's `D:/`.
+fn root(p: &str) -> Option<&str> {
+    let b = p.as_bytes();
+    if b.first() == Some(&b'/') {
+        p.get(..1)
+    } else if cfg!(windows)
+        && b.first().is_some_and(u8::is_ascii_alphabetic)
+        && b.get(1..3) == Some(b":/")
+    {
+        p.get(..3)
+    } else {
+        None
+    }
+}
+
 pub(crate) fn file_split(p: &str) -> Vec<String> {
     let p = norm_sep(p);
     let mut out = Vec::new();
-    if p.starts_with('/') {
-        out.push("/".to_string());
+    let root = root(&p);
+    if let Some(r) = root {
+        out.push(r.to_string());
     }
-    for (k, seg) in p.split('/').filter(|s| !s.is_empty()).enumerate() {
+    let rest = p.get(root.map_or(0, str::len)..).unwrap_or("");
+    for (k, seg) in rest.split('/').filter(|s| !s.is_empty()).enumerate() {
         // a later element starting with ~ is protected with ./
-        if seg.starts_with('~') && (k > 0 || p.starts_with('/')) {
+        if seg.starts_with('~') && (k > 0 || root.is_some()) {
             out.push(format!("./{seg}"));
         } else {
             out.push(seg.to_string());
@@ -605,8 +622,9 @@ pub(crate) fn file_join(parts: &[String]) -> String {
         }
         if is_abs(&p) {
             out = p.trim_end_matches('/').to_string();
-            if out.is_empty() {
-                out = "/".into();
+            // the root itself keeps its /
+            if let Some(r) = root(&p).filter(|r| out.len() < r.len()) {
+                out = r.to_string();
             }
             continue;
         }
@@ -636,8 +654,8 @@ fn file_dirname(p: &str) -> String {
     match parts.len() {
         0 => ".".into(),
         1 => {
-            if parts[0] == "/" {
-                "/".into()
+            if root(&parts[0]).is_some() {
+                parts[0].clone()
             } else {
                 ".".into()
             }
@@ -649,14 +667,15 @@ fn file_dirname(p: &str) -> String {
 fn file_tail(p: &str) -> String {
     let parts = file_split(p);
     match parts.last() {
-        Some(s) if s == "/" => String::new(),
+        Some(s) if root(s).is_some() => String::new(),
         Some(s) => s.strip_prefix("./").unwrap_or(s).to_string(),
         None => String::new(),
     }
 }
 
 fn split_ext(p: &str) -> (String, String) {
-    let tail_start = p.rfind('/').map(|i| i + 1).unwrap_or(0);
+    let sep = |c| c == '/' || (cfg!(windows) && c == '\\');
+    let tail_start = p.rfind(sep).map(|i| i + 1).unwrap_or(0);
     let tail = &p[tail_start..];
     match tail.rfind('.') {
         Some(d) => {
@@ -668,9 +687,8 @@ fn split_ext(p: &str) -> (String, String) {
 }
 
 fn home() -> String {
-    std::env::var("HOME")
-        .or_else(|_| std::env::var("USERPROFILE"))
-        .unwrap_or_else(|_| "/".into())
+    let dir = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE"));
+    dir.map_or("/".into(), |d| norm_sep(&d))
 }
 
 fn expand_tilde(p: &str) -> String {
@@ -697,6 +715,8 @@ fn normalize(p: &str) -> String {
     for seg in abs.split('/') {
         match seg {
             "" | "." => {}
+            // a drive's own folder has none above it
+            ".." if cfg!(windows) && stack.len() == 1 && stack[0].ends_with(':') => {}
             ".." => {
                 stack.pop();
             }
@@ -704,7 +724,9 @@ fn normalize(p: &str) -> String {
         }
     }
     let joined = stack.join("/");
-    if cfg!(windows) && joined.get(1..2) == Some(":") {
+    if cfg!(windows) && joined.get(1..) == Some(":") {
+        format!("{joined}/")
+    } else if cfg!(windows) && joined.get(1..2) == Some(":") {
         joined
     } else {
         format!("/{joined}")
@@ -1094,17 +1116,10 @@ fn brace_expand(p: &str, depth: usize) -> Vec<String> {
 
 fn glob_one(pattern: &str, dir: Option<&str>, types: &[String]) -> Vec<String> {
     let pat = expand_tilde(&norm_sep(pattern));
-    let (mut cands, segs): (Vec<String>, Vec<&str>) = if pat.starts_with('/') {
-        (
-            vec!["/".to_string()],
-            pat.split('/').filter(|s| !s.is_empty()).collect(),
-        )
-    } else {
-        (
-            vec![String::new()],
-            pat.split('/').filter(|s| !s.is_empty()).collect(),
-        )
-    };
+    let start = root(&pat).unwrap_or("");
+    let mut cands = vec![start.to_string()];
+    let rest = pat.get(start.len()..).unwrap_or("");
+    let segs: Vec<&str> = rest.split('/').filter(|s| !s.is_empty()).collect();
     let base = dir.map(expand_tilde);
     for (k, seg) in segs.iter().enumerate() {
         let last = k + 1 == segs.len();
@@ -1113,7 +1128,7 @@ fn glob_one(pattern: &str, dir: Option<&str>, types: &[String]) -> Vec<String> {
         for c in &cands {
             let real_dir = match (&base, c.is_empty()) {
                 (Some(b), true) => b.clone(),
-                (Some(b), false) if !c.starts_with('/') => format!("{b}/{c}"),
+                (Some(b), false) if root(c).is_none() => format!("{b}/{c}"),
                 (_, true) => ".".into(),
                 _ => c.clone(),
             };
@@ -1176,7 +1191,7 @@ fn glob_one(pattern: &str, dir: Option<&str>, types: &[String]) -> Vec<String> {
     if !types.is_empty() {
         cands.retain(|c| {
             let real = match &base {
-                Some(b) if !c.starts_with('/') => format!("{b}/{c}"),
+                Some(b) if root(c).is_none() => format!("{b}/{c}"),
                 _ => c.clone(),
             };
             let p = Path::new(&real);
@@ -1259,7 +1274,7 @@ fn cmd_glob(_: &mut Interp, a: &[String]) -> TclResult {
                     m
                 } else {
                     match &dir {
-                        Some(d) if !m.starts_with('/') => file_join(&[d.clone(), m]),
+                        Some(d) if root(&m).is_none() => file_join(&[d.clone(), m]),
                         _ => m,
                     }
                 };
@@ -1910,5 +1925,30 @@ mod tests {
             "1970-01-01 00:00:00 Thu"
         );
         assert_eq!(clock_format(951782400, "%Y-%m-%d %j"), "2000-02-29 060");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_drive_is_a_root_on_windows() {
+        assert_eq!(file_split(r"D:\a\b.ps"), ["D:/", "a", "b.ps"]);
+        assert_eq!(file_dirname("D:/x.ps"), "D:/");
+        assert_eq!(file_dirname("D:/"), "D:/");
+        assert_eq!(file_dirname("D:/a/x.ps"), "D:/a");
+        assert_eq!(file_tail("D:/"), "");
+        assert_eq!(file_join(&["D:/".into(), "a".into()]), "D:/a");
+        assert_eq!(file_join(&["a".into(), "D:/".into()]), "D:/");
+        assert_eq!(normalize("D:/a/.."), "D:/");
+        assert_eq!(normalize("D:/../a"), "D:/a");
+        assert_eq!(split_ext(r"D:\a.b\c"), (r"D:\a.b\c".into(), String::new()));
+        // the drive's own folder, not the current one
+        let dir = std::env::current_dir().unwrap().display().to_string();
+        let drive = dir.get(..2).unwrap();
+        let here = std::fs::read_dir(format!("{drive}/")).unwrap().count();
+        let listed = glob_one(&format!("{drive}/*"), None, &[]);
+        assert!(!listed.is_empty() && listed.len() <= here);
+        for f in &listed {
+            assert!(f.starts_with(&format!("{drive}/")), "{f}");
+            assert!(std::fs::symlink_metadata(f).is_ok(), "{f}");
+        }
     }
 }
