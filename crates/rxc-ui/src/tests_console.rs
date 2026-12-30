@@ -234,6 +234,43 @@ fn typing_never_blanks_the_output() {
 }
 
 #[test]
+fn history_is_saved_to_a_file() {
+    let dir = std::env::temp_dir().join(format!("rxc history {}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let log = dir.join("log.txt");
+    let cmds = dir.join("run.tcl");
+    let read = |p: &PathBuf| std::fs::read_to_string(p).unwrap();
+    let mut c = core();
+    run(&mut c, "set a 5");
+    // as the system writes the path, with a space in it
+    let save = format!("history save \"{}\"", log.display());
+    let out = run(&mut c, &save);
+    assert!(out.iter().any(|l| l.starts_with("Saved ")), "{out:?}");
+    assert!(read(&log).contains("% set a 5\n5\n"), "{}", read(&log));
+    // a file that exists stays, unless forced
+    std::fs::write(&log, "mine").unwrap();
+    let out = run(&mut c, &save);
+    assert!(out.iter().any(|l| l.contains("-force")), "{out:?}");
+    assert_eq!(read(&log), "mine");
+    run(&mut c, &save.replace("save", "save -force"));
+    assert!(read(&log).contains("% set a 5"));
+    // only the commands, also from a script
+    let name = cmds.display().to_string().replace('\\', "/");
+    run(
+        &mut c,
+        &format!("if 1 {{history save -commands {{{name}}}}}"),
+    );
+    assert!(read(&cmds).starts_with("set a 5\n"), "{}", read(&cmds));
+    assert!(!read(&cmds).contains("% "));
+    for bad in ["history save", "history save -x f", "history keep"] {
+        let out = run(&mut c, bad);
+        assert!(out.iter().any(|l| l.contains("usage: history")), "{out:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn history_words() {
     let mut c = core();
     assert_eq!(run(&mut c, "expr {1+1}"), ["2"]);

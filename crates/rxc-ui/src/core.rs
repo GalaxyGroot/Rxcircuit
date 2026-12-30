@@ -41,6 +41,14 @@ pub enum UiCmd {
     NewWindow,
     /// The MCP server of this window (XCircuit's File > XCircuit MCP).
     McpInfo,
+    /// `history`: list the commands typed in the console.
+    History,
+    /// `history save`: the console's text, or only its commands, to a file.
+    SaveHistory {
+        path: PathBuf,
+        commands: bool,
+        force: bool,
+    },
     /// Toggle XCircuit's 2-button mouse bindings (`xcircuit -2`).
     TwoButtonMouse,
     /// Multiply the scale (about the canvas center).
@@ -559,6 +567,12 @@ impl Core {
                 self.open(d);
             }
             UiCmd::Console => self.console.raise(),
+            UiCmd::History => self.console.list_history(),
+            UiCmd::SaveHistory {
+                path,
+                commands,
+                force,
+            } => self.console.save_history(&path, commands, force),
             UiCmd::Terminal => self.terminal.open = true,
             UiCmd::Help => self.open(Dialog::Help),
             UiCmd::About => self.open(Dialog::About),
@@ -1544,6 +1558,41 @@ fn install_window_commands(it: &mut Interp, q: &Queue, engine: Rc<RefCell<Engine
                 },
             );
         it.register("xcircuit::toolbar", f);
+    }
+    {
+        const USAGE: &str = "usage: history ?save ?-commands? ?-force? fileName?";
+        let q = q.clone();
+        let f: rxc_tcl::CmdFn = Rc::new(move |it: &mut Interp, a: &[String]| {
+            let Some((op, rest)) = a.get(1..).and_then(<[String]>::split_first) else {
+                return push(&q, UiCmd::History);
+            };
+            if op != "save" {
+                return Err(TclError::msg(USAGE));
+            }
+            let (mut commands, mut force, mut file) = (false, false, None);
+            for w in rest {
+                match w.as_str() {
+                    "-commands" => commands = true,
+                    "-force" => force = true,
+                    _ if file.is_none() && !w.is_empty() && !w.starts_with('-') => file = Some(w),
+                    _ => return Err(TclError::msg(USAGE)),
+                }
+            }
+            let Some(file) = file else {
+                return Err(TclError::msg(USAGE));
+            };
+            // (the script may change the folder before the window saves)
+            let path = it.call(&["file".into(), "normalize".into(), file.clone()])?;
+            push(
+                &q,
+                UiCmd::SaveHistory {
+                    path: path.into(),
+                    commands,
+                    force,
+                },
+            )
+        });
+        it.register("history", f);
     }
     // zoom: keep the batch command for its checks and `zoom factor`
     let _ = it.eval_global("namespace eval ::rxc_ui {}");

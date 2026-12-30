@@ -72,6 +72,10 @@ circuit that has the line `.include <drawing>.spc`.
 | `simplot v(out) -o out.svg` | plot to a file |
 | `simlog` | what the last run printed |
 
+`history` lists the commands you typed. `history save log.txt` writes the whole console to a file,
+`history save -commands run.tcl` only the commands, to run again with `source run.tcl`. An existing
+file is replaced only with `-force`.
+
 Netlist > Component Numbers numbers the parts that still show `M?`, renumbers all of them from
 top to bottom (`renumber`) and finds missing or repeated numbers (`checknumbers`).
 

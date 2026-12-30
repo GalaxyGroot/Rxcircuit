@@ -35,6 +35,8 @@ const MAX_HISTORY_BYTES: u64 = 4 << 20;
 const MAX_LISTED: usize = 120;
 /// Most directory entries looked at for a file-name completion.
 const MAX_DIR_ENTRIES: usize = 20000;
+/// What the start-up header says about the console.
+const HINT: &str = "Type Rxcircuit or Tcl commands here.";
 /// The history file in the configuration directory.
 pub const HISTORY_FILE: &str = "console_history.txt";
 
@@ -45,6 +47,8 @@ pub enum LineKind {
     Result,
     Error,
     Message,
+    /// This line of the start-up header.
+    Logo(usize),
 }
 
 /// A reverse history search (Ctrl+R) in progress.
@@ -68,6 +72,8 @@ pub struct Console {
     /// The cursor in `input` (a byte offset on a character boundary).
     pub cursor: usize,
     pub history: Vec<String>,
+    /// The commands of this session, for `history save -commands`.
+    typed: Vec<String>,
     /// Position while browsing the history (None: editing a new command).
     pub hist_pos: Option<usize>,
     /// What was typed before browsing (the prefix searched, restored after the last).
@@ -225,6 +231,39 @@ impl Console {
             self.lines.drain(..cut);
         }
         self.scroll_end = true;
+    }
+
+    /// The start-up header.
+    pub fn logo(&mut self) {
+        for (i, line) in crate::logo::lines(HINT).into_iter().enumerate() {
+            let text: String = line.into_iter().map(|(_, t)| t).collect();
+            self.push(LineKind::Logo(i), &text);
+        }
+        self.message("");
+    }
+
+    /// `history`: the commands typed, numbered.
+    pub fn list_history(&mut self) {
+        let all: Vec<String> = self
+            .history
+            .iter()
+            .enumerate()
+            .map(|(i, h)| format!("{:>6}  {h}", i + 1))
+            .collect();
+        self.push(LineKind::Result, &all.join("\n"));
+    }
+
+    /// `history save`: write the scrollback, or only this session's commands, to a file.
+    pub fn save_history(&mut self, path: &Path, commands: bool, force: bool) {
+        let text = if commands {
+            self.typed.iter().map(|c| format!("{c}\n")).collect()
+        } else {
+            scrollback_text(self)
+        };
+        match write_new(path, &text, force) {
+            Ok(()) => self.message(&format!("Saved {}", path.display())),
+            Err(e) => self.push(LineKind::Error, &e),
+        }
     }
 
     /// Printed output (`puts`).
@@ -606,6 +645,11 @@ impl Console {
     }
 
     fn remember(&mut self, cmd: &str) {
+        if cmd.split_whitespace().next() != Some("history") {
+            self.typed.push(cmd.to_string());
+            let cut = self.typed.len().saturating_sub(MAX_HISTORY);
+            self.typed.drain(..cut);
+        }
         if self.history.last().map(String::as_str) != Some(cmd) {
             self.history.push(cmd.to_string());
             let cut = self.history.len().saturating_sub(MAX_HISTORY);
@@ -619,6 +663,24 @@ impl Console {
             }
         }
     }
+}
+
+/// Write `text` to `path`; a file that exists is replaced only with `force`.
+fn write_new(path: &std::path::Path, text: &str, force: bool) -> Result<(), String> {
+    let cannot = |e: std::io::Error| format!("cannot write {}: {e}", path.display());
+    if force {
+        return std::fs::write(path, text).map_err(cannot);
+    }
+    let mut f = match std::fs::File::create_new(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(format!(
+                "{} exists; add -force to replace it",
+                path.display()
+            ))
+        }
+        r => r.map_err(cannot)?,
+    };
+    std::io::Write::write_all(&mut f, text.as_bytes()).map_err(cannot)
 }
 
 /// The configuration directory of Rxcircuit (the key-binding file's, see
@@ -764,15 +826,9 @@ pub fn submit(core: &mut Core) {
             core.console.lines.clear();
             return;
         }
+        // (with arguments, or in a script, it is the Tcl command: core.rs)
         "history" => {
-            let all: Vec<String> = core
-                .console
-                .history
-                .iter()
-                .enumerate()
-                .map(|(i, h)| format!("{:>6}  {h}", i + 1))
-                .collect();
-            core.console.push(LineKind::Result, &all.join("\n"));
+            core.console.list_history();
             return;
         }
         _ => {}
@@ -938,7 +994,8 @@ fn tcl_words(core: &mut Core, script: &str) -> Vec<String> {
 }
 
 /// Commands whose arguments are file names (the word after them).
-const FILE_COMMANDS: [&[&str]; 7] = [
+const FILE_COMMANDS: [&[&str]; 8] = [
+    &["history", "save"],
     &["source"],
     &["page", "load"],
     &["page", "import"],
@@ -949,7 +1006,8 @@ const FILE_COMMANDS: [&[&str]; 7] = [
 ];
 
 /// Subcommands of Tcl's ensemble commands.
-const TCL_SUBCOMMANDS: [(&str, &str); 6] = [
+const TCL_SUBCOMMANDS: [(&str, &str); 7] = [
+    ("history", "save"),
     ("info", "args body cmdcount commands complete default exists frame globals hostname level library locals nameofexecutable patchlevel procs script sharedlibextension tclversion vars"),
     ("string", "compare equal first index is last length map match range repeat replace reverse tolower totitle toupper trim trimleft trimright wordend wordstart"),
     ("file", "atime attributes copy delete dirname executable exists extension isdirectory isfile join lstat mkdir mtime nativename normalize owned pathtype readable rename rootname separator size split stat tail tempfile type volumes writable"),
@@ -1163,13 +1221,35 @@ fn colour(ui: &egui::Ui, k: LineKind) -> egui::Color32 {
     let dark = ui.visuals().dark_mode;
     match k {
         LineKind::Input => ui.visuals().strong_text_color(),
-        LineKind::Result => ui.visuals().text_color(),
+        LineKind::Result | LineKind::Logo(_) => ui.visuals().text_color(),
         LineKind::Error if dark => egui::Color32::from_rgb(255, 105, 97),
         LineKind::Error => egui::Color32::from_rgb(190, 20, 20),
         LineKind::Output if dark => egui::Color32::from_rgb(120, 170, 230),
         LineKind::Output => egui::Color32::from_rgb(30, 80, 160),
         LineKind::Message => ui.visuals().weak_text_color(),
     }
+}
+
+/// Line `i` of the start-up header in its colours.
+fn logo_line(ui: &egui::Ui, i: usize, font: &egui::FontId) -> egui::text::LayoutJob {
+    use crate::logo::Ink;
+    let dark = ui.visuals().dark_mode;
+    let mut job = egui::text::LayoutJob::default();
+    for (ink, text) in crate::logo::lines(HINT)
+        .into_iter()
+        .nth(i)
+        .unwrap_or_default()
+    {
+        let c = match ink {
+            Ink::Text => ui.visuals().text_color(),
+            Ink::Input => colour(ui, LineKind::Error),
+            Ink::Capacitor => colour(ui, LineKind::Output),
+            Ink::Ground if dark => egui::Color32::from_rgb(110, 200, 130),
+            Ink::Ground => egui::Color32::from_rgb(20, 130, 50),
+        };
+        job.append(&text, 0.0, egui::TextFormat::simple(font.clone(), c));
+    }
+    job
 }
 
 /// The rows of the input area: (prompt + text, byte offset of the text's start in the
@@ -1317,11 +1397,18 @@ pub(crate) fn body(ui: &mut egui::Ui, core: &mut Core) -> bool {
         let out = sa.show_rows(ui, row_h, total, |ui, range| {
             for r in range {
                 if let Some((k, l)) = core.console.lines.get(r) {
-                    let c = colour(ui, *k);
-                    let mut text = egui::RichText::new(l).font(font.clone()).color(c);
-                    if core.console.find.as_ref().and_then(|f| f.hit) == Some(r) {
-                        text = text.background_color(ui.visuals().selection.bg_fill);
-                    }
+                    let found = core.console.find.as_ref().and_then(|f| f.hit) == Some(r);
+                    let text: egui::WidgetText = match k {
+                        LineKind::Logo(i) if !found => logo_line(ui, *i, &font).into(),
+                        _ => {
+                            let c = colour(ui, *k);
+                            let mut text = egui::RichText::new(l).font(font.clone()).color(c);
+                            if found {
+                                text = text.background_color(ui.visuals().selection.bg_fill);
+                            }
+                            text.into()
+                        }
+                    };
                     let resp = ui.add(egui::Label::new(text).extend());
                     clicked |= resp.clicked();
                     // selecting output ends a selection on the input line

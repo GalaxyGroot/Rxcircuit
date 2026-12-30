@@ -21,6 +21,7 @@ pub mod keyedit;
 pub mod keyfile;
 pub mod keys;
 #[cfg(not(target_arch = "wasm32"))]
+mod logo;
 pub mod mcp;
 pub mod menus;
 pub mod native_menu;
@@ -76,6 +77,10 @@ pub struct Options {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn run(env: Env, opts: Options) -> Result<(), String> {
     let mut core = Core::new(env, None);
+    core.console.logo();
+    if opts.screenshot.is_none() {
+        logo::print();
+    }
     // the user's startup file and key bindings, after the defaults (a screenshot run
     // creates no file)
     core.keyfile = keyfile::default_path();
