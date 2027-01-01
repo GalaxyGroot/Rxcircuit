@@ -142,15 +142,6 @@ impl Catalog {
             .filter(move |e| kind.is_none_or(|k| e.kind_index == k))
     }
 
-    /// Number of entries of a kind.
-    pub fn count(&self, kind: &str) -> usize {
-        let k = KINDS.iter().position(|x| *x == kind);
-        if k.is_none() {
-            return 0;
-        }
-        self.of_kind(k).count()
-    }
-
     /// Entries of a kind (all kinds for `None`).
     pub fn kind(&self, kind: &str) -> Vec<&Entry> {
         let k = KINDS.iter().position(|x| *x == kind);
@@ -265,12 +256,12 @@ mod tests {
     fn catalog_contents() {
         let c = Catalog::embedded().unwrap();
         assert_eq!(
-            c.count("commands"),
+            c.kind("commands").len(),
             50 + rxc_script::sim::COMMANDS.len() + rxc_script::NUMBER_COMMANDS.len()
         );
-        assert!(c.count("functions") > 100);
-        assert!(c.count("menus") > 80);
-        assert_eq!(c.count("procs"), 163);
+        assert!(c.kind("functions").len() > 100);
+        assert!(c.kind("menus").len() > 80);
+        assert_eq!(c.kind("procs").len(), 163);
         let rotate = c.find("Rotate", Some(1)).unwrap();
         assert!(rotate.list("keys").contains(&"r (value 15)"));
         assert!(c

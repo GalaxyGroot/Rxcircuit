@@ -200,23 +200,6 @@ pub fn textprint(parts: &[StringPart], ctx: &ParamCtx<'_>, eval: &mut dyn ExprEv
     textprint_resolved(&resolve_string(parts, ctx, false, eval))
 }
 
-/// `stringprint`-like display of a string with controls named (for messages).
-pub fn stringprint_resolved(parts: &[StringPart]) -> String {
-    let mut out = String::new();
-    for p in parts {
-        match p {
-            StringPart::Text(t) => {
-                let mut b = Vec::new();
-                push_printable(&mut b, t);
-                out.push_str(&String::from_utf8_lossy(&b));
-            }
-            StringPart::Font(_) => out.push_str("Font"),
-            _ => {}
-        }
-    }
-    out
-}
-
 thread_local! {
     static EVAL_DEPTH: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }

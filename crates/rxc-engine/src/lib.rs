@@ -3,9 +3,8 @@
 //!
 //! [`Engine`] owns the document ([`Doc`]), the library search path ([`Env`]), the
 //! current page and edit hierarchy (push stack), the selection, the undo/redo history and
-//! the window settings the C program keeps in `areawin`. Every user action is a command
-//! of the [`registry`]; the Tcl `xcircuit::` commands (rxc-script), the CLI and MCP call
-//! the same engine operations. A command runs atomically: [`Engine::atomic`] restores the
+//! the window settings the C program keeps in `areawin`. The Tcl `xcircuit::` commands (rxc-script),
+//! the CLI and MCP call the same engine operations. A command runs atomically: [`Engine::atomic`] restores the
 //! state if it fails and records one undo step if it succeeds.
 //!
 //! Element handles: the C program identifies elements by their address. The engine gives
@@ -22,7 +21,6 @@ pub mod netlist;
 pub mod numbers;
 pub mod pages;
 pub mod params;
-pub mod registry;
 pub mod text;
 pub mod tools;
 
@@ -78,7 +76,6 @@ pub const TANGENTS: i32 = 1;
 
 /// `flags` bits of the C program.
 pub const LIBOVERRIDE: u32 = 0x01;
-pub const LIBLOADED: u32 = 0x02;
 pub const COLOROVERRIDE: u32 = 0x04;
 pub const FONTOVERRIDE: u32 = 0x08;
 pub const KEYOVERRIDE: u32 = 0x10;

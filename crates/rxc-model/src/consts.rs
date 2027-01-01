@@ -12,8 +12,6 @@ pub const ARC: u16 = 0x08;
 pub const SPLINE: u16 = 0x10;
 pub const PATH: u16 = 0x20;
 pub const GRAPHIC: u16 = 0x40;
-pub const REMOVE_TAG: u16 = 0x100;
-pub const NETLIST_INVALID: u16 = 0x200;
 pub const SELECT_HIDE: u16 = 0x400;
 pub const DRAW_HIDE: u16 = 0x800;
 
@@ -45,15 +43,11 @@ pub const NOTBOTTOM: u16 = 4;
 pub const TOP: u16 = 8;
 pub const FLIPINV: u16 = 16;
 pub const PINVISIBLE: u16 = 32;
-pub const PINNOOFFSET: u16 = 64;
 pub const LATEXLABEL: u16 = 128;
 pub const JUSTIFYRIGHT: u16 = 256;
 pub const JUSTIFYBOTH: u16 = 512;
 pub const TEXTCENTERED: u16 = 1024;
-pub const RLANCHORFIELD: u16 = 3;
-pub const TBANCHORFIELD: u16 = 12;
 pub const NONANCHORFIELD: u16 = 2032;
-pub const NONJUSTIFFIELD: u16 = 255;
 
 // String part types
 pub const TEXT_STRING: u8 = 0;
@@ -119,7 +113,6 @@ pub const INFO: u8 = 3;
 
 // Colors (colordefs.h)
 pub const NUMBER_OF_COLORS: usize = 18;
-pub const BACKGROUND: i32 = 0;
 pub const FOREGROUND: i32 = 1;
 pub const SELECTCOLOR: i32 = 2;
 pub const BBOXCOLOR: i32 = 11;
@@ -140,10 +133,8 @@ pub const INTERNAL_INCHES: i16 = 3;
 
 // Page / library layout
 pub const PAGES: usize = 10;
-pub const OUTPUTWIDTH: i32 = 80;
 pub const INCHSCALE: f32 = 0.375;
 pub const CMSCALE: f32 = 0.354_330_7;
-pub const SUBSCALE: f32 = 0.67;
 pub const TEXTHEIGHT: i32 = 28;
 pub const BASELINE: i32 = 40;
 pub const PADSPACE: i32 = 10;
@@ -154,6 +145,4 @@ pub const TECH_CHANGED: u8 = 0x01;
 pub const TECH_READONLY: u8 = 0x02;
 pub const TECH_IMPORTED: u8 = 0x04;
 pub const TECH_REPLACE: u8 = 0x08;
-pub const TECH_REPLACE_TEMP: u8 = 0x10;
-pub const TECH_USED: u8 = 0x20;
 pub const TECH_PREFER: u8 = 0x40;

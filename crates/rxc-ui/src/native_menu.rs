@@ -236,106 +236,6 @@ fn plan_node(
     })
 }
 
-/// A shortcut as macOS menus write it: modifier symbols (Ctrl is typed as Cmd here, as
-/// the window treats Cmd as Ctrl), and key symbols instead of X keysym names
-/// ("Ctrl+q" -> "⌘Q", "Ctrl+Z" -> "⇧⌘Z", "percent" -> "%", "Return" -> "↩").
-pub fn mac_key_label(k: &str) -> String {
-    let mut rest = k;
-    let (mut cmd, mut shift, mut alt, mut hold) = (false, false, false, false);
-    loop {
-        if let Some(r) = rest.strip_prefix("Ctrl+") {
-            cmd = true;
-            rest = r;
-        } else if let Some(r) = rest.strip_prefix("Shift+") {
-            shift = true;
-            rest = r;
-        } else if let Some(r) = rest.strip_prefix("Alt+") {
-            alt = true;
-            rest = r;
-        } else if let Some(r) = rest.strip_prefix("Hold+") {
-            hold = true;
-            rest = r;
-        } else {
-            break;
-        }
-    }
-    let sym = match rest {
-        "percent" => "%",
-        "ampersand" => "&",
-        "asterisk" => "*",
-        "plus" => "+",
-        "minus" => "-",
-        "equal" => "=",
-        "slash" => "/",
-        "backslash" => "\\",
-        "period" => ".",
-        "comma" => ",",
-        "less" => "<",
-        "greater" => ">",
-        "question" => "?",
-        "exclam" => "!",
-        "at" => "@",
-        "numbersign" => "#",
-        "dollar" => "$",
-        "asciicircum" => "^",
-        "parenleft" => "(",
-        "parenright" => ")",
-        "bracketleft" => "[",
-        "bracketright" => "]",
-        "braceleft" => "{",
-        "braceright" => "}",
-        "bar" => "|",
-        "asciitilde" => "~",
-        "grave" => "`",
-        "apostrophe" => "'",
-        "quotedbl" => "\"",
-        "colon" => ":",
-        "semicolon" => ";",
-        "space" => "Space",
-        "Return" | "KP_Enter" => "↩",
-        "BackSpace" => "⌫",
-        "Delete" => "⌦",
-        "Escape" => "⎋",
-        "Tab" => "⇥",
-        "Up" => "↑",
-        "Down" => "↓",
-        "Left" => "←",
-        "Right" => "→",
-        "Home" => "↖",
-        "End" => "↘",
-        "Prior" | "Page_Up" => "⇞",
-        "Next" | "Page_Down" => "⇟",
-        other => other,
-    };
-    let mut key = sym.to_string();
-    // with a modifier, a capital letter is Shift + the letter, written upper case as
-    // macOS menus do; a lone capital stays a capital (XCircuit's "W" is Shift+w)
-    if cmd || alt {
-        let mut ch = key.chars();
-        if let (Some(c), None) = (ch.next(), ch.next()) {
-            if c.is_ascii_uppercase() {
-                shift = true;
-            }
-            key = c.to_ascii_uppercase().to_string();
-        }
-    }
-    let mut out = String::new();
-    if hold {
-        out.push_str("hold ");
-    }
-    if alt {
-        out.push('⌥');
-    }
-    if shift {
-        out.push('⇧');
-    }
-    if cmd {
-        out.push('⌘');
-    }
-    out.push_str(&key);
-    out
-}
-
 /// The physical key of an XCircuit key name (`backslash`, `percent`, `Return`, a letter,
 /// ...) as a menu key that [`code_name`] knows, and whether Shift is needed to type it
 /// (`%` is Shift+5 on the keyboard the menu shows).
@@ -734,18 +634,6 @@ mod tests {
         {
             assert!(super::code_name(&k).is_some(), "{k}");
         }
-    }
-
-    #[test]
-    fn mac_key_labels() {
-        assert_eq!(super::mac_key_label("Ctrl+q"), "⌘Q");
-        assert_eq!(super::mac_key_label("Ctrl+Z"), "⇧⌘Z");
-        assert_eq!(super::mac_key_label("Ctrl+Alt+l"), "⌥⌘L");
-        assert_eq!(super::mac_key_label("percent"), "%");
-        assert_eq!(super::mac_key_label("W"), "W");
-        assert_eq!(super::mac_key_label("w"), "w");
-        assert_eq!(super::mac_key_label("Shift+Return"), "⇧↩");
-        assert_eq!(super::mac_key_label("Hold+Button1"), "hold Button1");
     }
 
     use super::*;

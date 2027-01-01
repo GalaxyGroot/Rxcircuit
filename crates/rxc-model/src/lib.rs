@@ -268,7 +268,7 @@ pub struct Element {
     pub color: i32,
     /// Element parameters, index 0 = list head.
     pub passed: Vec<EParam>,
-    /// Extra `type` bits (`REMOVE_TAG`, `NETLIST_INVALID`, `SELECT_HIDE`, `DRAW_HIDE`).
+    /// Extra `type` bits (`SELECT_HIDE`, `DRAW_HIDE`).
     pub flags: u16,
     pub kind: Kind,
 }

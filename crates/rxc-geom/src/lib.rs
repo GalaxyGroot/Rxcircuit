@@ -165,18 +165,6 @@ impl Matrix {
         self.d = matd;
     }
 
-    /// `UPreMultCTMbyMat`
-    pub fn pre_mult_mat(&mut self, pre: &Matrix) {
-        let mata = pre.a * self.a + pre.d * self.b;
-        self.c += pre.c * self.a + pre.f * self.b;
-        self.b = pre.b * self.a + pre.e * self.b;
-        self.a = mata;
-        let matd = pre.a * self.d + pre.d * self.e;
-        self.f += pre.c * self.d + pre.f * self.e;
-        self.e = pre.b * self.d + pre.e * self.e;
-        self.d = matd;
-    }
-
     /// `USlantCTM`: x' = x + beta * y
     pub fn slant(&mut self, beta: f32) {
         self.b += self.a * beta;
@@ -198,17 +186,6 @@ impl Matrix {
         self.e = tmpa / det;
         self.c = tx / det;
         self.f = ty / det;
-    }
-
-    /// `UGetCTMRotation`
-    pub fn rotation(&self) -> f32 {
-        let rad = (self.d as f64).atan2(self.a as f64);
-        (rad / RADFAC) as f32
-    }
-
-    /// `UGetCTMScale`
-    pub fn scale(&self) -> f32 {
-        ((self.a as f64) * (self.a as f64) + (self.d as f64) * (self.d as f64)).sqrt() as f32
     }
 
     /// `UTransformbyCTM` for one point.
@@ -392,29 +369,6 @@ impl Extents {
             self.add(*p);
         }
     }
-
-    /// As a `BBox` (width/height wrap to C `Dimension`).
-    pub fn to_bbox(&self) -> BBox {
-        BBox {
-            lowerleft: Point::new(self.llx, self.lly),
-            width: (self.urx as i32 - self.llx as i32) as u16,
-            height: (self.ury as i32 - self.lly as i32) as u16,
-        }
-    }
-}
-
-/// Corner points of a bbox, in XCircuit's order (ll, ul, ur, lr).
-pub fn bbox_corners(b: &BBox) -> [Point; 4] {
-    let llx = b.lowerleft.x;
-    let lly = b.lowerleft.y;
-    let urx = (llx as i32 + b.width as i32) as i16;
-    let ury = (lly as i32 + b.height as i32) as i16;
-    [
-        Point::new(llx, lly),
-        Point::new(llx, ury),
-        Point::new(urx, ury),
-        Point::new(urx, lly),
-    ]
 }
 
 /// `sqwirelen`
@@ -516,9 +470,7 @@ mod tests {
         let mut e = Extents::empty();
         assert!(e.is_empty());
         e.add_all(&[Point::new(-5, 3), Point::new(7, -2)]);
-        let b = e.to_bbox();
-        assert_eq!(b.lowerleft, Point::new(-5, -2));
-        assert_eq!((b.width, b.height), (12, 5));
+        assert_eq!((e.llx, e.lly, e.urx, e.ury), (-5, -2, 7, 3));
     }
 
     #[test]

@@ -50,7 +50,6 @@ use rxc_model::*;
 pub use draw::Cyc;
 
 // Event modes not named in the crate root (`xcircuit.h` enum order).
-pub const UNDO_MODE: usize = 1;
 pub const PAN_MODE: usize = 4;
 pub const SELAREA_MODE: usize = 5;
 pub const RESCALE_MODE: usize = 6;
@@ -467,11 +466,6 @@ impl Engine {
         self.keys
             .add(Some(DRAW_WINDOW), b1, keys::string_to_func(f, None), v);
         true
-    }
-
-    /// Cancel any operation in progress (the document returns to its state before it).
-    pub fn tool_cancel(&mut self, eval: &mut dyn ExprEval) -> ToolResult {
-        self.tool_event(ToolEvent::Cancel, eval)
     }
 
     /// Set the view scale used for pick distances (`areawin->vscale`).

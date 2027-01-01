@@ -1247,9 +1247,6 @@ impl Core {
                 .unwrap_or("normal")
                 .to_string(),
             editing: name,
-            gridon: e.settings.gridon,
-            axeson: e.settings.axeson,
-            gridspace: grid as f64,
             selected: e.sel.len(),
         }
     }
@@ -1453,9 +1450,6 @@ pub struct Info {
     pub coords: String,
     pub mode: String,
     pub editing: String,
-    pub gridon: bool,
-    pub axeson: bool,
-    pub gridspace: f64,
     pub selected: usize,
 }
 

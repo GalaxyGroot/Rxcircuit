@@ -183,18 +183,6 @@ impl Engine {
         self.instance(r).map(|i| (i.position, i.scale, i.rotation))
     }
 
-    /// `MakeHierCTM`: the transformation of the hierarchical selection.
-    pub fn hier_ctm(&mut self) -> Matrix {
-        let mut m = Matrix::identity();
-        let hs = self.hierstack.clone();
-        for r in hs.iter().rev() {
-            if let Some((p, s, rot)) = self.placement(*r) {
-                m.mult(p, s, rot);
-            }
-        }
-        m
-    }
-
     /// `netlist get`. Errors with an empty message are the C `Fprintf(stderr, ...)`
     /// followed by `TCL_ERROR` (the message is printed).
     pub fn netlist_get(

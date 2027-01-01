@@ -501,11 +501,6 @@ impl Cx<'_> {
             .map(|_| InstRef::Page(n))
     }
 
-    /// The current page's instance (`areawin->topinstance`).
-    pub fn topinstance(&self) -> Option<InstRef> {
-        self.page_inst(self.doc.page)
-    }
-
     /// Placement of an instance (position, scale, rotation).
     pub fn placement(&self, r: InstRef) -> (Point, f32, f32) {
         self.inst(r)

@@ -8,9 +8,7 @@
 //! standard_element_delete, xc_raise, xc_lower, xc_top, xc_bottom) and src/menucalls.c
 //! (setcolor, setelementstyle, setwwidth, setosize, changetextscale, setfont).
 
-use crate::{
-    EResult, Engine, Handle, InstRef, COPY_MODE, ETEXT_MODE, MOVE_MODE, NORMAL_MODE, TEXT_MODE,
-};
+use crate::{EResult, Engine, Handle, InstRef, ETEXT_MODE, NORMAL_MODE, TEXT_MODE};
 use rxc_geom::transform_points;
 use rxc_model::params::ExprEval;
 use rxc_model::*;
@@ -1058,11 +1056,6 @@ impl Engine {
         }
         self.incr_changes(obj);
         self.calcbbox_top(ev);
-    }
-
-    /// Whether the current editing mode allows pointer moves of the selection.
-    pub fn is_drag_mode(&self) -> bool {
-        self.eventmode == MOVE_MODE || self.eventmode == COPY_MODE
     }
 
     /// The top instance as an object instance value (for parameter lookups).

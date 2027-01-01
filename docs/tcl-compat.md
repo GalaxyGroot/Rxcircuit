@@ -17,10 +17,11 @@ So "keep the Tcl scripts" means two different things, and they get different ans
 | Kind of script | Examples | In Rxcircuit |
 |---|---|---|
 | Automation: core Tcl + `xcircuit::` commands | user scripts, `.xcircuitrc`, `matgen.tcl`, `pcbout.tcl`, `synopsys.tcl`, `sinusoid.tcl`, `ngspice.tcl`, `keybindings_default.tcl`, `resource.tcl`, `xcstartup.tcl` | **run unchanged** in `rxc-tcl` |
-| GUI: Tk widgets | `wrapper.tcl` (3.5k lines), `tkcon.tcl`, `keyhelp.tcl`, `symbol.tcl`, `library.tcl`, `files.tcl`, `text.tcl`, `mousehint.tcl`, `xchelp.tcl`, `console.tcl` | **rewritten as native UI** (P8); Tk is not emulated |
+| GUI: Tk widgets | `wrapper.tcl` (3.5k lines), `tkcon.tcl`, `keyhelp.tcl`, `symbol.tcl`, `library.tcl`, `files.tcl`, `text.tcl`, `mousehint.tcl`, `xchelp.tcl`, `console.tcl` | **rewritten as native UI** (P8); Tk is not emulated. The files are not in this repository |
 
 Count of Tk calls per script, which sorts them into the two groups:
-- **None or almost none:** `pkgIndex`, `panzoom`, `selection`, `sinusoid`, `xcargs`,
+- **None or almost none:** `pkgIndex` (not in this repository, like `xcargs`,
+  `boot_xcircuit` and `xcircuit_start`), `panzoom`, `selection`, `sinusoid`, `xcargs`,
   `ngspice`, `boot_xcircuit`, `xcstartup`, `resource`, `keybindings_default`,
   `xcircuit_start`, `bparams`, `synopsys`, `pcbout`, `matgen`.
 - **Heavy:** `wrapper` 411, `tkcon` 326, `keyhelp` 97, `symbol` 72, `library` 53,

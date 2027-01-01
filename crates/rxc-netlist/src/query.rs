@@ -48,12 +48,6 @@ impl Netlister {
         }
     }
 
-    /// Forget every netlist (a new netlister). Temporary pin labels left in the document
-    /// are removed the next time a netlist is made.
-    pub fn invalidate(&mut self) {
-        *self = Netlister::new();
-    }
-
     /// `updatenets(inst, quiet)`: -1 recursion error, 0 no netlist, 1 valid netlist.
     pub fn update(
         &mut self,

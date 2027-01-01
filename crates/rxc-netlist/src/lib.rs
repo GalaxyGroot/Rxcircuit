@@ -5,8 +5,7 @@
 //!
 //! [`Netlister`] holds what the C program keeps between commands (the netlist of every
 //! object, temporary pins, device numbers); [`Netlister::write`] is
-//! `netlist write <format> <extension> [-flat]` on a page. [`write_netlist`] is the
-//! same with a fresh netlister.
+//! `netlist write <format> <extension> [-flat]` on a page.
 
 pub mod connect;
 pub mod highlight;
@@ -70,17 +69,6 @@ impl Format {
         Format::SimFlat,
         Format::Pcb,
     ];
-}
-
-/// Netlist of page `page` with a fresh netlister. Returns (file name, bytes) or the C
-/// error message. Sets `doc.page`.
-pub fn write_netlist(
-    doc: &mut Doc,
-    eval: &mut dyn ExprEval,
-    page: usize,
-    fmt: Format,
-) -> Result<(String, Vec<u8>), String> {
-    Netlister::new().write(doc, eval, page, fmt)
 }
 
 impl Netlister {
