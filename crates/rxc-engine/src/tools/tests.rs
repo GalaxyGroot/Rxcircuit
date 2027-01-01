@@ -13,7 +13,7 @@ fn blank() -> Engine {
     e
 }
 
-fn parts(e: &mut Engine) -> Vec<Element> {
+fn parts(e: &mut Engine) -> Vec<Shared<Element>> {
     let o = e.top_obj().unwrap();
     e.doc.obj(o).unwrap().parts.clone()
 }
@@ -1418,7 +1418,7 @@ fn edited_pin_renames_pin_of_the_symbol() {
         LOCAL,
         Point::new(0, 0),
     );
-    sym.parts.push(pin);
+    sym.parts.push(pin.into());
     sym.schemtype = SYMBOL;
     sym.symschem = Some(page);
     let sid = e.doc.add_object(sym);

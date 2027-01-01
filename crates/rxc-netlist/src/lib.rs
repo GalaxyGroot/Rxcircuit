@@ -10,6 +10,7 @@
 
 pub mod connect;
 pub mod highlight;
+mod index;
 pub mod numbers;
 pub mod output;
 pub mod query;
@@ -130,11 +131,7 @@ impl Netlister {
             return Err("No netlist.".into());
         }
         doc.page = page;
-        let mut cx = Cx {
-            doc,
-            ev: eval,
-            n: self,
-        };
+        let mut cx = self.cx(doc, eval);
         // xctcl_netlist: make sure a valid netlist exists for the current page.
         let tinst = InstRef::Page(page);
         match cx.updatenets(tinst, false) {
@@ -186,6 +183,8 @@ impl Cx<'_> {
         let filename = format!("{base}.{suffix}");
         let mut out: Vec<u8> = Vec::new();
 
+        // from here on labels are looked up by net for every pin written
+        self.found.names = Some(Default::default());
         self.cleartraversed(cschem);
         self.clear_indices(cschem, 0);
         self.n.included.clear();

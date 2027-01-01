@@ -1962,17 +1962,17 @@ impl Engine {
                 Kind::Label(l) => {
                     let mut l2 = l.clone();
                     l2.scale = s;
-                    rxc_text::bbox::labelbbox(doc, &l2, &ctx, ev)
+                    rxc_text::bbox::labelbbox(doc, &l2, &ctx, ev).into()
                 }
                 Kind::Graphic(g) => {
                     let mut g2 = g.clone();
                     g2.scale = s;
-                    rxc_text::bbox::graphicbbox(doc, &g2)
+                    rxc_text::bbox::graphicbbox(doc, &g2).into()
                 }
                 Kind::Instance(x) => {
                     let mut x2 = x.clone();
                     x2.scale = s;
-                    rxc_text::bbox::objinstbbox(&x2, 0)
+                    rxc_text::bbox::objinstbbox(&x2, 0).into()
                 }
                 _ => Vec::new(),
             }

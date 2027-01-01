@@ -676,13 +676,13 @@ impl Engine {
     }
 
     /// Append an element to `obj`; returns its handle and index.
-    pub fn push_part(&mut self, obj: ObjId, e: Element) -> (Handle, usize) {
+    pub fn push_part(&mut self, obj: ObjId, e: impl Into<Shared<Element>>) -> (Handle, usize) {
         self.ensure_ids(obj);
         let id = self.next_id;
         self.next_id += 1;
         let mut idx = 0;
         if let Some(o) = self.doc.obj_mut(obj) {
-            o.parts.push(e);
+            o.parts.push(e.into());
             idx = o.parts.len() - 1;
         }
         if let Some(v) = self.ids.get_mut(&obj) {
@@ -692,12 +692,12 @@ impl Engine {
     }
 
     /// Remove parts (by index) from `obj`; returns them in the order given.
-    pub fn remove_parts(&mut self, obj: ObjId, idxs: &[usize]) -> Vec<(Handle, Element)> {
+    pub fn remove_parts(&mut self, obj: ObjId, idxs: &[usize]) -> Vec<(Handle, Shared<Element>)> {
         self.ensure_ids(obj);
         let mut sorted: Vec<usize> = idxs.to_vec();
         sorted.sort_unstable();
         sorted.dedup();
-        let mut removed: Vec<(usize, Handle, Element)> = Vec::new();
+        let mut removed: Vec<(usize, Handle, Shared<Element>)> = Vec::new();
         for &i in sorted.iter().rev() {
             let e = match self.doc.obj_mut(obj) {
                 Some(o) if i < o.parts.len() => o.parts.remove(i),
@@ -795,13 +795,13 @@ impl Engine {
     /// A part of the object whose elements are selected ([`Engine::sel_obj`]).
     pub fn top_part(&mut self, idx: usize) -> Option<&Element> {
         let o = self.sel_obj()?;
-        self.doc.obj(o).and_then(|o| o.parts.get(idx))
+        self.doc.obj(o)?.parts.get(idx).map(|e| &**e)
     }
 
     /// A mutable part of the object whose elements are selected.
     pub fn top_part_mut(&mut self, idx: usize) -> Option<&mut Element> {
         let o = self.sel_obj()?;
-        self.doc.obj_mut(o).and_then(|o| o.parts.get_mut(idx))
+        self.doc.obj_mut(o)?.parts.get_mut(idx).map(|e| &mut **e)
     }
 
     /// The element type code of selection entry `k` (`SELECTTYPE`).

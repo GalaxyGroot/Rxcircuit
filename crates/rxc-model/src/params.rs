@@ -87,6 +87,12 @@ pub fn resolve_string(
     out
 }
 
+/// Whether [`resolve_string`] would change the string.
+pub fn has_params(parts: &[StringPart]) -> bool {
+    let param = |p| matches!(p, &StringPart::ParamStart(_) | &StringPart::ParamEnd);
+    parts.iter().any(param)
+}
+
 fn resolve_into(
     parts: &[StringPart],
     ctx: &ParamCtx<'_>,
@@ -745,26 +751,27 @@ pub fn opsubstitute(
     mut inst: Option<&mut Instance>,
     eval: &mut dyn ExprEval,
 ) -> i32 {
-    let Some(o) = doc.obj_mut(obj) else { return -1 };
-    let objparams = o.params.clone();
-    let mut parts = std::mem::take(&mut o.parts);
+    let Some(o) = doc.obj(obj) else { return -1 };
+    if o.params.is_empty() && inst.as_deref().is_none_or(|i| i.params.is_empty()) {
+        return -1; // no value to substitute
+    }
 
     // Recompute label expressions (nextstringpartrecompute) for their side effect of
     // storing results in the instance.
-    for e in parts.iter() {
+    for e in o.parts.iter() {
         if let Kind::Label(l) = &e.kind {
             for p in &l.string {
                 if let StringPart::ParamStart(key) = p {
                     let ops = {
                         let ctx = ParamCtx {
-                            objparams: &objparams,
+                            objparams: &o.params,
                             inst: inst.as_deref(),
                         };
                         ctx.find(key).cloned()
                     };
                     if let Some(ops) = ops {
                         if ops.value.type_code() == XC_EXPR {
-                            let _ = evaluate_expr(&objparams, inst.as_deref_mut(), &ops, eval);
+                            let _ = evaluate_expr(&o.params, inst.as_deref_mut(), &ops, eval);
                         }
                     }
                 }
@@ -773,8 +780,14 @@ pub fn opsubstitute(
     }
 
     let mut retval = -1;
-    if !objparams.is_empty() {
-        for e in parts.iter_mut() {
+    if o.params.is_empty() {
+        return -1;
+    }
+    // the object is changed (and copied, if it is shared) only for elements with parameters
+    if o.parts.iter().any(|e| !e.passed.is_empty()) {
+        let Some(o) = doc.obj_mut(obj) else { return -1 };
+        let objparams = o.params.clone();
+        for e in o.parts.iter_mut() {
             if e.passed.is_empty() {
                 continue;
             }
@@ -796,14 +809,7 @@ pub fn opsubstitute(
             }
         }
     }
-    if let Some(o) = doc.obj_mut(obj) {
-        o.parts = parts;
-    }
-    if objparams.is_empty() {
-        -1
-    } else {
-        retval
-    }
+    retval
 }
 
 #[cfg(test)]

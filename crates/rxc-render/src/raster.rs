@@ -18,12 +18,13 @@
 //! Stipples are drawn the way Cairo does: as the color with opacity (1 + stipple) / 8
 //! (blended with white for `OPAQUE`).
 
-use crate::canvas::{Canvas, Mask, P};
+use crate::canvas::P;
+use crate::display::RasterSurface;
 use crate::png::{Image, MAX_DIM};
-use crate::stroke::{stroke, Cap, Join, StrokeStyle};
+use crate::stroke::{Cap, Join, StrokeStyle};
 use crate::svg::{ctm_scale, flipadjust, glyph_height, line_lengths};
 use rxc_geom::{to_short, Matrix, Point};
-use rxc_model::params::{opsubstitute, resolve_string, ExprEval, ParamCtx};
+use rxc_model::params::{has_params, opsubstitute, resolve_string, ExprEval, ParamCtx};
 use rxc_model::*;
 use rxc_text::bbox::{pinadjust, toplevelheight, toplevelwidth};
 use rxc_text::{glyph_metrics, ulength_parts};
@@ -126,16 +127,12 @@ pub fn render_page_rgba(
     };
     let mut r = Renderer {
         doc,
-        out: RasterSurface {
-            cv: Canvas::new(w, h),
-            clip: None,
-            saved: Vec::new(),
-        },
+        out: RasterSurface::new(w, h),
         marks: None,
     };
     let mut top = pinst;
     r.object(&ctm, &mut top, 0, FOREGROUND, wirewidth, eval);
-    r.out.cv.img
+    r.out.finish()
 }
 
 /// The user-to-pixel transform of an editor view (y down): `scale` pixels per user
@@ -166,7 +163,7 @@ pub fn render_instance_view(
     w: u32,
     h: u32,
 ) -> Image {
-    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 0, None)
+    draw_instance(doc, eval, inst, wirewidth, ctm, w, h, 0, None).finish()
 }
 
 /// The "x" the window draws where a pin or info label is attached; exports have none.
@@ -178,7 +175,7 @@ pub struct PinMarks {
     pub placed: bool,
 }
 
-/// [`render_instance_view`] with the pins marked.
+/// [`render_instance_view`] with the pins marked, into the `w` x `h` RGBA8 pixels `out`.
 #[allow(clippy::too_many_arguments)]
 pub fn render_editor_view(
     doc: &mut Doc,
@@ -189,8 +186,9 @@ pub fn render_editor_view(
     w: u32,
     h: u32,
     marks: PinMarks,
-) -> Image {
-    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 0, Some(marks))
+    out: &mut [u8],
+) {
+    draw_instance(doc, eval, inst, wirewidth, ctm, w, h, 0, Some(marks)).finish_into(out);
 }
 
 /// [`render_instance_view`] with `inst` drawn as a placed instance (level 1), as library
@@ -205,11 +203,11 @@ pub fn render_instance_as_placed(
     w: u32,
     h: u32,
 ) -> Image {
-    render_instance_at_level(doc, eval, inst, wirewidth, ctm, w, h, 1, None)
+    draw_instance(doc, eval, inst, wirewidth, ctm, w, h, 1, None).finish()
 }
 
 #[allow(clippy::too_many_arguments)]
-fn render_instance_at_level(
+fn draw_instance(
     doc: &mut Doc,
     eval: &mut dyn ExprEval,
     inst: &Instance,
@@ -219,7 +217,7 @@ fn render_instance_at_level(
     h: u32,
     level: usize,
     marks: Option<PinMarks>,
-) -> Image {
+) -> RasterSurface {
     let (w, h) = (w.clamp(1, MAX_DIM), h.clamp(1, MAX_DIM));
     let finite = [ctm.a, ctm.b, ctm.c, ctm.d, ctm.e, ctm.f]
         .iter()
@@ -227,11 +225,7 @@ fn render_instance_at_level(
     let det = ctm.a * ctm.e - ctm.b * ctm.d;
     let mut r = Renderer {
         doc,
-        out: RasterSurface {
-            cv: Canvas::new(w, h),
-            clip: None,
-            saved: Vec::new(),
-        },
+        out: RasterSurface::new(w, h),
         marks,
     };
     if finite && det.abs() > 1e-12 {
@@ -243,7 +237,7 @@ fn render_instance_at_level(
         let mut top = inst.clone();
         r.object(ctm, &mut top, level, FOREGROUND, ww, eval);
     }
-    r.out.cv.img
+    r.out
 }
 
 /// The device transform of page `page` drawn into a `w` x `h` device area (y down): the
@@ -281,12 +275,12 @@ pub(crate) fn page_frame(
 /// device coordinates (y down). A clip set by [`Surface::clip`] intersects the current one
 /// and lasts until the matching [`Surface::restore`].
 pub(crate) trait Surface {
-    /// Fill polygons (nonzero rule) with a color at opacity `alpha`.
-    fn fill(&mut self, polys: &[Vec<P>], rgb: [u8; 3], alpha: f32);
+    /// Fill a polygon (nonzero rule) with a color at opacity `alpha`.
+    fn fill(&mut self, pts: &[P], rgb: [u8; 3], alpha: f32);
     /// Stroke a polyline.
     fn stroke(&mut self, pts: &[P], closed: bool, st: &StrokeStyle, rgb: [u8; 3]);
-    /// Intersect the clip region with the polygons.
-    fn clip(&mut self, polys: &[Vec<P>]);
+    /// Intersect the clip region with the polygon.
+    fn clip(&mut self, pts: &[P]);
     /// Save the clip region.
     fn save(&mut self);
     /// Restore the clip region saved last.
@@ -294,84 +288,6 @@ pub(crate) trait Surface {
     /// Draw image `img` (top row first) on the unit-pixel square centered on the origin of
     /// `lm` (`UDrawGraphic`); `img.rgb` holds at least `width * height * 3` bytes.
     fn image(&mut self, lm: &Matrix, img: &rxc_model::Image, index: usize);
-}
-
-/// The raster surface: an anti-aliased canvas with an optional coverage clip.
-struct RasterSurface {
-    cv: Canvas,
-    clip: Option<Mask>,
-    saved: Vec<Option<Mask>>,
-}
-
-impl Surface for RasterSurface {
-    fn fill(&mut self, polys: &[Vec<P>], rgb: [u8; 3], alpha: f32) {
-        self.cv.fill(polys, rgb, alpha, self.clip.as_ref());
-    }
-
-    fn stroke(&mut self, pts: &[P], closed: bool, st: &StrokeStyle, rgb: [u8; 3]) {
-        let mut polys = Vec::new();
-        stroke(pts, closed, st, &mut polys);
-        self.cv.fill(&polys, rgb, 1.0, self.clip.as_ref());
-    }
-
-    fn clip(&mut self, polys: &[Vec<P>]) {
-        self.clip = Some(self.cv.mask(polys, self.clip.as_ref()));
-    }
-
-    fn save(&mut self) {
-        self.saved.push(self.clip.clone());
-    }
-
-    fn restore(&mut self) {
-        if let Some(c) = self.saved.pop() {
-            self.clip = c;
-        }
-    }
-
-    fn image(&mut self, lm: &Matrix, img: &rxc_model::Image, _index: usize) {
-        let (iw, ih) = (img.width as f32, img.height as f32);
-        let corners = [
-            tf(lm, -iw / 2.0, -ih / 2.0),
-            tf(lm, iw / 2.0, -ih / 2.0),
-            tf(lm, iw / 2.0, ih / 2.0),
-            tf(lm, -iw / 2.0, ih / 2.0),
-        ];
-        let mut inv = *lm;
-        inv.invert();
-        let (w, h) = (self.cv.width(), self.cv.height());
-        let fx = |f: fn(f32, f32) -> f32, init: f32, sel: fn(&P) -> f32| {
-            corners.iter().map(sel).fold(init, f)
-        };
-        let x0 = fx(f32::min, f32::MAX, |p| p.x).floor().max(0.0) as usize;
-        let x1 = (fx(f32::max, f32::MIN, |p| p.x).ceil().max(0.0) as usize).min(w);
-        let y0 = fx(f32::min, f32::MAX, |p| p.y).floor().max(0.0) as usize;
-        let y1 = (fx(f32::max, f32::MIN, |p| p.y).ceil().max(0.0) as usize).min(h);
-        for y in y0..y1 {
-            for x in x0..x1 {
-                let q = tf(&inv, x as f32 + 0.5, y as f32 + 0.5);
-                let ix = (q.x + iw / 2.0).floor();
-                let iy = (ih / 2.0 - q.y).floor();
-                if ix < 0.0 || iy < 0.0 || ix >= iw || iy >= ih {
-                    continue;
-                }
-                let si = (iy as usize * img.width as usize + ix as usize) * 3;
-                let di = (y * w + x) * 4;
-                let a = self
-                    .clip
-                    .as_ref()
-                    .map(|c| c.data.get(y * w + x).copied().unwrap_or(0) as f32 / 255.0)
-                    .unwrap_or(1.0);
-                if let (Some(s), Some(d)) = (
-                    img.rgb.get(si..si + 3),
-                    self.cv.img.data.get_mut(di..di + 4),
-                ) {
-                    for k in 0..3 {
-                        d[k] = (d[k] as f32 + (s[k] as f32 - d[k] as f32) * a + 0.5) as u8;
-                    }
-                }
-            }
-        }
-    }
 }
 
 pub(crate) struct Renderer<'d, S: Surface> {
@@ -469,20 +385,19 @@ impl<S: Surface> Renderer<'_, S> {
             return;
         }
         let rgb = self.rgb(color);
-        let path = vec![pts.to_vec()];
         if style & CLIPMASK == 0 || SHOW_CLIPMASKS {
             if style & FILLED != 0 || style & OPAQUE != 0 {
                 if style & FILLSOLID == FILLSOLID {
-                    self.out.fill(&path, rgb, 1.0);
+                    self.out.fill(pts, rgb, 1.0);
                 } else if style & FILLED == 0 {
-                    self.out.fill(&path, [255, 255, 255], 1.0);
+                    self.out.fill(pts, [255, 255, 255], 1.0);
                 } else {
                     let m = (1 + ((style & FILLSOLID) >> 5)) as f32 / 8.0;
                     if style & OPAQUE != 0 {
                         let b = rgb.map(|c| (m * c as f32 + (1.0 - m) * 255.0 + 0.5) as u8);
-                        self.out.fill(&path, b, 1.0);
+                        self.out.fill(pts, b, 1.0);
                     } else {
-                        self.out.fill(&path, rgb, m);
+                        self.out.fill(pts, rgb, m);
                     }
                 }
             }
@@ -514,7 +429,7 @@ impl<S: Surface> Renderer<'_, S> {
             }
         }
         if style & CLIPMASK != 0 {
-            self.out.clip(&path);
+            self.out.clip(pts);
         }
     }
 
@@ -609,14 +524,15 @@ impl<S: Surface> Renderer<'_, S> {
         }
         let obj = inst.thisobject;
         opsubstitute(self.doc, obj, Some(inst), eval);
-        let Some(o) = self.doc.obj(obj) else { return };
-        let parts = o.parts.clone();
-        let objparams = o.params.clone();
+        // one more user of the object, not a copy
+        let Some(o) = self.doc.objects.get(obj.0).cloned() else {
+            return;
+        };
         self.out.save();
 
         let defaultcolor = passcolor;
         let mut curcolor = passcolor;
-        for e in &parts {
+        for e in &o.parts {
             if e.flags & DRAW_HIDE != 0 {
                 continue;
             }
@@ -635,7 +551,7 @@ impl<S: Surface> Renderer<'_, S> {
                 Kind::Label(l) => {
                     if level == 0 || l.pin == 0 || l.anchor & PINVISIBLE != 0 {
                         let ctx = ParamCtx {
-                            objparams: &objparams,
+                            objparams: &o.params,
                             inst: Some(inst),
                         };
                         self.string(&lctm, l, curcolor, &ctx, eval);
@@ -662,9 +578,10 @@ impl<S: Surface> Renderer<'_, S> {
         if depth > GLYPH_DEPTH {
             return;
         }
-        let Some(o) = self.doc.obj(gid) else { return };
-        let parts = o.parts.clone();
-        for e in &parts {
+        let Some(o) = self.doc.objects.get(gid.0).cloned() else {
+            return;
+        };
+        for e in &o.parts {
             match &e.kind {
                 Kind::Instance(i) => {
                     let mut lm = *m;
@@ -689,12 +606,12 @@ impl<S: Surface> Renderer<'_, S> {
         color: i32,
         tmpscale: f32,
     ) {
-        let Some(font) = self.doc.fonts.get(ffont) else {
+        let fonts = self.doc.fonts.clone();
+        let Some(font) = fonts.get(ffont) else {
             return;
         };
         let fscale = font.scale;
         let fflags = font.flags;
-        let encoding = font.encoding.clone();
         let tmpthick = if fflags & 0x21 == 0x21 { 4.0 } else { 2.0 };
         for &c in text {
             let p = Point::new(to_short(offset.x as f64), to_short(offset.y as f64));
@@ -705,7 +622,7 @@ impl<S: Surface> Renderer<'_, S> {
             if fflags & 0x22 == 0x22 {
                 cm.slant(0.25);
             }
-            if let Some(Some(gid)) = encoding.get(c as usize) {
+            if let Some(Some(gid)) = font.encoding.get(c as usize) {
                 let mut gm = cm;
                 gm.pre_mult(Point::new(0, 0), fscale, 0.0);
                 self.glyph(&gm, *gid, color, tmpthick, 0);
@@ -766,9 +683,15 @@ impl<S: Surface> Renderer<'_, S> {
         lctm.pre_mult(label.position, label.scale, label.rotation);
         let tmpanchor = flipadjust(label.anchor, &mut lctm);
 
-        let parts = resolve_string(&label.string, ctx, false, eval);
-        let tmpext = ulength_parts(self.doc, &parts);
-        let padding: Option<Vec<f32>> = line_lengths(self.doc, &parts)
+        let resolved;
+        let parts: &[StringPart] = if has_params(&label.string) {
+            resolved = resolve_string(&label.string, ctx, false, eval);
+            &resolved
+        } else {
+            &label.string
+        };
+        let tmpext = ulength_parts(self.doc, parts);
+        let padding: Option<Vec<f32>> = line_lengths(self.doc, parts)
             .map(|v| v.into_iter().map(|x| tmpext.maxwidth as f32 - x).collect());
 
         let mw = tmpext.maxwidth;

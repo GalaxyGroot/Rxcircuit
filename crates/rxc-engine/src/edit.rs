@@ -459,7 +459,7 @@ impl Engine {
 
     /// `delete_element` on the selection of the current object: removes the selected
     /// elements and returns them.
-    pub fn delete_selection(&mut self, ev: &mut dyn ExprEval) -> Vec<(Handle, Element)> {
+    pub fn delete_selection(&mut self, ev: &mut dyn ExprEval) -> Vec<(Handle, Shared<Element>)> {
         let Some(obj) = self.top_obj() else {
             return Vec::new();
         };
@@ -954,7 +954,7 @@ impl Engine {
             let mut pts = Vec::with_capacity(numpoints);
             let mut lastpt = None;
             for (k, &i) in order.iter().enumerate() {
-                let Some(Kind::Polygon(p)) = part(i).map(|e| e.kind) else {
+                let Some(Kind::Polygon(p)) = part(i).map(|e| e.into_inner().kind) else {
                     continue;
                 };
                 let n = p.points.len();
@@ -998,14 +998,14 @@ impl Engine {
                         if rev {
                             p.points.reverse();
                         }
-                        path.parts.push(e);
+                        path.parts.push(e.into_inner());
                     }
                     Kind::Spline(s) => {
                         if rev {
                             s.ctrl.reverse();
                             s.calc();
                         }
-                        path.parts.push(e);
+                        path.parts.push(e.into_inner());
                     }
                     Kind::Arc(a) => {
                         let mut a = a.clone();
@@ -1036,13 +1036,11 @@ impl Engine {
         let Some(obj) = self.top_obj() else { return };
         let mut paths = Vec::new();
         for &i in &self.sel {
-            if let Some(Element {
-                kind: Kind::Path(p),
-                color,
-                ..
-            }) = self.doc.obj(obj).and_then(|o| o.parts.get(i))
-            {
-                paths.push((i, p.clone(), *color));
+            let Some(e) = self.doc.obj(obj).and_then(|o| o.parts.get(i)) else {
+                continue;
+            };
+            if let Kind::Path(p) = &e.kind {
+                paths.push((i, p.clone(), e.color));
             }
         }
         if paths.is_empty() {

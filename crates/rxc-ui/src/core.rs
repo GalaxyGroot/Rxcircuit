@@ -1125,13 +1125,21 @@ impl Core {
     /// Render the current object into a `w` x `h` pixel image (`ppp` pixels per point),
     /// selected and edited elements in the select color.
     pub fn render(&mut self, w: u32, h: u32, ppp: f64) -> Image {
+        let mut img = Image::new(w.max(1), h.max(1), [255, 255, 255, 255]);
+        self.render_into(img.width, img.height, ppp, &mut img.data);
+        img
+    }
+
+    /// [`Self::render`] into the `w` x `h` RGBA8 pixels `out`, which are left alone if
+    /// there is nothing to show.
+    pub fn render_into(&mut self, w: u32, h: u32, ppp: f64, out: &mut [u8]) {
         let Script { interp, engine, .. } = &mut self.script;
         let Ok(mut e) = engine.try_borrow_mut() else {
-            return Image::new(w.max(1), h.max(1), [255, 255, 255, 255]);
+            return;
         };
         let top = e.top;
         let Some(inst) = e.instance(top) else {
-            return Image::new(w.max(1), h.max(1), [255, 255, 255, 255]);
+            return;
         };
         let ww = e
             .doc
@@ -1175,7 +1183,7 @@ impl Core {
             ppp: ppp as f32,
             placed: e.settings.pinpointon,
         };
-        let img = render_editor_view(&mut e.doc, &mut ev, &inst, ww, &m, w, h, marks);
+        render_editor_view(&mut e.doc, &mut ev, &inst, ww, &m, w, h, marks, out);
         if let Some(o) = obj.and_then(|o| e.doc.obj_mut(o)) {
             for (i, c) in saved {
                 if let Some(p) = o.parts.get_mut(i) {
@@ -1183,7 +1191,6 @@ impl Core {
                 }
             }
         }
-        img
     }
 
     // ------------------------------------------------------------------ info

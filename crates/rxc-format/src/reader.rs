@@ -1902,7 +1902,7 @@ impl<'a> Reader<'a> {
 
     fn push_part(&mut self, local: ObjId, e: Element) {
         if let Some(o) = self.doc.obj_mut(local) {
-            o.parts.push(e);
+            o.parts.push(e.into());
         }
     }
 
@@ -2749,7 +2749,7 @@ pub fn objcompare(doc: &Doc, a: ObjId, b: ObjId) -> bool {
             }
         }
     }
-    let mut glist: Vec<&Element> = ob.parts.iter().collect();
+    let mut glist: Vec<&Element> = ob.parts.iter().map(|e| &**e).collect();
     for ea in &oa.parts {
         let mut hit = None;
         for (gi, g) in glist.iter().enumerate() {

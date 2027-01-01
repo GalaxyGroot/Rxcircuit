@@ -37,7 +37,7 @@ impl Netlister {
         net: &GList,
         topobject: ObjId,
     ) -> Vec<NetDraw> {
-        let cx = Cx { doc, ev, n: self };
+        let cx = self.cx(doc, ev);
         let mut out: Vec<NetDraw> = Vec::new();
         let mut path = Vec::new();
         for lbus in 0..net.subnets().max(1) {
@@ -61,7 +61,7 @@ impl Netlister {
         elem: (ObjId, usize),
         poly: bool,
     ) -> Option<(GList, usize)> {
-        let cx = Cx { doc, ev, n: self };
+        let cx = self.cx(doc, ev);
         cx.is_resolved(chain, 0, elem, poly)
     }
 
@@ -76,7 +76,7 @@ impl Netlister {
         master: ObjId,
         inst: Option<InstRef>,
     ) -> Vec<String> {
-        let mut cx = Cx { doc, ev, n: self };
+        let mut cx = self.cx(doc, ev);
         let buschar = cx.doc.buschar;
         let mut names = Vec::new();
         if net.list.is_empty() {

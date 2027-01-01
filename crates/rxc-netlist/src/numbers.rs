@@ -179,7 +179,7 @@ impl Cx<'_> {
             here.push(Part {
                 object: cschem,
                 inst: call.callinst,
-                device: String::from_utf8_lossy(&self.call_devname(&call)).into_owned(),
+                device: String::from_utf8_lossy(self.call_devname(&call)).into_owned(),
                 number,
                 at: inst.position,
                 key,

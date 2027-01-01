@@ -11,6 +11,7 @@ use crate::menus::{self, Action, MenuEntry, Node, TOOLBAR};
 use crate::view::{thumb, URect};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use rxc_engine::tools::{CursorShape, ToolEvent, ToolResult};
+use rxc_render::MAX_DIM;
 use std::sync::{Arc, Mutex};
 
 /// Width of the scrollbars.
@@ -925,11 +926,11 @@ impl App {
             return;
         }
         let ppp = ctx.pixels_per_point() as f64;
-        let img = self.core.render(size[0] as u32, size[1] as u32, ppp);
-        let ci = egui::ColorImage::from_rgba_unmultiplied(
-            [img.width as usize, img.height as usize],
-            &img.data,
-        );
+        // drawn into the window's own pixels: they have the same layout, and the picture
+        // is opaque
+        let mut ci = egui::ColorImage::filled(size, Color32::WHITE);
+        self.core
+            .render_into(size[0] as u32, size[1] as u32, ppp, ci.as_raw_mut());
         match &mut self.texture {
             Some(t) => t.set(ci, egui::TextureOptions::NEAREST),
             None => {
@@ -1171,8 +1172,8 @@ impl App {
         self.canvas_rect = rect;
         let ppp = ui.ctx().pixels_per_point();
         let size = [
-            ((rect.width() * ppp).round() as usize).max(1),
-            ((rect.height() * ppp).round() as usize).max(1),
+            ((rect.width() * ppp).round() as usize).clamp(1, MAX_DIM as usize),
+            ((rect.height() * ppp).round() as usize).clamp(1, MAX_DIM as usize),
         ];
         self.texture(ui.ctx(), size);
         let painter = ui.painter_at(rect);

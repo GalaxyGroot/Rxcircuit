@@ -13,7 +13,8 @@
 //! aliasing behaves exactly as in C. Linked lists keep their C order through explicit
 //! `next` links (label/polygon lists) or head-first vectors (ports, calls).
 
-use rxc_model::params::{resolve_string, ExprEval, ParamCtx};
+use crate::index::Found;
+use rxc_model::params::{has_params, resolve_string, ExprEval, ParamCtx};
 use rxc_model::*;
 
 /// Index of a net record (`Genericlist`) in the arena.
@@ -66,6 +67,17 @@ impl GList {
             self.list.get(i).map(|b| b.netid).unwrap_or(0)
         }
     }
+
+    /// The net IDs: the single net, or those of the bus.
+    pub fn netids(&self) -> impl Iterator<Item = i32> + '_ {
+        let single = self.list.is_empty().then_some(self.id);
+        single.into_iter().chain(self.list.iter().map(|b| b.netid))
+    }
+
+    /// The highest net ID, at least 0.
+    pub fn max(&self) -> i32 {
+        self.netids().fold(0, i32::max)
+    }
 }
 
 /// An instance (`objinstptr`): a page's top instance or an instance element.
@@ -77,14 +89,14 @@ pub enum InstRef {
 
 /// A label (`labelptr`): an element of an object, or a global-net label (not in any
 /// object, `new_global_pin`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LabRef {
     Obj(ObjId, usize),
     Global(usize),
 }
 
 /// Labellist entry.
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct LEntry {
     pub g: G,
     pub cschem: ObjId,
@@ -94,7 +106,7 @@ pub struct LEntry {
 }
 
 /// Polylist entry.
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct PEntry {
     pub g: G,
     pub cschem: ObjId,
@@ -202,6 +214,7 @@ pub struct Cx<'a> {
     pub doc: &'a mut Doc,
     pub ev: &'a mut dyn ExprEval,
     pub n: &'a mut Netlister,
+    pub(crate) found: Found,
 }
 
 pub const MATCH_EXACT: i32 = 0;
@@ -282,6 +295,7 @@ impl Cx<'_> {
     }
 
     pub fn gm(&mut self, g: G) -> Option<&mut GList> {
+        self.found.nets_changed();
         self.n.gl.get_mut(g)
     }
 
@@ -333,7 +347,7 @@ impl Cx<'_> {
     }
 
     pub fn part(&self, o: ObjId, i: usize) -> Option<&Element> {
-        self.doc.obj(o).and_then(|x| x.parts.get(i))
+        self.doc.obj(o).and_then(|x| x.parts.get(i)).map(|e| &**e)
     }
 
     pub fn on(&self, o: ObjId) -> Option<&ObjNet> {
@@ -363,29 +377,39 @@ impl Cx<'_> {
         self.walk_labels(self.labels_head(o))
     }
 
-    pub fn walk_labels(&self, mut cur: Option<usize>) -> Vec<usize> {
-        let mut v = Vec::new();
-        while let Some(i) = cur {
-            if v.len() > self.n.lents.len() {
-                break; // cycle guard
-            }
-            v.push(i);
-            cur = self.n.lents.get(i).and_then(|e| e.next);
-        }
-        v
+    pub fn walk_labels(&self, start: Option<usize>) -> Vec<usize> {
+        self.labels_from(start).collect()
+    }
+
+    /// The label list from entry `cur` on (as many entries as there are at most, should
+    /// it be a cycle).
+    pub(crate) fn labels_from(&self, mut cur: Option<usize>) -> impl Iterator<Item = usize> + '_ {
+        let lents = &self.n.lents;
+        let next = move || {
+            let i = cur?;
+            cur = lents.get(i).and_then(|e| e.next);
+            Some(i)
+        };
+        std::iter::from_fn(next).take(lents.len() + 1)
+    }
+
+    pub(crate) fn labels(&self, o: ObjId) -> impl Iterator<Item = usize> + '_ {
+        self.labels_from(self.labels_head(o))
+    }
+
+    pub(crate) fn polys(&self, o: ObjId) -> impl Iterator<Item = usize> + '_ {
+        let pents = &self.n.pents;
+        let mut cur = self.polys_head(o);
+        let next = move || {
+            let i = cur?;
+            cur = pents.get(i).and_then(|e| e.next);
+            Some(i)
+        };
+        std::iter::from_fn(next).take(pents.len() + 1)
     }
 
     pub fn poly_list(&self, o: ObjId) -> Vec<usize> {
-        let mut v = Vec::new();
-        let mut cur = self.polys_head(o);
-        while let Some(i) = cur {
-            if v.len() > self.n.pents.len() {
-                break;
-            }
-            v.push(i);
-            cur = self.n.pents.get(i).and_then(|e| e.next);
-        }
-        v
+        self.polys(o).collect()
     }
 
     pub fn lent(&self, l: usize) -> Option<&LEntry> {
@@ -417,6 +441,7 @@ impl Cx<'_> {
     }
 
     pub fn callm(&mut self, c: usize) -> Option<&mut Call> {
+        self.found.numbers = None;
         self.n.calls.get_mut(c)
     }
 
@@ -572,11 +597,14 @@ impl Cx<'_> {
         font_first(self.label_str(l))
     }
 
-    pub fn poly_points(&self, p: (ObjId, usize)) -> Vec<Point> {
+    pub(crate) fn points(&self, p: (ObjId, usize)) -> &[Point] {
         self.part(p.0, p.1)
             .and_then(|e| e.as_polygon())
-            .map(|x| x.points.clone())
-            .unwrap_or_default()
+            .map_or(&[], |x| &x.points)
+    }
+
+    pub fn poly_points(&self, p: (ObjId, usize)) -> Vec<Point> {
+        self.points(p).to_vec()
     }
 
     // ----- strings with parameters ---------------------------------------------------
@@ -627,6 +655,22 @@ impl Cx<'_> {
         self.resolve(&s, inst)
     }
 
+    /// Is the string of `l`, resolved for `inst`, the same as `other`
+    /// (`stringcomprelaxed`)?
+    pub(crate) fn label_is(
+        &mut self,
+        l: LabRef,
+        inst: Option<InstRef>,
+        other: &[StringPart],
+    ) -> bool {
+        let s = self.label_str(l);
+        if !has_params(s) {
+            return self.stringcomprelaxed(s, other) == 0;
+        }
+        let r = self.resolve_label(l, inst);
+        self.stringcomprelaxed(&r, other) == 0
+    }
+
     /// `textprint`
     pub fn textprint(&mut self, parts: &[StringPart], inst: Option<InstRef>) -> Vec<u8> {
         let r = self.resolve(parts, inst);
@@ -655,72 +699,46 @@ impl Cx<'_> {
 
     /// `netmax`
     pub fn netmax(&self, o: ObjId) -> i32 {
-        let mut smax = 0;
-        for p in self.poly_list(o) {
-            if let Some(g) = self.gref(self.pg(p)) {
-                if g.list.is_empty() {
-                    smax = smax.max(g.id);
-                } else {
-                    for b in &g.list {
-                        smax = smax.max(b.netid);
-                    }
-                }
-            }
-        }
-        for l in self.label_list(o) {
-            if let Some(g) = self.gref(self.lg(l)) {
-                if g.list.is_empty() {
-                    smax = smax.max(g.id);
-                } else {
-                    for b in &g.list {
-                        smax = smax.max(b.netid);
-                    }
-                }
-            }
-        }
-        smax
+        *self.found.netmax.borrow_mut().entry(o).or_insert_with(|| {
+            let polys = self.polys(o).map(|p| self.pg(p));
+            let labels = self.labels(o).map(|l| self.lg(l));
+            polys
+                .chain(labels)
+                .filter_map(|g| self.gref(g))
+                .fold(0, |m, g| m.max(g.max()))
+        })
     }
 
     /// `globalmax`
     pub fn globalmax(&self) -> i32 {
-        let mut smin = 0;
-        for l in self.walk_labels(self.n.global_labels) {
-            if let Some(g) = self.gref(self.lg(l)) {
-                if g.list.is_empty() {
-                    smin = smin.min(g.id);
-                } else {
-                    for b in &g.list {
-                        smin = smin.min(b.netid);
-                    }
-                }
-            }
-        }
-        smin
+        self.labels_from(self.n.global_labels)
+            .filter_map(|l| self.gref(self.lg(l)))
+            .flat_map(|g| g.netids())
+            .fold(0, i32::min)
     }
 
-    fn net_labels(&self, netid: i32, o: ObjId) -> Vec<usize> {
-        if netid < 0 {
-            self.walk_labels(self.n.global_labels)
+    fn net_labels(&self, netid: i32, o: ObjId) -> impl Iterator<Item = usize> + '_ {
+        self.labels_from(if netid < 0 {
+            self.n.global_labels
         } else {
-            self.label_list(o)
-        }
+            self.labels_head(o)
+        })
     }
 
     /// `NetToLabel`
     pub fn net_to_label(&self, netid: i32, o: ObjId) -> Option<LabRef> {
+        if let Some(found) = self.names(netid, o, |n| n.labels.get(&netid).copied()) {
+            return found;
+        }
         let mut standby = None;
         for l in self.net_labels(netid, o) {
             let Some(e) = self.lent(l) else { continue };
             let Some(g) = self.gref(e.g) else { continue };
-            let n = g.subnets().max(1);
-            for b in 0..n {
-                if g.netid_at(b) == netid {
-                    if self.label_font_first(e.label) {
-                        return Some(e.label);
-                    } else if standby.is_none() {
-                        standby = Some(e.label);
-                    }
+            if g.netids().any(|n| n == netid) {
+                if self.label_font_first(e.label) {
+                    return Some(e.label);
                 }
+                standby = standby.or(Some(e.label));
             }
         }
         standby
@@ -728,61 +746,34 @@ impl Cx<'_> {
 
     /// `NetToPosition`
     pub fn net_to_position(&self, netid: i32, o: ObjId) -> Option<Point> {
-        for p in self.poly_list(o) {
-            let Some(e) = self.n.pents.get(p) else {
-                continue;
-            };
-            let Some(g) = self.gref(e.g) else { continue };
-            for b in 0..g.subnets().max(1) {
-                if g.netid_at(b) == netid {
-                    return self.poly_points(e.poly).first().copied();
-                }
-            }
+        let has = |g: G| self.gref(g).is_some_and(|g| g.netids().any(|n| n == netid));
+        if let Some(e) = self
+            .polys(o)
+            .filter_map(|p| self.n.pents.get(p))
+            .find(|e| has(e.g))
+        {
+            return self.points(e.poly).first().copied();
         }
-        for l in self.net_labels(netid, o) {
-            let Some(e) = self.lent(l) else { continue };
-            let Some(g) = self.gref(e.g) else { continue };
-            for b in 0..g.subnets().max(1) {
-                if g.netid_at(b) == netid {
-                    return Some(self.label_pos(e.label));
-                }
-            }
-        }
-        None
+        self.net_labels(netid, o)
+            .filter_map(|l| self.lent(l))
+            .find(|e| has(e.g))
+            .map(|e| self.label_pos(e.label))
     }
 
     /// `getsubnet`
     pub fn getsubnet(&self, netid: i32, o: ObjId) -> i32 {
-        for p in self.poly_list(o) {
-            let Some(g) = self.gref(self.pg(p)) else {
-                continue;
-            };
-            if g.list.is_empty() {
-                if g.id == netid {
-                    return -1;
-                }
-            } else {
-                for b in &g.list {
-                    if b.netid == netid {
-                        return b.subnetid;
-                    }
-                }
-            }
+        if let Some(found) = self.names(netid, o, |n| n.subnets.get(&netid).copied()) {
+            return found.unwrap_or(-1);
         }
-        for l in self.net_labels(netid, o) {
-            let Some(g) = self.gref(self.lg(l)) else {
-                continue;
-            };
+        let polys = self.polys(o).map(|p| self.pg(p));
+        let labels = self.net_labels(netid, o).map(|l| self.lg(l));
+        for g in polys.chain(labels).filter_map(|g| self.gref(g)) {
             if g.list.is_empty() {
                 if g.id == netid {
                     return -1;
                 }
-            } else {
-                for b in &g.list {
-                    if b.netid == netid {
-                        return b.subnetid;
-                    }
-                }
+            } else if let Some(b) = g.list.iter().find(|b| b.netid == netid) {
+                return b.subnetid;
             }
         }
         -1
@@ -799,8 +790,9 @@ impl Cx<'_> {
 
     /// `match_buses`
     pub fn match_buses(&self, a: G, b: G, mode: i32) -> bool {
-        let l1 = self.g(a);
-        let l2 = self.g(b);
+        let none = GList::default();
+        let l1 = self.gref(a).unwrap_or(&none);
+        let l2 = self.gref(b).unwrap_or(&none);
         let (s1, s2) = (l1.subnets(), l2.subnets());
         // A wire (no subnets) matches a bus of one subnet; other sizes never match.
         if s1 != s2 && ((s1 != 0 && s2 != 0) || (s1 != 1 && s2 != 1)) {

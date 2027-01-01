@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Parts of a document that copies of it have in common.
 //!
-//! The undo history keeps a whole [`crate::Doc`] per step. Its objects, libraries, fonts
-//! and image bytes are [`Shared`]: a copy of the document only counts one more user of
-//! each, and the first change to one of them makes a copy of that one alone.
+//! The undo history keeps a whole [`crate::Doc`] per step. Its objects, the elements of
+//! each object, libraries, fonts and image bytes are [`Shared`]: a copy of the document
+//! only counts one more user of each, and the first change to one of them makes a copy of
+//! that one alone.
 
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -21,6 +22,13 @@ impl<T> Shared<T> {
     /// hold).
     pub fn same(a: &Shared<T>, b: &Shared<T>) -> bool {
         Arc::ptr_eq(&a.0, &b.0)
+    }
+}
+
+impl<T: Clone> Shared<T> {
+    /// The value itself, copied if something else uses it too.
+    pub fn into_inner(self) -> T {
+        Arc::unwrap_or_clone(self.0)
     }
 }
 

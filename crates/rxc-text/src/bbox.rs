@@ -4,7 +4,7 @@
 //! toplevelwidth, toplevelheight, extendschembbox, pinadjust).
 
 use crate::ulength;
-use rxc_geom::{transform_points, Extents};
+use rxc_geom::{transform_array, Extents};
 use rxc_model::params::{opsubstitute, ExprEval, ParamCtx};
 use rxc_model::*;
 
@@ -38,7 +38,7 @@ pub fn pinadjust(anchor: u16, p: &mut Point, dir: i32) {
 }
 
 /// `labelbbox`: the 4 corners of a label in its parent's coordinates.
-pub fn labelbbox(doc: &Doc, l: &Label, ctx: &ParamCtx<'_>, eval: &mut dyn ExprEval) -> Vec<Point> {
+pub fn labelbbox(doc: &Doc, l: &Label, ctx: &ParamCtx<'_>, eval: &mut dyn ExprEval) -> [Point; 4] {
     let t = ulength(doc, l, ctx, eval);
     let mw = t.maxwidth;
     let x0 = if l.anchor & NOTLEFT != 0 {
@@ -72,11 +72,11 @@ pub fn labelbbox(doc: &Doc, l: &Label, ctx: &ParamCtx<'_>, eval: &mut dyn ExprEv
             pinadjust(l.anchor, p, 1);
         }
     }
-    transform_points(&pts, l.position, l.scale, l.rotation)
+    transform_array(pts, l.position, l.scale, l.rotation)
 }
 
 /// `objinstbbox`
-pub fn objinstbbox(i: &Instance, extend: i32) -> Vec<Point> {
+pub fn objinstbbox(i: &Instance, extend: i32) -> [Point; 4] {
     let b = i.bbox;
     let llx = (b.lowerleft.x as i32 - extend) as i16;
     let lly = (b.lowerleft.y as i32 - extend) as i16;
@@ -88,11 +88,11 @@ pub fn objinstbbox(i: &Instance, extend: i32) -> Vec<Point> {
         Point::new(urx, ury),
         Point::new(urx, lly),
     ];
-    transform_points(&pts, i.position, i.scale, i.rotation)
+    transform_array(pts, i.position, i.scale, i.rotation)
 }
 
 /// `graphicbbox`
-pub fn graphicbbox(doc: &Doc, g: &Graphic) -> Vec<Point> {
+pub fn graphicbbox(doc: &Doc, g: &Graphic) -> [Point; 4] {
     let (w, h) = doc
         .images
         .get(g.image)
@@ -106,7 +106,7 @@ pub fn graphicbbox(doc: &Doc, g: &Graphic) -> Vec<Point> {
         Point::new(hw, hh),
         Point::new(-hw, hh),
     ];
-    transform_points(&pts, g.position, g.scale, g.rotation)
+    transform_array(pts, g.position, g.scale, g.rotation)
 }
 
 /// `calcextents` (polygons, splines, arcs)
@@ -189,7 +189,10 @@ fn is_clipmask(e: &Element) -> bool {
 /// elements with this instance's values), and its `schembbox` from hidden pins.
 pub fn calcbboxinst(doc: &mut Doc, inst: &mut Instance, eval: &mut dyn ExprEval) {
     let obj = inst.thisobject;
-    let Some(o) = doc.obj(obj) else { return };
+    // one more user of the object, not a copy
+    let Some(mut o) = doc.objects.get(obj.0).cloned() else {
+        return;
+    };
     let mut ext = Extents {
         llx: o.bbox.lowerleft.x,
         lly: o.bbox.lowerleft.y,
@@ -202,37 +205,34 @@ pub fn calcbboxinst(doc: &mut Doc, inst: &mut Instance, eval: &mut dyn ExprEval)
     let n = o.parts.len();
     let mut i = 0;
     while i < n {
-        let Some(e) = doc.obj(obj).and_then(|o| o.parts.get(i)).cloned() else {
-            break;
-        };
-        if is_hidden_pin(&e) {
-            hasschembbox = true;
-            let params = doc.obj(obj).map(|o| o.params.clone()).unwrap_or_default();
-            let ctx = ParamCtx {
-                objparams: &params,
-                inst: Some(inst),
+        if !didparamsubs
+            && o.parts
+                .get(i)
+                .is_some_and(|e| !is_hidden_pin(e) && has_param(e))
+        {
+            drop(o);
+            opsubstitute(doc, obj, Some(inst), eval);
+            didparamsubs = true;
+            let Some(new) = doc.objects.get(obj.0).cloned() else {
+                return;
             };
-            calcbboxsingle(doc, &e, &ctx, &mut pext, eval);
+            o = new;
+        }
+        let Some(e) = o.parts.get(i) else { break };
+        let ctx = ParamCtx {
+            objparams: &o.params,
+            inst: Some(inst),
+        };
+        if is_hidden_pin(e) {
+            hasschembbox = true;
+            calcbboxsingle(doc, e, &ctx, &mut pext, eval);
             i += 1;
             continue;
         }
-        let mut e = e;
-        if has_param(&e) {
-            if !didparamsubs {
-                opsubstitute(doc, obj, Some(inst), eval);
-                didparamsubs = true;
-                if let Some(ne) = doc.obj(obj).and_then(|o| o.parts.get(i)).cloned() {
-                    e = ne;
-                }
-            }
-            let params = doc.obj(obj).map(|o| o.params.clone()).unwrap_or_default();
-            let ctx = ParamCtx {
-                objparams: &params,
-                inst: Some(inst),
-            };
-            calcbboxsingle(doc, &e, &ctx, &mut ext, eval);
+        if has_param(e) {
+            calcbboxsingle(doc, e, &ctx, &mut ext, eval);
         }
-        if is_clipmask(&e) {
+        if is_clipmask(e) {
             i += 1;
         }
         i += 1;
@@ -264,13 +264,14 @@ impl RawBBox for Extents {
 /// without parameters), then the instance box.
 pub fn calcbboxvalues_inst(doc: &mut Doc, inst: &mut Instance, eval: &mut dyn ExprEval) {
     let obj = inst.thisobject;
-    let Some(o) = doc.obj(obj) else { return };
+    let Some(o) = doc.objects.get(obj.0).cloned() else {
+        return;
+    };
     if o.parts.is_empty() {
         return;
     }
     let noparams = o.params.is_empty();
-    let parts = o.parts.clone();
-    let params = o.params.clone();
+    let (parts, params) = (&o.parts, &o.params);
     let mut ext = Extents::empty();
     let mut i = 0;
     while i < parts.len() {
@@ -281,7 +282,7 @@ pub fn calcbboxvalues_inst(doc: &mut Doc, inst: &mut Instance, eval: &mut dyn Ex
                 continue;
             }
             let ctx = ParamCtx {
-                objparams: &params,
+                objparams: params,
                 inst: Some(inst),
             };
             calcbboxsingle(doc, e, &ctx, &mut ext, eval);
@@ -291,9 +292,11 @@ pub fn calcbboxvalues_inst(doc: &mut Doc, inst: &mut Instance, eval: &mut dyn Ex
         }
         i += 1;
     }
-    if ext.llx <= ext.urx && ext.lly <= ext.ury {
+    let (old, new) = (o.bbox, ext.to_bbox_raw());
+    drop(o);
+    if ext.llx <= ext.urx && ext.lly <= ext.ury && new != old {
         if let Some(o) = doc.obj_mut(obj) {
-            o.bbox = ext.to_bbox_raw();
+            o.bbox = new;
         }
     }
     calcbboxinst(doc, inst, eval);

@@ -7,6 +7,7 @@
 //! renders label strings and instance handles.
 
 use crate::connect::DEPTH_LIMIT;
+use crate::index::Found;
 use crate::state::*;
 use crate::strings::*;
 use rxc_model::params::{evaluate_raw, ExprEval, ParamCtx};
@@ -39,7 +40,12 @@ pub struct NetElements {
 
 impl Netlister {
     pub(crate) fn cx<'a>(&'a mut self, doc: &'a mut Doc, ev: &'a mut dyn ExprEval) -> Cx<'a> {
-        Cx { doc, ev, n: self }
+        Cx {
+            doc,
+            ev,
+            n: self,
+            found: Found::default(),
+        }
     }
 
     /// Forget every netlist (a new netlister). Temporary pin labels left in the document
@@ -199,7 +205,7 @@ impl Netlister {
         let probe = cx.newg(net.clone());
         let mut r = NetElements::default();
         for l in cx.label_list(obj) {
-            let Some(e) = cx.lent(l).cloned() else {
+            let Some(e) = cx.lent(l).copied() else {
                 continue;
             };
             if cx.match_buses(e.g, probe, MATCH_EXACT) {
@@ -854,7 +860,7 @@ impl Cx<'_> {
         }
         // Connect the pins of each net point to point.
         for l in self.label_list(pschem) {
-            let Some(ent) = self.lent(l).cloned() else {
+            let Some(ent) = self.lent(l).copied() else {
                 continue;
             };
             let g = self.g(ent.g);
@@ -894,7 +900,7 @@ impl Cx<'_> {
                                     let Some(ob) = self.doc.obj_mut(cschem) else {
                                         continue;
                                     };
-                                    ob.parts.push(el);
+                                    ob.parts.push(el.into());
                                     let idx = ob.parts.len() - 1;
                                     newpoly = Some((cschem, idx));
                                     self.addpoly(cschem, (cschem, idx), ent.g);

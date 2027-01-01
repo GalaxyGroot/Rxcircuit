@@ -105,7 +105,7 @@ impl Engine {
             }
             _ => i32::MIN,
         };
-        let mut parts: Vec<Element> = Vec::new();
+        let mut parts: Vec<Shared<Element>> = Vec::new();
         let mut ids: Vec<Option<Handle>> = Vec::new();
         let (mut xpos, mut ypos, mut nypos) = (0i32, 0i32, 220i32);
         for (k, inst, virt) in insts {
@@ -178,7 +178,7 @@ impl Engine {
             {
                 slot.0.position = drawinst.position;
             }
-            parts.push(Element::new(DEFAULTCOLOR, Kind::Instance(drawinst.clone())));
+            parts.push(Element::new(DEFAULTCOLOR, Kind::Instance(drawinst.clone())).into());
             ids.push(Some(self.inst_handle(InstRef::Lib { lib, idx: k })));
             if let Some(mut l) = name_label {
                 l.position.x = (xpos + (width >> 1)) as i16;
@@ -188,7 +188,7 @@ impl Engine {
                     (ypos - 180) as i16
                 };
                 let color = if virt { OFFBUTTONCOLOR } else { DEFAULTCOLOR };
-                parts.push(Element::new(color, Kind::Label(l)));
+                parts.push(Element::new(color, Kind::Label(l)).into());
                 ids.push(None);
             }
             xpos = nxpos;

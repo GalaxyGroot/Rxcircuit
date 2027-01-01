@@ -3,7 +3,7 @@
 //! filled together with the nonzero rule, cover the stroke. Every polygon is emitted
 //! with the same orientation, so overlaps add up instead of cancelling.
 
-use crate::canvas::P;
+use crate::canvas::{Polys, P};
 
 /// Line cap.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,20 +36,6 @@ const MITER_LIMIT: f32 = 10.0;
 /// More dashes than this and the line is drawn solid.
 const MAX_DASHES: f32 = 200_000.0;
 
-fn push_oriented(out: &mut Vec<Vec<P>>, mut poly: Vec<P>) {
-    let mut area = 0.0f32;
-    for (i, a) in poly.iter().enumerate() {
-        let b = poly.get(i + 1).or(poly.first()).copied().unwrap_or(*a);
-        area += a.x * b.y - b.x * a.y;
-    }
-    if area < 0.0 {
-        poly.reverse();
-    }
-    if area != 0.0 {
-        out.push(poly);
-    }
-}
-
 /// A circle as a polygon.
 pub fn circle(c: P, r: f32) -> Vec<P> {
     let n = ((r.max(0.0).sqrt() * 6.0) as usize).clamp(8, 128);
@@ -70,7 +56,7 @@ fn len(a: P) -> f32 {
 }
 
 /// Stroke `path` (closed if `closed`) and append the polygons to `out`.
-pub fn stroke(path: &[P], closed: bool, st: &StrokeStyle, out: &mut Vec<Vec<P>>) {
+pub fn stroke(path: &[P], closed: bool, st: &StrokeStyle, out: &mut Polys) {
     let w = st.width;
     if !(w.is_finite() && w > 0.0) {
         return;
@@ -154,22 +140,19 @@ fn dashes(pts: &[P], closed: bool, on: f32, off: f32) -> Vec<Vec<P>> {
     pieces
 }
 
-fn stroke_solid(pts: &[P], closed: bool, st: &StrokeStyle, out: &mut Vec<Vec<P>>) {
+fn stroke_solid(pts: &[P], closed: bool, st: &StrokeStyle, out: &mut Polys) {
     let h = st.width / 2.0;
     let n = pts.len();
     let Some(&first) = pts.first() else { return };
     if n == 1 {
         match st.cap {
-            Cap::Round => push_oriented(out, circle(first, h)),
-            Cap::Square => push_oriented(
-                out,
-                vec![
-                    P::new(first.x - h, first.y - h),
-                    P::new(first.x + h, first.y - h),
-                    P::new(first.x + h, first.y + h),
-                    P::new(first.x - h, first.y + h),
-                ],
-            ),
+            Cap::Round => out.push_oriented(circle(first, h)),
+            Cap::Square => out.push_oriented([
+                P::new(first.x - h, first.y - h),
+                P::new(first.x + h, first.y - h),
+                P::new(first.x + h, first.y + h),
+                P::new(first.x - h, first.y + h),
+            ]),
             Cap::Butt => {}
         }
         return;
@@ -192,15 +175,12 @@ fn stroke_solid(pts: &[P], closed: bool, st: &StrokeStyle, out: &mut Vec<Vec<P>>
                 b = P::new(b.x + d.x * h, b.y + d.y * h);
             }
         }
-        push_oriented(
-            out,
-            vec![
-                P::new(a.x + nrm.x, a.y + nrm.y),
-                P::new(b.x + nrm.x, b.y + nrm.y),
-                P::new(b.x - nrm.x, b.y - nrm.y),
-                P::new(a.x - nrm.x, a.y - nrm.y),
-            ],
-        );
+        out.push_oriented([
+            P::new(a.x + nrm.x, a.y + nrm.y),
+            P::new(b.x + nrm.x, b.y + nrm.y),
+            P::new(b.x - nrm.x, b.y - nrm.y),
+            P::new(a.x - nrm.x, a.y - nrm.y),
+        ]);
     }
     // Joins between consecutive segments.
     let nj = if closed {
@@ -216,14 +196,14 @@ fn stroke_solid(pts: &[P], closed: bool, st: &StrokeStyle, out: &mut Vec<Vec<P>>
         join(out, p, d1, d2, h, st.join);
     }
     if !closed && st.cap == Cap::Round {
-        push_oriented(out, circle(first, h));
+        out.push_oriented(circle(first, h));
         if let Some(l) = pts.last() {
-            push_oriented(out, circle(*l, h));
+            out.push_oriented(circle(*l, h));
         }
     }
 }
 
-fn join(out: &mut Vec<Vec<P>>, p: P, d1: P, d2: P, h: f32, kind: Join) {
+fn join(out: &mut Polys, p: P, d1: P, d2: P, h: f32, kind: Join) {
     let cross = d1.x * d2.y - d1.y * d2.x;
     let dot = d1.x * d2.x + d1.y * d2.y;
     if cross.abs() < 1e-6 && dot > 0.0 {
@@ -232,32 +212,26 @@ fn join(out: &mut Vec<Vec<P>>, p: P, d1: P, d2: P, h: f32, kind: Join) {
     let n1 = P::new(-d1.y * h, d1.x * h);
     let n2 = P::new(-d2.y * h, d2.x * h);
     if kind == Join::Round {
-        push_oriented(out, circle(p, h));
+        out.push_oriented(circle(p, h));
         return;
     }
     for s in [1.0f32, -1.0] {
-        push_oriented(
-            out,
-            vec![
-                p,
-                P::new(p.x + s * n1.x, p.y + s * n1.y),
-                P::new(p.x + s * n2.x, p.y + s * n2.y),
-            ],
-        );
+        out.push_oriented([
+            p,
+            P::new(p.x + s * n1.x, p.y + s * n1.y),
+            P::new(p.x + s * n2.x, p.y + s * n2.y),
+        ]);
     }
     if kind == Join::Miter && 1.0 + dot > 1e-6 {
         let s = if cross > 0.0 { -1.0 } else { 1.0 };
         let m = P::new((n1.x + n2.x) / (1.0 + dot), (n1.y + n2.y) / (1.0 + dot));
         if len(m) <= MITER_LIMIT * h {
-            push_oriented(
-                out,
-                vec![
-                    p,
-                    P::new(p.x + s * n1.x, p.y + s * n1.y),
-                    P::new(p.x + s * m.x, p.y + s * m.y),
-                    P::new(p.x + s * n2.x, p.y + s * n2.y),
-                ],
-            );
+            out.push_oriented([
+                p,
+                P::new(p.x + s * n1.x, p.y + s * n1.y),
+                P::new(p.x + s * m.x, p.y + s * m.y),
+                P::new(p.x + s * n2.x, p.y + s * n2.y),
+            ]);
         }
     }
 }
@@ -279,7 +253,7 @@ mod tests {
     #[test]
     fn caps_and_joins() {
         let mut c = Canvas::new(40, 40);
-        let mut polys = Vec::new();
+        let mut polys = Polys::default();
         let path = [P::new(10.0, 10.0), P::new(30.0, 10.0), P::new(30.0, 30.0)];
         stroke(
             &path,
@@ -287,7 +261,7 @@ mod tests {
             &style(Cap::Square, Join::Miter, None),
             &mut polys,
         );
-        c.fill(&polys, [0, 0, 0], 1.0, None);
+        c.fill(&polys, [0, 0, 0], 1.0);
         // Square cap extends past the start; miter fills the outer corner.
         assert_eq!(c.img.pixel(8, 10).map(|p| p[0]), Some(0));
         assert_eq!(c.img.pixel(31, 8).map(|p| p[0]), Some(0));
@@ -299,7 +273,7 @@ mod tests {
     #[test]
     fn dashes_alternate() {
         let mut c = Canvas::new(60, 10);
-        let mut polys = Vec::new();
+        let mut polys = Polys::default();
         let path = [P::new(0.0, 5.0), P::new(60.0, 5.0)];
         stroke(
             &path,
@@ -307,7 +281,7 @@ mod tests {
             &style(Cap::Butt, Join::Bevel, Some([10.0, 10.0])),
             &mut polys,
         );
-        c.fill(&polys, [0, 0, 0], 1.0, None);
+        c.fill(&polys, [0, 0, 0], 1.0);
         assert_eq!(c.img.pixel(5, 5).map(|p| p[0]), Some(0));
         assert_eq!(c.img.pixel(15, 5).map(|p| p[0]), Some(255));
         assert_eq!(c.img.pixel(25, 5).map(|p| p[0]), Some(0));
@@ -315,7 +289,7 @@ mod tests {
 
     #[test]
     fn degenerate() {
-        let mut polys = Vec::new();
+        let mut polys = Polys::default();
         let st = style(Cap::Round, Join::Bevel, Some([0.0, 0.0]));
         stroke(&[], false, &st, &mut polys);
         stroke(&[P::new(1.0, 1.0)], true, &st, &mut polys);

@@ -244,6 +244,18 @@ pub fn transform_points(points: &[Point], atpt: Point, scale: f32, rotate: f32) 
     m.transform_all(points)
 }
 
+/// [`transform_points`] of a fixed number of points.
+pub fn transform_array<const N: usize>(
+    points: [Point; N],
+    atpt: Point,
+    scale: f32,
+    rotate: f32,
+) -> [Point; N] {
+    let mut m = Matrix::identity();
+    m.mult(atpt, scale, rotate);
+    points.map(|p| m.transform(p))
+}
+
 /// `InvTransformPoints`: transform points inward to the next hierarchical level.
 pub fn inv_transform_points(points: &[Point], atpt: Point, scale: f32, rotate: f32) -> Vec<Point> {
     let mut m = Matrix::identity();

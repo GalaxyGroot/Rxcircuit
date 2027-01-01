@@ -367,7 +367,7 @@ impl Engine {
             }
             checkname(&mut self.doc, newobj);
             // copy the pin labels
-            let pins: Vec<Element> = self
+            let pins: Vec<Shared<Element>> = self
                 .doc
                 .obj(savepage)
                 .map(|o| {

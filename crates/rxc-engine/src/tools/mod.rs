@@ -1212,13 +1212,13 @@ impl Engine {
                 o.or_else(|| self.doc.top())?
             }
         };
-        self.doc.obj(obj).and_then(|o| o.parts.get(i))
+        self.doc.obj(obj)?.parts.get(i).map(|e| &**e)
     }
 
     /// A part of the object of the operation in progress.
     pub(crate) fn live_part_mut(&mut self, i: usize) -> Option<&mut Element> {
         let obj = self.tool.live.as_ref()?.obj;
-        self.doc.obj_mut(obj)?.parts.get_mut(i)
+        self.doc.obj_mut(obj)?.parts.get_mut(i).map(|e| &mut **e)
     }
 
     /// The element being created or edited (`EDITPART`: the first selected part).
@@ -1309,7 +1309,7 @@ impl Engine {
         self.tool.edit = None;
         let obj = l.obj;
         let n = self.doc.obj(obj).map(|o| o.parts.len()).unwrap_or(0);
-        let new_elems: Vec<Element> = if n > l.base_len {
+        let new_elems: Vec<Shared<Element>> = if n > l.base_len {
             let idx: Vec<usize> = (l.base_len..n).collect();
             self.remove_parts(obj, &idx)
                 .into_iter()
@@ -1318,17 +1318,17 @@ impl Engine {
         } else {
             Vec::new()
         };
-        let cur: Vec<Element> = self
+        let cur = self
             .doc
             .obj(obj)
             .map(|o| o.parts.clone())
             .unwrap_or_default();
-        let old: Vec<Element> = l
+        let old = l
             .saved
             .obj(obj)
             .map(|o| o.parts.clone())
             .unwrap_or_default();
-        let modified: Vec<(usize, Element)> = cur
+        let modified: Vec<(usize, Shared<Element>)> = cur
             .into_iter()
             .enumerate()
             .filter(|(i, e)| old.get(*i) != Some(e))

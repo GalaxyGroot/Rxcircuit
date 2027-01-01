@@ -345,7 +345,7 @@ fn last_label_text(c: &mut Core) -> String {
     let mut e = c.script.engine.borrow_mut();
     let o = e.top_obj().unwrap();
     let l = e.doc.obj(o).unwrap().parts.last().unwrap().clone();
-    match l.kind {
+    match &l.kind {
         Kind::Label(l) => crate::state::printstring(&l.string),
         _ => String::new(),
     }

@@ -2,6 +2,7 @@
 // Ported from xcircuit src/netlist.c (nettopin, makelocalpins, clearlocalpins, samepart, devflatindex, convert_to_b36, devindex, geninfolist, parseinfo, writedevice, writeflat, topflat, writesubcircuit, resolve_devnames, resolve_devindex, resolve_indices, clear_indices, writehierarchy, writepcb, outputpcb, check_included, append_included), src/parameter.c (psubstitute, resolveparams)
 //! Netlist output: info-label parsing and the SPICE, sim and PCB writers.
 
+use crate::index::Numbers;
 use crate::state::*;
 use crate::strings::*;
 use rxc_model::cfmt::{at, is_space, scan_int};
@@ -18,6 +19,15 @@ pub fn convert_to_b36(number: u32) -> u32 {
     b = b.wrapping_add((tmp / 100) * 1296);
     tmp %= 100;
     b.wrapping_add((tmp / 10) * 36 + tmp % 10)
+}
+
+/// The number that [`convert_to_b36`] makes `b` of, if there is one.
+fn from_b36(b: u32) -> u32 {
+    (b / 1_679_616) * 10000
+        + (b / 46656 % 36) * 1000
+        + (b / 1296 % 36) * 100
+        + (b / 36 % 36) * 10
+        + b % 36
 }
 
 /// `strtol(s, &end, 36)`: (value, index of the first unparsed byte).
@@ -298,57 +308,84 @@ impl Cx<'_> {
         1
     }
 
-    pub(crate) fn call_devname(&self, c: &Call) -> Vec<u8> {
+    /// The device name of a call, without leading space.
+    pub(crate) fn call_devname<'a>(&'a self, c: &'a Call) -> &'a [u8] {
         let n = match &c.devname {
-            Some(d) => d.clone(),
-            None => self.name(c.callobj).into_bytes(),
+            Some(d) => d,
+            None => self.doc.name(c.callobj).as_bytes(),
         };
         let k = n.iter().position(|&b| !is_space(b)).unwrap_or(n.len());
-        n.get(k..).unwrap_or(&[]).to_vec()
+        n.get(k..).unwrap_or(&[])
+    }
+
+    /// The numbers of the devices called `devname` in `from`.
+    fn numbers_in_use(&self, from: ObjId, devname: &[u8]) -> Numbers {
+        let calls = self.on(from).map_or(&[][..], |x| &x.calls);
+        let mut n = Numbers {
+            from,
+            devname: devname.to_vec(),
+            taken: vec![false; calls.len() + 1],
+            start: 1,
+            lasting: true,
+        };
+        for c in calls.iter().filter_map(|&c| self.call(c)) {
+            // a device without a number (-1) is in nobody's way
+            if c.devindex < 0 || self.call_devname(c) != devname {
+                continue;
+            }
+            let index = c.devindex as u32;
+            let number = from_b36(index);
+            if convert_to_b36(number) == index {
+                if let Some(t) = n.taken.get_mut(number as usize) {
+                    *t = true;
+                }
+            }
+            // the C code compares the encoded number here: "A" passes for 10
+            if index == n.start {
+                n.start += 1;
+            }
+            if (10..36).contains(&index) {
+                n.lasting = false;
+            }
+        }
+        n
     }
 
     /// `devindex`
     fn devindex(&mut self, cfrom: Option<ObjId>, clist: usize) -> u32 {
-        let Some(cfrom) = cfrom else { return 0 };
-        let listfrom = self.call_ids(cfrom);
-        if listfrom.is_empty() {
+        let Some(from) = cfrom.filter(|&c| self.has_calls(c)) else {
             return 0;
-        }
-        let Some(cl) = self.call(clist).cloned() else {
+        };
+        let known = self.found.numbers.take();
+        let Some(cl) = self.call(clist) else {
             return 0;
         };
         if cl.devindex >= 0 {
-            return cl.devindex as u32;
+            let index = cl.devindex as u32;
+            self.found.numbers = known;
+            return index;
         }
-        let devname = self.call_devname(&cl);
-        let total = listfrom.len() as u32;
-        let mut occupied = vec![0u32; listfrom.len()];
-        let mut objindex: u32 = 1;
-        for (k, &cp) in listfrom.iter().enumerate() {
-            if cp == clist {
-                continue;
-            }
-            let Some(c) = self.call(cp) else { continue };
-            if self.call_devname(c) == devname {
-                if let Some(o) = occupied.get_mut(k) {
-                    *o = c.devindex as u32;
-                }
-                if c.devindex as u32 == objindex {
-                    objindex += 1;
-                }
-            }
-        }
-        let mut b36 = convert_to_b36(objindex);
-        while objindex <= total {
-            b36 = convert_to_b36(objindex);
-            if !occupied.contains(&b36) {
+        let devname = self.call_devname(cl);
+        let mut n = known
+            .filter(|n| n.from == from && n.devname == devname)
+            .unwrap_or_else(|| self.numbers_in_use(from, devname));
+        let mut b36 = convert_to_b36(n.start);
+        while let Some(&taken) = n.taken.get(n.start as usize) {
+            b36 = convert_to_b36(n.start);
+            if !taken {
                 break;
             }
-            objindex += 1;
+            n.start += 1;
         }
-        if let Some(c) = self.callm(clist) {
+        let objindex = n.start;
+        // not with `callm`, which drops the numbers
+        if let Some(c) = self.n.calls.get_mut(clist) {
             c.devindex = b36 as i32;
         }
+        if let Some(t) = n.taken.get_mut(objindex as usize) {
+            *t = true;
+        }
+        self.found.numbers = Some(n).filter(|n| n.lasting);
         objindex
     }
 

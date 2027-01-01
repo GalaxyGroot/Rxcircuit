@@ -13,6 +13,7 @@
 pub mod canvas;
 pub mod compare;
 pub mod cursor;
+mod display;
 pub mod pdf;
 pub mod png;
 pub mod raster;
@@ -22,7 +23,7 @@ pub mod zlib;
 
 pub use cursor::text_cursor_line;
 pub use pdf::{pdf_export, pdf_export_all};
-pub use png::{decode_png, decode_png_reduced, encode_png, Image};
+pub use png::{decode_png, decode_png_reduced, encode_png, Image, MAX_DIM};
 pub use raster::{
     render_editor_view, render_instance_as_placed, render_instance_view, render_page_rgba,
     view_matrix, PinMarks, RenderOptions,

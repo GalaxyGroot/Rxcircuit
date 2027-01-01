@@ -216,31 +216,27 @@ fn coord(v: f32) -> Option<f32> {
 }
 
 impl PdfSurface {
-    /// Append the polygons as subpaths; false if nothing was appended.
-    fn path(&mut self, polys: &[Vec<P>], close: bool) -> bool {
-        let mut any = false;
-        for poly in polys {
-            let pts: Vec<(f32, f32)> = poly
-                .iter()
-                .filter_map(|p| Some((coord(p.x)?, coord(p.y)?)))
-                .collect();
-            let Some(&(x0, y0)) = pts.first() else {
-                continue;
-            };
-            self.c.move_to(x0, y0);
-            if pts.len() == 1 {
-                // a zero-length segment still gets caps
-                self.c.line_to(x0, y0);
-            }
-            for &(x, y) in pts.iter().skip(1) {
-                self.c.line_to(x, y);
-            }
-            if close {
-                self.c.close_path();
-            }
-            any = true;
+    /// Append the polygon as a subpath; false if nothing was appended.
+    fn path(&mut self, poly: &[P], close: bool) -> bool {
+        let mut pts = poly
+            .iter()
+            .filter_map(|p| Some((coord(p.x)?, coord(p.y)?)))
+            .peekable();
+        let Some((x0, y0)) = pts.next() else {
+            return false;
+        };
+        self.c.move_to(x0, y0);
+        if pts.peek().is_none() {
+            // a zero-length segment still gets caps
+            self.c.line_to(x0, y0);
         }
-        any
+        for (x, y) in pts {
+            self.c.line_to(x, y);
+        }
+        if close {
+            self.c.close_path();
+        }
+        true
     }
 
     fn rgb(c: [u8; 3]) -> (f32, f32, f32) {
@@ -253,7 +249,7 @@ impl PdfSurface {
 }
 
 impl Surface for PdfSurface {
-    fn fill(&mut self, polys: &[Vec<P>], rgb: [u8; 3], alpha: f32) {
+    fn fill(&mut self, pts: &[P], rgb: [u8; 3], alpha: f32) {
         if alpha.is_nan() || alpha <= 0.0 {
             return;
         }
@@ -273,7 +269,7 @@ impl Surface for PdfSurface {
         }
         let (r, g, b) = Self::rgb(rgb);
         self.c.set_fill_rgb(r, g, b);
-        if self.path(polys, true) {
+        if self.path(pts, true) {
             self.c.fill_nonzero();
         }
         if translucent {
@@ -306,13 +302,13 @@ impl Surface for PdfSurface {
                 self.c.set_dash_pattern([], 0.0);
             }
         }
-        if self.path(&[pts.to_vec()], closed) {
+        if self.path(pts, closed) {
             self.c.stroke();
         }
     }
 
-    fn clip(&mut self, polys: &[Vec<P>]) {
-        if !self.path(polys, true) {
+    fn clip(&mut self, pts: &[P]) {
+        if !self.path(pts, true) {
             // an empty clip region
             self.c.move_to(0.0, 0.0);
             self.c.line_to(0.0, 0.0);
@@ -381,12 +377,12 @@ mod tests {
             alphas: Vec::new(),
             depth: 0,
         };
-        let sq = vec![vec![
+        let sq = [
             P::new(0.0, 0.0),
             P::new(10.0, 0.0),
             P::new(f32::NAN, 3.0),
             P::new(10.0, 10.0),
-        ]];
+        ];
         s.fill(&sq, [255, 0, 0], 1.0);
         s.fill(&sq, [0, 0, 255], 0.25);
         s.fill(&sq, [0, 0, 255], 0.25);
@@ -396,7 +392,7 @@ mod tests {
             join: Join::Bevel,
             dash: Some([8.0, 8.0]),
         };
-        s.stroke(&sq[0], false, &st, [0, 0, 0]);
+        s.stroke(&sq, false, &st, [0, 0, 0]);
         s.save();
         s.clip(&[]);
         s.save();

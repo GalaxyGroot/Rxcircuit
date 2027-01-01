@@ -181,7 +181,7 @@ impl Cx<'_> {
                         }
                     }
                     if visited && labinst.is_none() {
-                        let found = self.label_list(pschem).into_iter().any(|l| {
+                        let found = self.labels(pschem).any(|l| {
                             self.lent(l)
                                 .is_some_and(|e| e.label == clab && e.cinst.is_none())
                         });
@@ -293,20 +293,10 @@ impl Cx<'_> {
                     let mut resolved: Option<G> = None;
 
                     // Segments against pin label positions
-                    let mut cur = self.labels_head(pschem);
-                    let mut guard = 0;
-                    while let Some(l) = cur {
-                        guard += 1;
-                        if guard > self.n.lents.len() + 1 {
-                            break;
-                        }
-                        let Some(e) = self.lent(l).cloned() else {
-                            break;
-                        };
-                        if e.cschem != cschem || (e.cinst.is_some() && e.cinst != Some(cinst)) {
-                            cur = e.next;
+                    for l in self.labels_near(pschem, cschem, Some(cinst), &cpts) {
+                        let Some(e) = self.lent(l).copied() else {
                             continue;
-                        }
+                        };
                         let lpos = self.label_pos(e.label);
                         for k in 0..end_point(n) {
                             let (a, b) = (pt(&cpts, k), pt(&cpts, k + next_point(n)));
@@ -314,32 +304,14 @@ impl Cx<'_> {
                                 self.join(pschem, cschem, cpoly, &mut resolved, e.g);
                             }
                         }
-                        let mut cl = l;
-                        if e.cinst.is_some() {
-                            while let Some(nx) = self.lnext(cl) {
-                                if self.lent(nx).map(|x| x.label) == Some(e.label) {
-                                    cl = nx;
-                                } else {
-                                    break;
-                                }
-                            }
-                        }
-                        cur = self.lnext(cl);
                     }
 
                     // Against other network polygons
-                    let mut cur = self.polys_head(pschem);
-                    let mut guard = 0;
-                    while let Some(p) = cur {
-                        guard += 1;
-                        if guard > self.n.pents.len() + 1 {
-                            break;
-                        }
-                        let Some(e) = self.n.pents.get(p).cloned() else {
-                            break;
+                    for p in self.polys_near(pschem, cschem, &cpts) {
+                        let Some(e) = self.n.pents.get(p).copied() else {
+                            continue;
                         };
-                        cur = e.next;
-                        if e.cschem != cschem || e.poly == cpoly {
+                        if e.poly == cpoly {
                             continue;
                         }
                         let tpts = self.poly_points(e.poly);
@@ -428,7 +400,7 @@ impl Cx<'_> {
             if guard > self.n.lents.len() + 1 {
                 break;
             }
-            let Some(e) = self.lent(l).cloned() else {
+            let Some(e) = self.lent(l).copied() else {
                 break;
             };
             let pts = up(self, vec![self.label_pos(e.label)], schemtop);
@@ -440,7 +412,7 @@ impl Cx<'_> {
             return;
         }
         for p in self.poly_list(sibling) {
-            let Some(e) = self.n.pents.get(p).cloned() else {
+            let Some(e) = self.n.pents.get(p).copied() else {
                 continue;
             };
             let pts = up(self, self.poly_points(e.poly), schemtop);
@@ -525,7 +497,7 @@ impl Cx<'_> {
                         if guard > self.n.lents.len() + 1 {
                             break;
                         }
-                        let Some(e) = self.lent(l).cloned() else {
+                        let Some(e) = self.lent(l).copied() else {
                             break;
                         };
                         if e.cschem != cschem || (e.cinst.is_some() && e.cinst != Some(callinst)) {
@@ -548,7 +520,7 @@ impl Cx<'_> {
                         cur = self.lnext(cl);
                     }
                     for p in self.poly_list(pschem) {
-                        let Some(e) = self.n.pents.get(p).cloned() else {
+                        let Some(e) = self.n.pents.get(p).copied() else {
                             continue;
                         };
                         if e.cschem != cschem {
@@ -589,7 +561,7 @@ impl Cx<'_> {
                     if guard > self.n.lents.len() + 1 {
                         break;
                     }
-                    let Some(e) = self.lent(l).cloned() else {
+                    let Some(e) = self.lent(l).copied() else {
                         break;
                     };
                     if e.cschem != callsymb || (e.cinst.is_some() && e.cinst != Some(callinst)) {
@@ -692,7 +664,7 @@ impl Cx<'_> {
                 let tinst = InstRef::Part(cobj, i);
                 let (tp, ts, tr) = self.placement(tinst);
                 for l in self.label_list(tobj) {
-                    let Some(e) = self.lent(l).cloned() else {
+                    let Some(e) = self.lent(l).copied() else {
                         continue;
                     };
                     let op = pt(&transform_points(&[self.label_pos(e.label)], tp, ts, tr), 0);
@@ -705,7 +677,7 @@ impl Cx<'_> {
                 i += 1;
             }
             for pp in self.poly_list(cobj) {
-                let Some(e) = self.n.pents.get(pp).cloned() else {
+                let Some(e) = self.n.pents.get(pp).copied() else {
                     continue;
                 };
                 let tpts = self.poly_points(e.poly);
@@ -728,7 +700,7 @@ impl Cx<'_> {
         let endpt = pt(&tmppts, 0);
         let endpt2 = pt(&tmppts, end_point(number).saturating_sub(1));
         for pp in self.poly_list(cobj) {
-            let Some(e) = self.n.pents.get(pp).cloned() else {
+            let Some(e) = self.n.pents.get(pp).copied() else {
                 continue;
             };
             let tpts = self.poly_points(e.poly);
@@ -783,7 +755,8 @@ impl Cx<'_> {
         };
         let idx = {
             let o = self.doc.obj_mut(cschem)?;
-            o.parts.push(Element::new(DEFAULTCOLOR, Kind::Label(lab)));
+            o.parts
+                .push(Element::new(DEFAULTCOLOR, Kind::Label(lab)).into());
             o.parts.len() - 1
         };
         let g = self.addpin(cschem, None, LabRef::Obj(cschem, idx), netlist)?;
@@ -818,38 +791,23 @@ impl Cx<'_> {
                 self.newg(GList::net(id))
             }
             Some(nl) => {
-                let mut cur = self.labels_head(pschem);
-                let mut guard = 0;
-                while let Some(l) = cur {
-                    guard += 1;
-                    if guard > self.n.lents.len() + 1 {
-                        break;
+                // a label of the net at this place
+                for l in self.labels_near(pschem, cschem, cinst, &[pp]) {
+                    let Some(e) = self.lent(l) else { continue };
+                    if self.match_buses(nl, e.g, MATCH_EXACT)
+                        && proximity(self.label_pos(e.label), pp)
+                    {
+                        return Some(l);
                     }
-                    let Some(e) = self.lent(l).cloned() else {
-                        break;
-                    };
-                    if e.cschem != cschem || (e.cinst.is_some() && e.cinst != cinst) {
-                        cur = e.next;
-                        continue;
-                    }
+                }
+                // else the new one is named as the net's last temporary label
+                for l in self.labels_near(pschem, cschem, cinst, &[]) {
+                    let Some(e) = self.lent(l) else { continue };
                     if self.match_buses(nl, e.g, MATCH_EXACT) {
-                        if proximity(self.label_pos(e.label), pp) {
-                            return Some(l);
-                        } else if let Some(StringPart::Text(t)) = self.label_str(e.label).first() {
-                            pinstring = Some(t.clone());
+                        if let Some(t) = self.temp_text(e.label) {
+                            pinstring = Some(t);
                         }
                     }
-                    let mut cl = l;
-                    if e.cinst.is_some() {
-                        while let Some(nx) = self.lnext(cl) {
-                            if self.lent(nx).map(|x| x.label) == Some(e.label) {
-                                cl = nx;
-                            } else {
-                                break;
-                            }
-                        }
-                    }
-                    cur = self.lnext(cl);
                 }
                 nl
             }
@@ -862,17 +820,15 @@ impl Cx<'_> {
     /// `addpoly`
     pub fn addpoly(&mut self, cschem: ObjId, poly: (ObjId, usize), netlist: G) -> Option<G> {
         let pschem = self.pschem(cschem);
-        for p in self.poly_list(pschem) {
-            let Some(e) = self.n.pents.get(p).cloned() else {
-                continue;
-            };
-            if e.poly == poly {
-                if !self.match_buses(e.g, netlist, MATCH_EXACT) {
-                    self.msg("addpoly:  Error in bus assignment");
-                    return None;
-                }
-                return Some(e.g);
+        if let Some(e) = self
+            .poly_entry(pschem, poly)
+            .and_then(|p| self.n.pents.get(p).copied())
+        {
+            if !self.match_buses(e.g, netlist, MATCH_EXACT) {
+                self.msg("addpoly:  Error in bus assignment");
+                return None;
             }
+            return Some(e.g);
         }
         let g = self.g(netlist);
         let g = self.newg(g);
@@ -885,6 +841,7 @@ impl Cx<'_> {
         });
         let id = self.n.pents.len() - 1;
         self.onm(pschem).polygons = Some(id);
+        self.index_poly(pschem, id);
         Some(g)
     }
 
@@ -898,14 +855,20 @@ impl Cx<'_> {
     ) -> Option<G> {
         let pschem = self.pschem(cschem);
         let mut lastlabel: Option<usize> = None;
-        let mut srch = self.labels_head(pschem);
+        let mut srch = match self.new_label_after(pschem, pin) {
+            Some(tail) => {
+                lastlabel = tail;
+                None
+            }
+            None => self.labels_head(pschem),
+        };
         let mut guard = 0;
         while let Some(s) = srch {
             guard += 1;
             if guard > self.n.lents.len() + 1 {
                 break;
             }
-            let Some(e) = self.lent(s).cloned() else {
+            let Some(e) = self.lent(s).copied() else {
                 break;
             };
             if e.label == pin {
@@ -958,6 +921,7 @@ impl Cx<'_> {
                 self.onm(pschem).labels = Some(id);
             }
         }
+        self.index_label(pschem, id);
         Some(g)
     }
 
@@ -981,7 +945,7 @@ impl Cx<'_> {
             if guard > self.n.lents.len() + 1 {
                 break;
             }
-            let Some(e) = self.lent(s).cloned() else {
+            let Some(e) = self.lent(s).copied() else {
                 break;
             };
             if e.label == pin {
@@ -1069,6 +1033,7 @@ impl Cx<'_> {
     /// `addcall`
     pub fn addcall(&mut self, cschem: ObjId, callobj: ObjId, callinst: InstRef) {
         let pschem = self.pschem(cschem);
+        self.found.numbers = None;
         self.n.calls.push(Call {
             cschem: Some(cschem),
             callinst,
@@ -1083,6 +1048,7 @@ impl Cx<'_> {
 
     /// `removecall`
     pub fn removecall(&mut self, cschem: ObjId, call: usize) {
+        self.found.numbers = None;
         let on = self.onm(cschem);
         match on.calls.iter().position(|&c| c == call) {
             Some(i) => {
@@ -1402,17 +1368,28 @@ impl Cx<'_> {
         let save = self.g(orignet);
         let savenet = self.newg(save.clone());
         let mut rval = false;
-        for p in self.poly_list(cschem) {
-            let g = self.pg(p);
+        // mergenetlist changes only records that have one of the nets
+        let shares = |cx: &Self, g: G| {
+            cx.gref(g)
+                .is_some_and(|t| t.netids().any(|n| save.netids().any(|o| o == n)))
+        };
+        let polys: Vec<G> = self
+            .polys(cschem)
+            .map(|p| self.pg(p))
+            .filter(|&g| shares(self, g))
+            .collect();
+        for g in polys {
             if self.mergenetlist(cschem, g, savenet, newnet) {
                 rval = true;
             }
         }
         let buschar = self.doc.buschar;
-        for l in self.label_list(cschem) {
-            let Some(e) = self.lent(l).cloned() else {
-                continue;
-            };
+        let labels: Vec<LEntry> = self
+            .labels(cschem)
+            .filter_map(|l| self.lent(l).copied())
+            .filter(|e| shares(self, e.g))
+            .collect();
+        for e in labels {
             if self.mergenetlist(cschem, e.g, savenet, newnet) {
                 rval = true;
                 if !self.label_font_first(e.label) {
@@ -1429,8 +1406,9 @@ impl Cx<'_> {
         }
         if rval {
             let ng = self.g(newnet);
-            for c in self.call_ids(cschem) {
-                if let Some(call) = self.callm(c) {
+            let Netlister { nets, calls, .. } = &mut *self.n;
+            for &c in nets.get(cschem.0).iter().flat_map(|x| &x.calls) {
+                if let Some(call) = calls.get_mut(c) {
                     for port in call.ports.iter_mut() {
                         if ng.list.is_empty() {
                             if port.netid == save.cid() {
@@ -1474,47 +1452,21 @@ impl Cx<'_> {
         testpoint: Point,
     ) -> Option<G> {
         let pschem = self.pschem(cschem);
-        let mut cur = self.labels_head(pschem);
-        let mut guard = 0;
-        while let Some(l) = cur {
-            guard += 1;
-            if guard > self.n.lents.len() + 1 {
-                break;
-            }
-            let Some(e) = self.lent(l).cloned() else {
-                break;
-            };
-            if e.cschem != cschem || (e.cinst.is_some() && e.cinst != cinst) {
-                cur = e.next;
-                continue;
-            }
+        for l in self.labels_near(pschem, cschem, cinst, &[testpoint]) {
+            let Some(e) = self.lent(l) else { continue };
             if proximity(self.label_pos(e.label), testpoint) {
                 return Some(e.g);
             }
-            let mut cl = l;
-            if e.cinst.is_some() {
-                while let Some(nx) = self.lnext(cl) {
-                    if self.lent(nx).map(|x| x.label) == Some(e.label) {
-                        cl = nx;
-                    } else {
-                        break;
-                    }
-                }
-            }
-            cur = self.lnext(cl);
         }
         let mut preturn: Option<G> = None;
-        for p in self.poly_list(pschem) {
-            let Some(e) = self.n.pents.get(p).cloned() else {
+        for p in self.polys_near(pschem, cschem, &[testpoint]) {
+            let Some(e) = self.n.pents.get(p).copied() else {
                 continue;
             };
-            if e.cschem != cschem {
-                continue;
-            }
-            let pts = self.poly_points(e.poly);
-            let n = pts.len();
+            let n = self.points(e.poly).len();
             for k in 0..end_point(n) {
-                if onsegment(pt(&pts, k), pt(&pts, k + next_point(n)), testpoint) {
+                let pts = self.points(e.poly);
+                if onsegment(pt(pts, k), pt(pts, k + next_point(n)), testpoint) {
                     match preturn {
                         None => preturn = Some(e.g),
                         Some(pr) => {
@@ -1543,11 +1495,10 @@ impl Cx<'_> {
         let mut netlist: Option<Vec<Bus>> = None;
         let mut tmplist: Option<G> = None;
         for l in list {
-            let Some(e) = self.lent(l).cloned() else {
+            let Some(e) = self.lent(l).copied() else {
                 continue;
             };
-            let sr = self.resolve_label(e.label, cinst);
-            if self.stringcomprelaxed(&sr, &tr) != 0 {
+            if !self.label_is(e.label, cinst, &tr) {
                 continue;
             }
             if self.subnets(e.g) == 0 {
@@ -1599,11 +1550,10 @@ impl Cx<'_> {
         let mut all = self.label_list(cschem);
         all.extend(self.walk_labels(self.n.global_labels));
         for l in all {
-            let Some(e) = self.lent(l).cloned() else {
+            let Some(e) = self.lent(l).copied() else {
                 continue;
             };
-            let sr = self.resolve_label(e.label, cinst);
-            if self.stringcomprelaxed(&sr, &ns) == 0 {
+            if self.label_is(e.label, cinst, &ns) {
                 return Some(e.g);
             }
         }
@@ -1628,8 +1578,10 @@ impl Cx<'_> {
                 }
             }
         }
+        self.start_index();
         self.gennetlist(thisinst, 0);
         self.gencalls(thisobject, 0);
+        self.end_index();
         self.cleartraversed(thisobject);
         self.resolve_devnames(thisobject, 0);
     }

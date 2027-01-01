@@ -11,7 +11,7 @@
 pub mod bbox;
 pub mod margin;
 
-use rxc_model::params::{resolve_string, ExprEval, ParamCtx};
+use rxc_model::params::{has_params, resolve_string, ExprEval, ParamCtx};
 use rxc_model::*;
 
 /// `TextExtents`
@@ -65,6 +65,9 @@ pub fn ulength(
     }
     if !matches!(label.string.first(), Some(StringPart::Font(_))) {
         return ret;
+    }
+    if !has_params(&label.string) {
+        return ulength_parts(doc, &label.string);
     }
     let parts = resolve_string(&label.string, ctx, false, eval);
     ulength_parts(doc, &parts)

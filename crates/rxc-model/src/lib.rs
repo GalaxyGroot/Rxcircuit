@@ -340,7 +340,7 @@ pub struct Object {
     pub viewscale: f32,
     pub pcorner: Point,
     pub bbox: BBox,
-    pub parts: Vec<Element>,
+    pub parts: Vec<Shared<Element>>,
     /// Parameters with default values (C list order).
     pub params: Vec<OParam>,
     pub schemtype: u8,
