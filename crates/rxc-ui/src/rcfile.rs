@@ -46,9 +46,13 @@ pub fn template(keys: &str) -> String {
          # Toolbar side: left or right (Options > Toolbar changes this line)\n\
          toolbar right\n\
          \n\
+         # Undo steps to keep, 1 to 30 (Options > Undo Steps changes this line)\n\
+         undo limit {undo}\n\
+         \n\
          # rSVsim, which runs the simulations (Simulate > Simulator Settings changes this\n\
          # line). Without one, the variable RSVSIM and then PATH are used.\n\
-         # simulator /path/to/rsvsim\n"
+         # simulator /path/to/rsvsim\n",
+        undo = rxc_engine::UNDO_DEFAULT
     )
 }
 
@@ -62,6 +66,15 @@ pub fn with_toolbar(text: &str, left: bool) -> String {
     };
     with_line(text, line, |l| {
         l.split_whitespace().next() == Some("toolbar")
+    })
+}
+
+/// `text` with its `undo limit` line set to `n` steps.
+pub fn with_undo_limit(text: &str, n: usize) -> String {
+    with_line(text, &format!("undo limit {n}"), |l| {
+        let mut w = l.split_whitespace();
+        let cmd = w.next().map(|c| c.trim_start_matches("::"));
+        matches!(cmd, Some("undo" | "xcircuit::undo")) && w.next() == Some("limit")
     })
 }
 

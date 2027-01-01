@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 /// The wrapper's `xcircuit::prompt...` procedures (and the other dialog procedures)
 /// the window provides.
-pub const PROMPTS: [&str; 35] = [
+pub const PROMPTS: [&str; 36] = [
     "promptloadfile",
     "promptsavepage",
     "promptwriteall",
@@ -50,6 +50,7 @@ pub const PROMPTS: [&str; 35] = [
     "promptmakeobject",
     "promptexportpdf",
     "promptsimulate",
+    "promptundolimit",
 ];
 
 /// A choice list added to a dialog (`addtechlist`, `addliblist`): a menu button whose
@@ -524,6 +525,12 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             "Grid spacing:",
             "xcircuit::config grid space",
             "xcircuit::config grid spacing %v",
+        ),
+        "promptundolimit" => prompt(
+            core,
+            "Undo steps to keep (1 to 30):",
+            "undo limit",
+            "undo limit %v; xcircuit::saveundolimit",
         ),
         "promptdrawingscale" => prompt(
             core,

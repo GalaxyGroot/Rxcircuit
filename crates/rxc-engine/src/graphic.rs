@@ -152,7 +152,7 @@ impl Engine {
                     filename: filename.to_string(),
                     width,
                     height,
-                    rgb,
+                    rgb: rgb.into(),
                     refcount: 0,
                 });
                 self.doc.images.len() - 1
@@ -225,7 +225,7 @@ impl Engine {
             filename: name,
             width,
             height,
-            rgb,
+            rgb: rgb.into(),
             refcount: 0,
         });
         let image = self.doc.images.len() - 1;

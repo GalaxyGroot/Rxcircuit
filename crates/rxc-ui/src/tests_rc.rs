@@ -134,6 +134,37 @@ fn the_toolbar_menu_writes_only_the_toolbar_line() {
 }
 
 #[test]
+fn the_undo_steps_are_set_in_the_file_and_in_the_options_menu() {
+    let d = dir("undo");
+    let c = start(&d, None);
+    assert_eq!(c.script.engine.borrow().undo_limit(), 10);
+    assert!(rc_text(&d).contains("\nundo limit 10\n"));
+    let mut c = start(&d, Some("# mine\nundo limit 20\ntoolbar left\n"));
+    assert_eq!(c.eval("undo limit").as_deref(), Ok("20"));
+    c.run_menu("Options > Undo Steps...").unwrap();
+    let Some(crate::dialogs::Dialog::Prompt(p)) = c.dialogs.last().cloned() else {
+        panic!("no prompt")
+    };
+    assert_eq!(p.value, "20");
+    c.eval(&crate::dialogs::fill(&p.cmd, "30")).unwrap();
+    assert_eq!(c.script.engine.borrow().undo_limit(), 30);
+    assert_eq!(rc_text(&d), "# mine\nundo limit 30\ntoolbar left\n");
+    // not a number from 1 to 30: told, and nothing changes
+    for bad in ["0", "31", "-1", "2.5", "many", ""] {
+        let e = c.eval(&crate::dialogs::fill(&p.cmd, bad)).unwrap_err();
+        assert!(e.contains("1 to 30"), "{bad}: {e}");
+    }
+    assert!(rc_text(&d).contains("undo limit 30\n"));
+    // typed in the console it is for this window only
+    c.eval("undo limit 5").unwrap();
+    assert_eq!(c.script.engine.borrow().undo_limit(), 5);
+    assert!(rc_text(&d).contains("undo limit 30\n"));
+    let c = start(&d, Some("undo limit 99\n"));
+    assert!(c.rc_errors[0].contains("1 to 30"), "{:?}", c.rc_errors);
+    assert_eq!(c.script.engine.borrow().undo_limit(), 10);
+}
+
+#[test]
 fn a_toolbar_line_is_added_when_there_is_none() {
     assert_eq!(
         rcfile::with_toolbar("# mine", true),

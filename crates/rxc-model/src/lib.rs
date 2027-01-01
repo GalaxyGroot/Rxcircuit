@@ -15,7 +15,9 @@ pub mod cfmt;
 pub mod consts;
 pub mod params;
 pub mod path;
+pub mod shared;
 pub use consts::*;
+pub use shared::Shared;
 
 /// Index of an object in [`Doc::objects`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -506,7 +508,7 @@ pub struct Image {
     pub width: u32,
     pub height: u32,
     /// RGB bytes, row-major.
-    pub rgb: Vec<u8>,
+    pub rgb: Shared<Vec<u8>>,
     pub refcount: i32,
 }
 
@@ -521,15 +523,15 @@ pub struct Alias {
 /// color tables).
 #[derive(Clone, Debug)]
 pub struct Doc {
-    pub objects: Vec<Object>,
+    pub objects: Vec<Shared<Object>>,
     pub pages: Vec<Page>,
     /// User libraries; the last one is the "user library" (`USERLIB`).
-    pub libs: Vec<Library>,
+    pub libs: Vec<Shared<Library>>,
     /// The font library (glyph objects).
-    pub fontlib: Library,
+    pub fontlib: Shared<Library>,
     /// The font character page object.
     pub fontlib_page: Option<ObjId>,
-    pub fonts: Vec<Font>,
+    pub fonts: Shared<Vec<Font>>,
     pub colors: Vec<ColorEntry>,
     pub technologies: Vec<Technology>,
     pub aliases: Vec<Alias>,
@@ -557,13 +559,13 @@ impl Doc {
         let mut d = Doc {
             objects: Vec::new(),
             pages: Vec::new(),
-            libs: vec![Library {
+            libs: vec![Shared::new(Library {
                 name: "User Library".into(),
                 ..Library::default()
-            }],
-            fontlib: Library::default(),
+            })],
+            fontlib: Shared::default(),
             fontlib_page: None,
-            fonts: Vec::new(),
+            fonts: Shared::default(),
             colors: Vec::new(),
             technologies: Vec::new(),
             aliases: Vec::new(),
@@ -585,20 +587,45 @@ impl Doc {
         d
     }
 
+    /// A copy without the messages, to go back to. It has everything in common with this
+    /// document until either is changed ([`Shared`]).
+    pub fn state(&mut self) -> Doc {
+        let log = std::mem::take(&mut self.log);
+        let d = self.clone();
+        self.log = log;
+        d
+    }
+
+    /// Have in common with `old` again what is equal to it: a command may write a value
+    /// that was there before, or touch an object and put it back.
+    pub fn reuse(&mut self, old: &Doc) {
+        for (a, b) in self.objects.iter_mut().zip(&old.objects) {
+            a.reuse(b);
+        }
+        for (a, b) in self.libs.iter_mut().zip(&old.libs) {
+            a.reuse(b);
+        }
+        for (a, b) in self.images.iter_mut().zip(&old.images) {
+            a.rgb.reuse(&b.rgb);
+        }
+        self.fontlib.reuse(&old.fontlib);
+        self.fonts.reuse(&old.fonts);
+    }
+
     pub fn msg(&mut self, s: impl Into<String>) {
         self.log.push(s.into());
     }
 
     pub fn obj(&self, id: ObjId) -> Option<&Object> {
-        self.objects.get(id.0)
+        self.objects.get(id.0).map(|o| &**o)
     }
 
     pub fn obj_mut(&mut self, id: ObjId) -> Option<&mut Object> {
-        self.objects.get_mut(id.0)
+        self.objects.get_mut(id.0).map(|o| &mut **o)
     }
 
     pub fn add_object(&mut self, o: Object) -> ObjId {
-        self.objects.push(o);
+        self.objects.push(o.into());
         ObjId(self.objects.len() - 1)
     }
 

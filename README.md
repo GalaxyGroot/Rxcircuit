@@ -76,6 +76,9 @@ circuit that has the line `.include <drawing>.spc`.
 `history save -commands run.tcl` only the commands, to run again with `source run.tcl`. An existing
 file is replaced only with `-force`.
 
+Undo keeps the last 10 changes. Options > Undo Steps sets another number, 1 to 30; it is the line
+`undo limit 10` of `.rxcircuitrc`.
+
 Netlist > Component Numbers numbers the parts that still show `M?`, renumbers all of them from
 top to bottom (`renumber`) and finds missing or repeated numbers (`checknumbers`).
 

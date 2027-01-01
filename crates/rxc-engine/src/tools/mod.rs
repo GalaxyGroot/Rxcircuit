@@ -388,7 +388,7 @@ impl Engine {
 
     /// Process one input event and report what to draw.
     pub fn tool_event(&mut self, ev: ToolEvent, eval: &mut dyn ExprEval) -> ToolResult {
-        let before = self.history_len().0;
+        let before = self.changes_recorded();
         self.tool.warp = None;
         self.tool.requests.clear();
         self.tool.committed = false;
@@ -406,7 +406,7 @@ impl Engine {
         y: f64,
         eval: &mut dyn ExprEval,
     ) -> ToolResult {
-        let before = self.history_len().0;
+        let before = self.changes_recorded();
         self.tool.warp = None;
         self.tool.requests.clear();
         self.tool.committed = false;
@@ -429,7 +429,7 @@ impl Engine {
     /// Run a key-binding function by name (with its value) at the last pointer
     /// position, if it is compatible with the current event mode.
     pub fn function(&mut self, name: &str, value: i16, eval: &mut dyn ExprEval) -> ToolResult {
-        let before = self.history_len().0;
+        let before = self.changes_recorded();
         self.tool.warp = None;
         self.tool.requests.clear();
         self.tool.committed = false;
@@ -491,14 +491,14 @@ impl Engine {
 
     // ------------------------------------------------------------------ event handling
 
-    fn tool_result(&mut self, handled: bool, before: usize, eval: &mut dyn ExprEval) -> ToolResult {
+    fn tool_result(&mut self, handled: bool, before: u64, eval: &mut dyn ExprEval) -> ToolResult {
         // A tool whose document state was changed underneath it (another command, undo)
         // is abandoned rather than allowed to write into the wrong place.
         if self.tool.live.is_some() && !self.live_valid() {
             self.abandon();
         }
         self.sync_highlights();
-        let committed = self.tool.committed || self.history_len().0 > before;
+        let committed = self.tool.committed || self.changes_recorded() > before;
         ToolResult {
             handled,
             mode: self.eventmode,
@@ -1237,7 +1237,7 @@ impl Engine {
         let base_len = self.doc.obj(obj).map(|o| o.parts.len()).unwrap_or(0);
         self.tool.live = Some(Live {
             obj,
-            saved: Box::new(self.doc.clone()),
+            saved: Box::new(self.doc.state()),
             saved_sel: self.sel.clone(),
             base_len,
             label,
@@ -1347,7 +1347,7 @@ impl Engine {
             self.sel.clear();
             return Vec::new();
         }
-        let before = self.history_len().0;
+        let before = self.changes_recorded();
         let r = self.atomic(l.label, Undo::Record, |e| {
             if let Some(o) = others {
                 o.apply(&mut e.doc, obj);
@@ -1371,7 +1371,7 @@ impl Engine {
             Ok(out)
         });
         self.sel.clear();
-        if self.history_len().0 > before {
+        if self.changes_recorded() > before {
             self.tool.committed = true;
         }
         r.unwrap_or_default()
@@ -1506,9 +1506,9 @@ pub(crate) struct OtherChanges {
     /// The object with its new fields (its parts are applied separately).
     own: Option<Object>,
     /// Other changed or new objects, by index.
-    objects: Vec<(usize, Object)>,
+    objects: Vec<(usize, Shared<Object>)>,
     pages: Option<Vec<Page>>,
-    libs: Option<Vec<Library>>,
+    libs: Option<Vec<Shared<Library>>>,
     technologies: Option<Vec<Technology>>,
 }
 
@@ -1551,7 +1551,7 @@ fn other_changes(old: &Doc, new: &Doc, obj: ObjId) -> Option<OtherChanges> {
         }
         _ => None,
     };
-    let objects: Vec<(usize, Object)> = new
+    let objects: Vec<(usize, Shared<Object>)> = new
         .objects
         .iter()
         .enumerate()

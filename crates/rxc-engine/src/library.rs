@@ -207,7 +207,7 @@ impl Engine {
                 }
             }
         }
-        self.ids.insert(page, table);
+        self.ids.insert(page, table.into());
         rxc_text::bbox::calcbboxvalues(&mut self.doc, page, ev);
     }
 

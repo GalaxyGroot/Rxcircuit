@@ -558,12 +558,20 @@ pub fn session_id() -> String {
     format!("rxcircuit-{}", std::process::id())
 }
 
-/// `undo`/`redo` history lengths, the selection and the page: a summary of state used to
+/// The history lengths: undo and redo steps.
+type History = (usize, usize);
+
+/// Changes recorded, `undo`/`redo` history lengths, the selection and the page: a summary of state used to
 /// tell whether a function changed anything.
-fn state(s: &Session) -> Option<(usize, usize, Vec<usize>, usize, usize)> {
+fn state(s: &Session) -> Option<(u64, History, Vec<usize>, usize, usize)> {
     let e = s.script.engine.try_borrow().ok()?;
-    let (u, r) = e.history_len();
-    Some((u, r, e.sel.clone(), e.doc.page, e.stack.len()))
+    Some((
+        e.changes_recorded(),
+        e.history_len(),
+        e.sel.clone(),
+        e.doc.page,
+        e.stack.len(),
+    ))
 }
 
 /// 1-based numbers of the pages that exist.
@@ -1025,13 +1033,13 @@ impl Tools {
     }
 
     fn undo_redo(&mut self, undo: bool) -> ToolResult {
-        let before = state(&self.session).map(|s| (s.0, s.1));
+        let before = state(&self.session).map(|s| s.1);
         let ev = self.session.call(&[if undo {
             "xcircuit::undo"
         } else {
             "xcircuit::redo"
         }]);
-        let after = state(&self.session).map(|s| (s.0, s.1));
+        let after = state(&self.session).map(|s| s.1);
         let done = if before == after {
             if undo {
                 "nothing to undo"
@@ -1236,7 +1244,7 @@ const RENAMED: [(&str, &str); 8] = [
 
 /// Entries of the Rxcircuit window that the catalog does not list, with the script each
 /// runs; `None` for those that only act on a window.
-const WINDOW_ENTRIES: [(&str, Option<&str>); 29] = [
+const WINDOW_ENTRIES: [(&str, Option<&str>); 30] = [
     (
         "Netlist > Component Numbers > Renumber Components...",
         Some("renumber"),
@@ -1283,6 +1291,7 @@ const WINDOW_ENTRIES: [(&str, Option<&str>); 29] = [
     ),
     ("Options > Grid > Grid Type > Line", None),
     ("Options > Grid > Grid Type > Dot", None),
+    ("Options > Undo Steps...", None),
     ("Options > Key Bindings...", None),
     ("File > Terminal > Shell", None),
     (

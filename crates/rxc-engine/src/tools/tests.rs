@@ -18,7 +18,7 @@ fn parts(e: &mut Engine) -> Vec<Element> {
     e.doc.obj(o).unwrap().parts.clone()
 }
 
-fn snapshot(e: &Engine) -> (Vec<Object>, Vec<Page>) {
+fn snapshot(e: &Engine) -> (Vec<Shared<Object>>, Vec<Page>) {
     (e.doc.objects.clone(), e.doc.pages.clone())
 }
 
@@ -833,6 +833,8 @@ fn tool_abandoned_when_document_changes_underneath() {
 #[test]
 fn random_event_storm() {
     let mut e = engine();
+    // (more than can be set: the whole storm is undone below)
+    e.undo_limit = 1000;
     let mut seed: u64 = 0x2545_f491_4f6c_dd1d;
     let mut rnd = |n: u64| {
         seed ^= seed << 13;
@@ -939,7 +941,7 @@ fn random_event_storm() {
     // Every document change went through the undo history: undoing everything gives
     // back the loaded document (as long as the history limit was not reached).
     assert!(
-        e.history_len().0 < crate::UNDO_LIMIT,
+        e.history_len().0 < e.undo_limit,
         "raise the limit or shorten the storm"
     );
     assert!(

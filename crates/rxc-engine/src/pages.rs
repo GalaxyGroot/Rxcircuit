@@ -598,7 +598,8 @@ impl Engine {
             Library {
                 name: n,
                 ..Library::default()
-            },
+            }
+            .into(),
         );
         at
     }

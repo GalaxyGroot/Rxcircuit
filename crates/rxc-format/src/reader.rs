@@ -2244,7 +2244,7 @@ impl<'a> Reader<'a> {
             filename,
             width: w,
             height: h,
-            rgb: data,
+            rgb: data.into(),
             refcount: 0,
         });
     }

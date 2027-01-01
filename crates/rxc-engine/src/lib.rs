@@ -184,8 +184,10 @@ pub enum Print {
     Console(String),
 }
 
-/// Most undo steps kept.
-pub const UNDO_LIMIT: usize = 200;
+/// Undo steps kept when nothing else is set (`undo limit`).
+pub const UNDO_DEFAULT: usize = 10;
+/// The most undo steps that can be set.
+pub const UNDO_MAX: usize = 30;
 
 /// `undo series` operations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -209,10 +211,13 @@ pub enum Undo {
     Skip,
 }
 
+/// Each object's element handles, parallel to its parts.
+type Ids = Shared<HashMap<ObjId, Shared<Vec<u64>>>>;
+
 #[derive(Clone)]
 struct Snapshot {
     doc: Doc,
-    ids: HashMap<ObjId, Vec<u64>>,
+    ids: Ids,
     sel: Vec<usize>,
     top: InstRef,
     stack: Vec<InstRef>,
@@ -255,7 +260,7 @@ pub struct Engine {
     pub prints: Vec<Print>,
     /// Internal tag calls (`XcInternalTagCall`) made by the last commands.
     pub tag_calls: Vec<Vec<String>>,
-    ids: HashMap<ObjId, Vec<u64>>,
+    ids: Ids,
     /// Handles of page and library instances (not elements of any object).
     inst_ids: HashMap<InstRef, u64>,
     /// `areawin->hierstack`: the instances leading from the current object to the object
@@ -269,6 +274,8 @@ pub struct Engine {
     /// computed for (any change of the document invalidates it).
     netlister: Option<(rxc_netlist::Netlister, Doc)>,
     next_id: u64,
+    /// Undo steps kept, 1 to [`UNDO_MAX`].
+    undo_limit: usize,
     undo: Vec<Snapshot>,
     redo: Vec<Snapshot>,
     in_atomic: bool,
@@ -319,12 +326,13 @@ impl Engine {
             steps: 0,
             prints: Vec::new(),
             tag_calls: Vec::new(),
-            ids: HashMap::new(),
+            ids: Ids::default(),
             inst_ids: HashMap::new(),
             hierstack: Vec::new(),
             window_size: None,
             netlister: None,
             next_id: HANDLE_BASE,
+            undo_limit: UNDO_DEFAULT,
             undo: Vec::new(),
             redo: Vec::new(),
             in_atomic: false,
@@ -366,9 +374,9 @@ impl Engine {
 
     // ----------------------------------------------------------------- atomic / undo
 
-    fn snapshot(&self, label: &str) -> Snapshot {
+    fn snapshot(&mut self, label: &str) -> Snapshot {
         Snapshot {
-            doc: self.doc.clone(),
+            doc: self.doc.state(),
             ids: self.ids.clone(),
             sel: self.sel.clone(),
             top: self.top,
@@ -403,6 +411,7 @@ impl Engine {
         self.in_atomic = true;
         let r = f(self);
         self.in_atomic = false;
+        self.doc.reuse(&snap.doc);
         self.sync_highlights();
         match r {
             Ok(v) => {
@@ -431,12 +440,40 @@ impl Engine {
             return;
         }
         self.undo.push(snap);
-        if self.undo.len() > UNDO_LIMIT {
-            self.undo.remove(0);
-        }
+        self.trim_history();
         if self.undo_collect > 0 {
             self.series_pushed = true;
         }
+    }
+
+    /// Drop the steps furthest from now that are over the limit.
+    fn trim_history(&mut self) {
+        let over = self.undo.len().saturating_sub(self.undo_limit);
+        self.undo.drain(..over);
+        let room = self.undo_limit - self.undo.len();
+        let over = self.redo.len().saturating_sub(room);
+        self.redo.drain(..over);
+    }
+
+    /// How many undo steps are kept.
+    pub fn undo_limit(&self) -> usize {
+        self.undo_limit
+    }
+
+    /// `undo limit <n>`: keep `n` undo steps; older ones over that are freed now.
+    pub fn set_undo_limit(&mut self, n: usize) -> EResult<()> {
+        if !(1..=UNDO_MAX).contains(&n) {
+            return Err(format!("undo limit: must be a number from 1 to {UNDO_MAX}"));
+        }
+        self.undo_limit = n;
+        self.trim_history();
+        Ok(())
+    }
+
+    /// Changes recorded so far. Unlike [`Engine::history_len`] it still grows when the
+    /// history is full.
+    pub fn changes_recorded(&self) -> u64 {
+        self.steps
     }
 
     /// `undo series start|end|cancel`: group the following changes into one undo step.
@@ -454,7 +491,7 @@ impl Engine {
     /// Start a command whose changes are recorded as one undo step by [`Engine::end_command`]
     /// (for callers such as the Tcl commands, which change the document directly). A page
     /// change alone is not recorded, as in XCircuit.
-    pub fn begin_command(&self, label: &str) -> UndoPoint {
+    pub fn begin_command(&mut self, label: &str) -> UndoPoint {
         UndoPoint {
             snap: self.snapshot(label),
             steps: self.steps,
@@ -464,6 +501,7 @@ impl Engine {
     /// Finish a command started with [`Engine::begin_command`]: record one undo step if the
     /// document's content changed and the command did not record its own steps.
     pub fn end_command(&mut self, p: UndoPoint) {
+        self.doc.reuse(&p.snap.doc);
         if self.steps == p.steps && content_changed(&p.snap.doc, &self.doc) {
             self.push_undo(p.snap);
         }
@@ -519,6 +557,10 @@ impl Engine {
     /// end) keep the handles of the parts before them.
     fn ensure_ids(&mut self, obj: ObjId) {
         let n = self.doc.obj(obj).map(|o| o.parts.len()).unwrap_or(0);
+        // (looking first: writing would copy a table the undo history uses)
+        if self.ids.get(&obj).is_some_and(|v| v.len() == n) {
+            return;
+        }
         let start = self.next_id;
         let v = self.ids.entry(obj).or_default();
         if v.len() > n {
@@ -697,7 +739,7 @@ impl Engine {
             o.parts = new;
             if let Some(v) = self.ids.get_mut(&obj) {
                 let oldv = v.clone();
-                *v = order.iter().filter_map(|&k| oldv.get(k).copied()).collect();
+                **v = order.iter().filter_map(|&k| oldv.get(k).copied()).collect();
             }
         }
     }
@@ -1058,6 +1100,83 @@ mod tests {
         assert!(r.is_err());
         assert_eq!(e.doc.obj(o).unwrap().parts.len(), 12);
         assert_eq!(e.history_len(), (0, 0));
+    }
+
+    #[test]
+    fn undo_steps_share_what_did_not_change() {
+        let mut e = engine();
+        let o = e.top_obj().unwrap();
+        e.doc.images.push(Image {
+            filename: "x".into(),
+            width: 1,
+            height: 1,
+            rgb: vec![0; 3].into(),
+            refcount: 1,
+        });
+        e.handles(o);
+        e.atomic("color", Undo::Record, |e| {
+            e.doc.objects[o.0].parts[0].color = 7;
+            // touched, but left as it was
+            e.doc.objects[0].changes += 1;
+            e.doc.objects[0].changes -= 1;
+            Ok(())
+        })
+        .unwrap();
+        let old = &e.undo[0];
+        let own: Vec<usize> = (0..e.doc.objects.len())
+            .filter(|&i| !Shared::same(&e.doc.objects[i], &old.doc.objects[i]))
+            .collect();
+        assert_eq!(own, [o.0]);
+        assert!(Shared::same(&e.doc.fonts, &old.doc.fonts));
+        assert!(Shared::same(&e.doc.fontlib, &old.doc.fontlib));
+        assert!(Shared::same(&e.doc.images[0].rgb, &old.doc.images[0].rgb));
+        assert!(Shared::same(&e.ids, &old.ids));
+    }
+
+    #[test]
+    fn the_undo_limit() {
+        let mut e = engine();
+        let o = e.top_obj().unwrap();
+        let color = |e: &Engine| e.doc.obj(o).unwrap().parts[0].color;
+        let paint = |e: &mut Engine, c: i32| {
+            e.atomic("color", Undo::Record, |e| {
+                e.doc.obj_mut(o).unwrap().parts[0].color = c;
+                Ok(())
+            })
+            .unwrap()
+        };
+        assert_eq!(e.undo_limit(), 10);
+        for c in 1..=15 {
+            paint(&mut e, c);
+        }
+        assert_eq!((e.history_len(), e.changes_recorded()), ((10, 0), 15));
+        // fewer: the oldest steps go, on both sides
+        for _ in 0..4 {
+            e.undo();
+        }
+        assert_eq!((e.history_len(), color(&e)), ((6, 4), 11));
+        e.set_undo_limit(8).unwrap();
+        assert_eq!(e.history_len(), (6, 2));
+        e.redo();
+        assert_eq!(color(&e), 12);
+        e.set_undo_limit(3).unwrap();
+        assert_eq!(e.history_len(), (3, 0));
+        while e.undo() {}
+        assert_eq!(color(&e), 9);
+        for n in [0, 31] {
+            assert!(e.set_undo_limit(n).unwrap_err().contains("1 to 30"));
+        }
+        assert_eq!(e.undo_limit(), 3);
+        e.set_undo_limit(1).unwrap();
+        paint(&mut e, 1);
+        paint(&mut e, 2);
+        assert!(e.undo() && !e.undo());
+        assert_eq!(color(&e), 1);
+        e.set_undo_limit(30).unwrap();
+        for c in 3..=50 {
+            paint(&mut e, c);
+        }
+        assert_eq!(e.history_len().0, 30);
     }
 
     #[test]

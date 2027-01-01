@@ -286,7 +286,7 @@ impl Engine {
                 for o in &order {
                     t.objects.push(*o);
                 }
-                for (i, v) in sl.instlist {
+                for (i, v) in sl.instlist.iter().cloned() {
                     if keep.contains(&i.thisobject) {
                         t.instlist.push((i, v));
                     }

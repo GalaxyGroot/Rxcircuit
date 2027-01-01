@@ -35,6 +35,8 @@ pub enum UiCmd {
     /// Show the toolbar on the left (`true`) or right, and keep that side
     /// (Options > Toolbar).
     ToolbarSide(bool),
+    /// Keep the number of undo steps that is set now (Options > Undo Steps).
+    SaveUndoLimit,
     /// Draw the grid as dots (true) or lines (false).
     GridStyle(bool),
     /// Open another Rxcircuit window (a new process: XCircuit's File > New Window).
@@ -412,12 +414,23 @@ impl Core {
     fn set_toolbar_side(&mut self, left: bool) {
         self.show_toolbar = true;
         self.toolbar_left = left;
+        self.change_rcfile(|old| rcfile::with_toolbar(old, left));
+    }
+
+    /// Write the number of undo steps to the startup file.
+    fn save_undo_limit(&mut self) {
+        let Ok(n) = self.script.engine.try_borrow().map(|e| e.undo_limit()) else {
+            return;
+        };
+        self.change_rcfile(|old| rcfile::with_undo_limit(old, n));
+    }
+
+    fn change_rcfile(&mut self, change: impl FnOnce(&str) -> String) {
         let Some(path) = self.rcfile.clone() else {
             return;
         };
         let saved = keyfile::read(&path).and_then(|old| {
-            let text = rcfile::with_toolbar(old.as_deref().unwrap_or_default(), left);
-            keyfile::write_atomic(&path, &text)
+            keyfile::write_atomic(&path, &change(old.as_deref().unwrap_or_default()))
         });
         if let Err(e) = saved {
             self.status = e;
@@ -649,6 +662,7 @@ impl Core {
             UiCmd::Toolbar(b) => self.show_toolbar = b,
             UiCmd::ToggleToolbar => self.show_toolbar = !self.show_toolbar,
             UiCmd::ToolbarSide(left) => self.set_toolbar_side(left),
+            UiCmd::SaveUndoLimit => self.save_undo_limit(),
             UiCmd::Quit => self.quit = true,
             UiCmd::QuitCheck => self.quitcheck(),
             UiCmd::Special => {
@@ -1526,6 +1540,7 @@ fn install_window_commands(it: &mut Interp, q: &Queue, engine: Rc<RefCell<Engine
     reg(it, "xcircuit::raiseconsole", UiCmd::Console);
     reg(it, "xcircuit::raiseterminal", UiCmd::Terminal);
     reg(it, "xcircuit::helpwindow", UiCmd::Help);
+    reg(it, "xcircuit::saveundolimit", UiCmd::SaveUndoLimit);
     reg(it, "xcircuit::keyhelp", UiCmd::KeyHelp);
     reg(it, "xcircuit::raisemanager", UiCmd::LibraryManager);
     reg(it, "xcircuit::closewindow", UiCmd::QuitCheck);

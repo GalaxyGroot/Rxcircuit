@@ -259,10 +259,13 @@ pub fn startup(doc: &mut Doc, env: &Env) {
     // library make Generic / AnalogLib / ASICedu: inserted before the user library
     let user = doc.libs.pop().unwrap_or_default();
     for n in ["Generic", "AnalogLib", "ASICedu"] {
-        doc.libs.push(Library {
-            name: n.into(),
-            ..Library::default()
-        });
+        doc.libs.push(
+            Library {
+                name: n.into(),
+                ..Library::default()
+            }
+            .into(),
+        );
     }
     doc.libs.push(user);
     for (lib, f) in [

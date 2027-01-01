@@ -986,7 +986,7 @@ fn label(cx: &mut Cx, objv: &[String]) -> Res {
             if objc - nidx == 2 && arg(objv, nidx + 1).starts_with("-all") {
                 let mut r = String::new();
                 let mut last: Option<String> = None;
-                for f in &cx.e.doc.fonts {
+                for f in cx.e.doc.fonts.iter() {
                     if last.as_deref() != Some(f.family.as_str()) {
                         append_element(&mut r, &f.family);
                     }

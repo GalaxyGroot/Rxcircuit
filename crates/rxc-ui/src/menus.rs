@@ -552,6 +552,12 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
         });
     }
     out.push(MenuEntry {
+        path: "Options > Undo Steps...".into(),
+        action: Action::Ui(UiCmd::Prompt("promptundolimit".into(), Vec::new())),
+        keys: Vec::new(),
+        catalog: false,
+    });
+    out.push(MenuEntry {
         path: "Options > Key Bindings...".into(),
         action: Action::Ui(UiCmd::KeyHelp),
         keys: Vec::new(),
@@ -743,7 +749,7 @@ pub const DIVIDED: [&str; 27] = [
     "Text > Style > Subscript",
     "Text > Style > Underline",
     "Options > Grid",
-    "Options > Key Bindings...",
+    "Options > Undo Steps...",
     "Options > Grid > Grid On/Off",
     "Options > Grid > Double Snap",
     "Options > Grid > Grid Type",

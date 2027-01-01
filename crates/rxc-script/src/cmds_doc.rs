@@ -49,6 +49,14 @@ fn undo(cx: &mut Cx, objv: &[String]) -> Res {
             "cancel" => cx.e.undo_series(Series::Cancel),
             _ => return err("Usage: undo series <start|end|cancel>"),
         }
+    } else if arg(objv, 1) == "limit" && objv.len() <= 3 {
+        // an Rxcircuit option: how many steps are kept
+        if let Some(n) = objv.get(2) {
+            let n = n.trim().parse().unwrap_or(0);
+            cx.e.set_undo_limit(n).map_err(Some)?;
+        }
+        let n = cx.e.undo_limit().to_string();
+        return cx.done(objv, Some(n));
     } else if objv.len() == 1 {
         cx.e.undo();
     } else {
