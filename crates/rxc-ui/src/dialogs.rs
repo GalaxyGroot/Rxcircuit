@@ -80,9 +80,120 @@ pub struct FileDlg {
     pub choices: Vec<Choice>,
     /// The command replaces the current page (asks first if it has changes).
     pub replaces_page: bool,
+    /// The path field while it is typed in; otherwise it shows `dir`.
+    pub(crate) typed: Option<TypedPath>,
+}
+
+/// What is being typed or was pasted in a file dialog's path field.
+#[derive(Clone, Debug)]
+pub(crate) struct TypedPath {
+    text: String,
+    /// The folder shown when typing began: a relative path starts there.
+    base: PathBuf,
+    /// The text names something the dialog now shows.
+    found: bool,
+}
+
+/// The path a user typed or pasted: without the quotes of Windows' "Copy as path", `~` as
+/// the home folder, `D:` as the drive's top folder, relative to `base`, `..` resolved.
+fn typed_path(text: &str, base: &Path) -> Option<PathBuf> {
+    let t = text.trim().trim_matches('"').trim();
+    if t.is_empty() {
+        return None;
+    }
+    let home = t.strip_prefix('~').and_then(|rest| {
+        let sep = |c: char| c == '/' || (cfg!(windows) && c == '\\');
+        if !rest.is_empty() && !rest.starts_with(sep) {
+            return None;
+        }
+        Some(crate::rcfile::home()?.join(rest.trim_start_matches(sep)))
+    });
+    let drive = cfg!(windows) && t.len() == 2 && t.ends_with(':');
+    let p = match home {
+        Some(p) => p,
+        None if drive => PathBuf::from(format!("{t}\\")),
+        None => base.join(t),
+    };
+    let mut out = PathBuf::new();
+    for c in p.components() {
+        match c {
+            std::path::Component::ParentDir => {
+                out.pop();
+            }
+            std::path::Component::CurDir => {}
+            c => out.push(c),
+        }
+    }
+    Some(out)
 }
 
 impl FileDlg {
+    /// Show this folder; the path field follows.
+    fn go(&mut self, dir: PathBuf) {
+        self.dir = dir;
+        self.name.clear();
+        self.error.clear();
+        self.typed = None;
+    }
+
+    /// The path field's text changed: show the folder it names, or the folder of the file
+    /// it names with that file chosen. `done`: Enter was pressed or the field was left.
+    pub(crate) fn type_path(&mut self, text: &str, done: bool) {
+        let base = match self.typed.take() {
+            Some(t) => t.base,
+            None => self.dir.clone(),
+        };
+        self.error.clear();
+        // a network path is looked up when it is complete: each try can take seconds
+        let network = text.trim().trim_matches('"').starts_with("\\\\");
+        let path = typed_path(text, &base).filter(|_| done || !(cfg!(windows) && network));
+        let split = |p: &Path| {
+            let name = p.file_name()?.to_string_lossy().into_owned();
+            Some((p.parent()?.to_path_buf(), name))
+        };
+        let mut found = false;
+        if let Some(p) = path {
+            if p.is_dir() {
+                self.dir = p;
+                if !self.saves() {
+                    self.name.clear();
+                }
+                found = true;
+            } else if p.is_file() || (done && self.saves()) {
+                // (a file to save need not exist, but its folder must)
+                if let Some((dir, name)) = split(&p).filter(|(d, _)| d.is_dir()) {
+                    (self.dir, self.name) = (dir, name);
+                    found = true;
+                }
+            }
+        }
+        if !found && !self.saves() {
+            self.name.clear();
+        }
+        if done && found {
+            return;
+        }
+        if done && !text.trim().is_empty() {
+            self.error = format!("No such file or folder: {}", text.trim());
+        }
+        // an emptied field shows the folder again once it is left
+        if !(done && text.trim().is_empty()) {
+            self.typed = Some(TypedPath {
+                text: text.into(),
+                base,
+                found,
+            });
+        }
+    }
+
+    /// The path field's text.
+    pub(crate) fn path_text(&self) -> String {
+        match &self.typed {
+            Some(t) => t.text.clone(),
+            None => self.dir.to_string_lossy().into_owned(),
+        }
+    }
+
     /// Whether the command writes the chosen file.
     pub(crate) fn saves(&self) -> bool {
         self.cmd
@@ -297,6 +408,7 @@ fn file(title: &str, exts: &str, cmd: &str) -> Dialog {
         error: String::new(),
         choices: Vec::new(),
         replaces_page: false,
+        typed: None,
     })
 }
 
@@ -695,13 +807,37 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
     ui.horizontal(|ui| {
         if ui.button("Up").clicked() {
             if let Some(p) = d.dir.parent() {
-                d.dir = p.to_path_buf();
-                d.name.clear();
+                let p = p.to_path_buf();
+                d.go(p);
             }
         }
-        // a long path is cut short (the whole of it on hover), not widening the window
-        let path = d.dir.to_string_lossy().to_string();
-        ui.add(egui::Label::new(path).truncate());
+        let mut text = d.path_text();
+        let field = egui::TextEdit::singleline(&mut text)
+            .id_salt("rxc-file-path")
+            .desired_width(f32::INFINITY)
+            .show(ui);
+        let r = (field.response.response).on_hover_text("Type or paste a folder or a file");
+        if r.gained_focus() {
+            // all of it is selected, so that a pasted path takes its place
+            use egui::text::{CCursor, CCursorRange};
+            let all = CCursorRange::two(CCursor::new(0), CCursor::new(text.chars().count()));
+            let mut state = field.state;
+            state.cursor.set_char_range(Some(all));
+            state.store(ui.ctx(), r.id);
+        }
+        if r.changed() {
+            d.type_path(&text, false);
+        }
+        if r.lost_focus() && d.typed.is_some() {
+            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+            d.type_path(&text, true);
+            if enter && !d.error.is_empty() {
+                r.request_focus();
+            } else if enter && !d.saves() && !d.name.is_empty() {
+                // the path of a file: as Okay (saving still asks for a click)
+                out = Outcome::Run(String::new());
+            }
+        }
     });
     let (dirs, mut files) = list_dir(d);
     // a chosen file shows even when the list's filter would hide it
@@ -743,6 +879,8 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
                                 let r = ui.selectable_label(d.name == *n, n);
                                 if r.clicked() {
                                     d.name = n.clone();
+                                    d.typed = None;
+                                    d.error.clear();
                                 }
                                 if r.double_clicked() {
                                     d.name = n.clone();
@@ -754,8 +892,8 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
                     }
                 });
                 if let Some(n) = enter {
-                    d.dir = d.dir.join(n);
-                    d.name.clear();
+                    let p = d.dir.join(n);
+                    d.go(p);
                 }
             });
     });
@@ -793,9 +931,12 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
         } else {
             d.dir.join(&d.name)
         };
+        // the path field names nothing: its message stays
+        if d.typed.as_ref().is_some_and(|t| !t.found) {
+            return Outcome::Keep;
+        }
         if p.is_dir() {
-            d.dir = p;
-            d.name.clear();
+            d.go(p);
             return Outcome::Keep;
         }
         if d.name.is_empty() {

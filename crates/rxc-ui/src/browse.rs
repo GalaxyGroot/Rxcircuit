@@ -26,5 +26,6 @@ pub(crate) fn browse(d: &mut FileDlg) {
         d.dir = dir.to_path_buf();
         d.name = name.to_string_lossy().into_owned();
         d.error.clear();
+        d.typed = None;
     }
 }

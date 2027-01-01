@@ -583,6 +583,66 @@ fn only_saving_dialogs_ask_for_a_name() {
 }
 
 #[test]
+fn a_path_can_be_typed_or_pasted_in_the_file_windows() {
+    let top = std::env::temp_dir().join(format!("rxc-path-{}", std::process::id()));
+    let cells = top.join("my cells");
+    std::fs::create_dir_all(&cells).unwrap();
+    let inv = cells.join("inv.ps");
+    std::fs::write(&inv, "").unwrap();
+    let text = |p: &std::path::Path| p.to_string_lossy().into_owned();
+    let mut c = core(None);
+    let mut open = |name: &str| {
+        c.eval(name).unwrap();
+        match c.dialogs.pop() {
+            Some(Dialog::File(f)) => f,
+            d => panic!("no file dialog: {d:?}"),
+        }
+    };
+    let mut f = open("xcircuit::promptloadfile");
+    let start = f.dir.clone();
+    assert_eq!(f.path_text(), text(&start));
+    // a folder shows at once, and the typed text stays as it is
+    f.type_path(&text(&top), false);
+    assert_eq!((&f.dir, f.path_text()), (&top, text(&top)));
+    // a file: its folder, with the file chosen; quotes as Windows copies a path
+    let quoted = format!(" \"{}\" ", text(&inv));
+    f.type_path(&quoted, false);
+    assert_eq!((&f.dir, f.name.as_str()), (&cells, "inv.ps"));
+    assert_eq!(f.path_text(), quoted);
+    f.type_path(&quoted, true);
+    assert_eq!((f.name.as_str(), f.path_text()), ("inv.ps", text(&cells)));
+    // relative to the folder typing began in, also letter by letter
+    f.type_path("..", true);
+    assert_eq!((&f.dir, f.name.as_str()), (&top, ""));
+    for t in ["my", "my cells", "my cells/", "my cells/inv.ps"] {
+        f.type_path(t, false);
+    }
+    assert_eq!((&f.dir, f.name.as_str()), (&cells, "inv.ps"));
+    // nothing there: told, nothing chosen, and the text stays to be corrected
+    f.type_path("my cells/no.ps", false);
+    assert!(f.error.is_empty() && f.name.is_empty());
+    f.type_path("my cells/no.ps", true);
+    assert!(f.error.contains("my cells/no.ps"), "{}", f.error);
+    assert_eq!(f.path_text(), "my cells/no.ps");
+    // emptied and left: the folder shows again
+    f.type_path("", true);
+    assert!(f.error.is_empty() && f.path_text() == text(&f.dir));
+    f.type_path("~", true);
+    assert_eq!(Some(f.dir), crate::rcfile::home());
+
+    // saving: a folder keeps the name, and a new file's name is taken from the path
+    let mut f = open("xcircuit::promptsavepage");
+    f.name = "a.ps".into();
+    f.type_path(&text(&cells), true);
+    assert_eq!((&f.dir, f.name.as_str()), (&cells, "a.ps"));
+    f.type_path(&text(&top.join("new.ps")), true);
+    assert_eq!((&f.dir, f.name.as_str()), (&top, "new.ps"));
+    f.type_path(&text(&top.join("no").join("new.ps")), true);
+    assert!(f.error.contains("No such"), "{}", f.error);
+    std::fs::remove_dir_all(&top).unwrap();
+}
+
+#[test]
 fn export_pdf_from_the_file_menu() {
     let mut c = core(None);
     c.eval(&format!(
