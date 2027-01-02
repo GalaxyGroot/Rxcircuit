@@ -81,7 +81,7 @@ pub enum UiCmd {
     /// Stop the simulation.
     StopSimulation,
     SimulatorSettings,
-    /// Load a PDK's symbols: from PDK_ROOT, or ask for the file.
+    /// Load a PDK's symbols: from PDK_ROOT, or ask for the folder.
     LoadPdk,
     /// Show what renumbering changes, and ask.
     Renumber,

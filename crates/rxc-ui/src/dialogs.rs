@@ -130,7 +130,7 @@ fn typed_path(text: &str, base: &Path) -> Option<PathBuf> {
 
 impl FileDlg {
     /// Show this folder; the path field follows.
-    fn go(&mut self, dir: PathBuf) {
+    pub(crate) fn go(&mut self, dir: PathBuf) {
         self.dir = dir;
         self.name.clear();
         self.error.clear();
@@ -192,6 +192,27 @@ impl FileDlg {
         match &self.typed {
             Some(t) => t.text.clone(),
             None => self.dir.to_string_lossy().into_owned(),
+        }
+    }
+
+    /// Whether the command takes a folder: only folders are listed, and "Okay" takes the
+    /// one shown (a file in it can still be typed).
+    pub(crate) fn takes_folder(&self) -> bool {
+        self.cmd.starts_with("loadpdk ")
+    }
+
+    /// "Okay" in a dialog that takes a folder: the command, or why not.
+    pub(crate) fn folder_command(&self) -> Result<String, String> {
+        let p = self.dir.join(&self.name);
+        // (joining an empty name leaves a separator at the end)
+        let p = if self.name.is_empty() { &self.dir } else { &p };
+        if rxc_script::pdk::has_symbols(p) {
+            Ok(fill_choices(&self.cmd, &p.to_string_lossy(), &self.choices))
+        } else {
+            Err(
+                "No PDK symbols here. Open the folder with the PDKs, or the PDK's own folder"
+                    .into(),
+            )
         }
     }
 
@@ -514,8 +535,8 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             "simulate %v",
         ),
         "promptloadpdk" => file(
-            "Select a symbol file of the PDK, such as sky130A/libs.tech/xcircuit/sky130_fd_pr.lps",
-            "lps",
+            "Select the folder with the PDKs, or one PDK such as sky130A",
+            "",
             "loadpdk %v",
         ),
         "promptexecscript" => file("Select script to execute", "tcl xcircuitrc", "source %v"),
@@ -782,7 +803,7 @@ fn list_dir(d: &FileDlg) -> (Vec<String>, Vec<String>) {
                     .extension()
                     .map(|x| x.to_string_lossy().to_lowercase())
                     .unwrap_or_default();
-                if d.all || d.exts.iter().any(|x| *x == ext || *x == name) {
+                if (d.all && !d.takes_folder()) || d.exts.iter().any(|x| *x == ext || *x == name) {
                     files.push(name);
                 }
             }
@@ -839,7 +860,7 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
             d.type_path(&text, true);
             if enter && !d.error.is_empty() {
                 r.request_focus();
-            } else if enter && !d.saves() && !d.name.is_empty() {
+            } else if enter && !d.saves() && (d.takes_folder() || !d.name.is_empty()) {
                 // the path of a file: as Okay (saving still asks for a click)
                 out = Outcome::Run(String::new());
             }
@@ -903,7 +924,9 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
                 }
             });
     });
-    ui.checkbox(&mut d.all, "Show all files");
+    if !d.takes_folder() {
+        ui.checkbox(&mut d.all, "Show all files");
+    }
     let mut name = d.name.clone();
     choices_ui(ui, core, &mut d.choices, &mut name);
     // only saving needs a name that is not in the list
@@ -940,6 +963,15 @@ fn file_ui(ui: &mut egui::Ui, core: &mut Core, d: &mut FileDlg) -> Outcome {
         // the path field names nothing: its message stays
         if d.typed.as_ref().is_some_and(|t| !t.found) {
             return Outcome::Keep;
+        }
+        if d.takes_folder() {
+            return match d.folder_command() {
+                Ok(tcl) => Outcome::Run(tcl),
+                Err(e) => {
+                    d.error = e;
+                    Outcome::Keep
+                }
+            };
         }
         if p.is_dir() {
             d.go(p);

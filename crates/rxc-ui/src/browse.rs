@@ -3,7 +3,7 @@
 
 use crate::dialogs::FileDlg;
 
-/// Let the user pick a file; it becomes the dialog's folder and chosen file, and "Okay"
+/// Let the user pick a file, or a folder if the command takes one; it becomes the dialog's folder and chosen file, and "Okay"
 /// runs the command as for a typed name.
 pub(crate) fn browse(d: &mut FileDlg) {
     let mut chooser = rfd::FileDialog::new()
@@ -13,6 +13,12 @@ pub(crate) fn browse(d: &mut FileDlg) {
         chooser = chooser
             .add_filter(d.exts.join(", "), &d.exts)
             .add_filter("All files", &["*"]);
+    }
+    if d.takes_folder() {
+        if let Some(dir) = chooser.pick_folder() {
+            d.go(dir);
+        }
+        return;
     }
     let picked = if d.saves() {
         chooser.set_file_name(&d.name).save_file()

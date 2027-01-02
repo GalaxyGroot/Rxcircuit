@@ -350,16 +350,31 @@ fn catalog_divider_is_dragged() {
 }
 
 #[test]
-fn pdk_symbols_ask_for_their_file() {
+fn pdk_symbols_ask_for_their_folder() {
     let mut c = core();
     c.run_menu("File > Load PDK Symbols...").unwrap();
     if !rxc_script::pdk::is_known() {
-        let ask = c
-            .dialogs
-            .iter()
-            .any(|d| matches!(d, Dialog::File(f) if f.cmd == "loadpdk %v" && f.exts == ["lps"]));
-        assert!(ask);
+        assert!(matches!(c.dialogs.last(), Some(Dialog::File(f)) if f.takes_folder()));
+        c.dialogs.pop();
     }
+    c.eval("xcircuit::promptloadpdk").unwrap();
+    let Some(Dialog::File(mut f)) = c.dialogs.pop() else {
+        panic!("no window");
+    };
+    let top = std::env::temp_dir().join(format!("rxc pdk window {}", std::process::id()));
+    let symbols = top.join("sky130A").join("libs.tech").join("xcircuit");
+    std::fs::create_dir_all(&symbols).unwrap();
+    std::fs::write(symbols.join("dev.lps"), "").unwrap();
+    // the folder of the PDKs, the PDK and its symbols are all taken as they are
+    for dir in [&top, &top.join("sky130A"), &symbols] {
+        f.go(dir.clone());
+        let want = crate::dialogs::fill("loadpdk %v", &dir.to_string_lossy());
+        assert_eq!(f.folder_command(), Ok(want));
+    }
+    // a folder without symbols is told, and the window stays
+    f.go(top.join("sky130A").join("libs.tech"));
+    assert!(f.folder_command().is_err());
+    std::fs::remove_dir_all(&top).unwrap();
     let e = c.eval("loadpdk /no/such/folder").unwrap_err();
     assert!(e.contains("no PDK symbols"), "{e}");
 }

@@ -78,6 +78,11 @@ fn find(given: &Path, pdk: &str) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
+/// Whether `loadpdk` finds symbols in this folder, or takes this file.
+pub fn has_symbols(given: &Path) -> bool {
+    !find(given, &variable("PDK")).is_empty()
+}
+
 fn variable(name: &str) -> String {
     std::env::var(name).unwrap_or_default().trim().to_string()
 }
@@ -117,7 +122,10 @@ pub(crate) fn loadpdk(cx: &mut Cx, objv: &[String]) -> Res {
             continue;
         }
         let lib = cx.e.create_library(Some(&name));
-        let path = f.to_string_lossy().into_owned();
+        let mut path = f.to_string_lossy().into_owned();
+        if cfg!(windows) {
+            path = path.replace('\\', "/");
+        }
         if !with_ev!(cx, |e, ev| e.load_library(lib, &path, ev)) {
             return err(format!("{path} can't be loaded"));
         }
