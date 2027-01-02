@@ -51,7 +51,11 @@ pub fn template(keys: &str) -> String {
          \n\
          # rSVsim, which runs the simulations (Simulate > Simulator Settings changes this\n\
          # line). Without one, the variable RSVSIM and then PATH are used.\n\
-         # simulator /path/to/rsvsim\n",
+         # simulator /path/to/rsvsim\n\
+         \n\
+         # The symbols of a PDK such as sky130 (File > Load PDK Symbols): remove the \"#\"\n\
+         # and set the folder the PDKs are in, to have them at every start\n\
+         # loadpdk D:/pdks\n",
         undo = rxc_engine::UNDO_DEFAULT
     )
 }

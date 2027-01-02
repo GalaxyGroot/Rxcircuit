@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 /// The wrapper's `xcircuit::prompt...` procedures (and the other dialog procedures)
 /// the window provides.
-pub const PROMPTS: [&str; 36] = [
+pub const PROMPTS: [&str; 37] = [
     "promptloadfile",
     "promptsavepage",
     "promptwriteall",
@@ -51,6 +51,7 @@ pub const PROMPTS: [&str; 36] = [
     "promptexportpdf",
     "promptsimulate",
     "promptundolimit",
+    "promptloadpdk",
 ];
 
 /// A choice list added to a dialog (`addtechlist`, `addliblist`): a menu button whose
@@ -511,6 +512,11 @@ pub fn for_prompt(core: &mut Core, name: &str, args: &[String]) -> Dialog {
             "Select the test circuit (it includes the drawing's netlist)",
             "cir sp spice ckt net",
             "simulate %v",
+        ),
+        "promptloadpdk" => file(
+            "Select a symbol file of the PDK, such as sky130A/libs.tech/xcircuit/sky130_fd_pr.lps",
+            "lps",
+            "loadpdk %v",
         ),
         "promptexecscript" => file("Select script to execute", "tcl xcircuitrc", "source %v"),
         "promptloadlibrary" => {
@@ -1629,7 +1635,10 @@ pub fn show(ctx: &egui::Context, core: &mut Core) {
                 let r = match outcome {
                     Outcome::RunOverPage(tcl) => core.run_over_page(&tcl),
                     // these print their results in the console: show it
-                    Outcome::Run(tcl) if tcl.starts_with("simulate ") || tcl == "renumber" => {
+                    Outcome::Run(tcl)
+                        if ["simulate ", "loadpdk "].iter().any(|c| tcl.starts_with(c))
+                            || tcl == "renumber" =>
+                    {
                         core.run_in_console(&tcl);
                         Ok(String::new())
                     }

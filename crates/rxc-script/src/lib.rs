@@ -19,6 +19,7 @@ pub mod args;
 mod cmds_doc;
 mod cmds_elem;
 mod cmds_misc;
+pub mod pdk;
 pub mod probes;
 pub use cmds_doc::NUMBER_COMMANDS;
 #[cfg(not(target_arch = "wasm32"))]
@@ -101,7 +102,7 @@ impl ExprEval for InterpEval<'_> {
 pub(crate) type Handler = fn(&mut Cx, &[String]) -> Res;
 
 /// The `xcircuit::` commands (`xc_commands` in xcwrap.c).
-pub const COMMANDS: [&str; 53] = [
+pub const COMMANDS: [&str; 54] = [
     "action",
     "standardaction",
     "start",
@@ -155,12 +156,14 @@ pub const COMMANDS: [&str; 53] = [
     "simple",
     "renumber",
     "checknumbers",
+    "loadpdk",
 ];
 
 fn handler(name: &str) -> Option<Handler> {
     cmds_elem::handler(name)
         .or_else(|| cmds_doc::handler(name))
         .or_else(|| cmds_misc::handler(name))
+        .or_else(|| (name == "loadpdk").then_some(pdk::loadpdk as Handler))
 }
 
 /// The result left by the C status printing (`catch {xcircuit::print ...}` gives "1",

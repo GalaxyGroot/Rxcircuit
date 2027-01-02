@@ -564,6 +564,7 @@ pub fn entries_with(fonts: &FontMenus) -> Vec<MenuEntry> {
         catalog: false,
     });
     let own = [
+        ("File > Load PDK Symbols...", UiCmd::LoadPdk),
         ("Simulate > Run Drawing", UiCmd::InConsole("simulate")),
         (
             "Simulate > Run Test Circuit...",
@@ -777,9 +778,10 @@ pub fn starts_group(previous: &str, path: &str) -> bool {
 
 /// Entries the catalog lists out of XCircuit's menu order: (menu, entry, the entry it
 /// follows; "" puts it last).
-const MOVED: [(&str, &str, &str); 7] = [
+const MOVED: [(&str, &str, &str); 8] = [
     ("File", "Import", "Load Dependencies"),
     ("File", "Export", "Import"),
+    ("File", "Load PDK Symbols...", "Library Manager"),
     ("Text", "Modify Text...", ""),
     ("Text", "Make Text", ""),
     ("About", "Help", "About Rxcircuit"),

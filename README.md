@@ -82,6 +82,14 @@ Undo keeps the last 10 changes. Options > Undo Steps sets another number, 1 to 3
 Netlist > Component Numbers numbers the parts that still show `M?`, renumbers all of them from
 top to bottom (`renumber`) and finds missing or repeated numbers (`checknumbers`).
 
+### sky130 symbols and layout
+
+File > Load PDK Symbols loads the schematic symbols that come with the
+[sky130 PDK](https://github.com/GalaxyGroot/open-pdks): transistors, resistors, capacitors and
+gates. They write sky130's device names into the SPICE netlist, which rMagic turns into a layout
+(Tools > Schematic to Layout). The console command is `loadpdk D:/pdks`; without a folder it uses
+the variable `PDK_ROOT`. As a line of `.rxcircuitrc` it runs at every start.
+
 ## Development
 
 ```sh

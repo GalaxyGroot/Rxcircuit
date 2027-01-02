@@ -348,3 +348,18 @@ fn catalog_divider_is_dragged() {
     let w = drag(&mut d, 261.0, 0.0);
     assert_eq!(w[1], Some(100.0));
 }
+
+#[test]
+fn pdk_symbols_ask_for_their_file() {
+    let mut c = core();
+    c.run_menu("File > Load PDK Symbols...").unwrap();
+    if !rxc_script::pdk::is_known() {
+        let ask = c
+            .dialogs
+            .iter()
+            .any(|d| matches!(d, Dialog::File(f) if f.cmd == "loadpdk %v" && f.exts == ["lps"]));
+        assert!(ask);
+    }
+    let e = c.eval("loadpdk /no/such/folder").unwrap_err();
+    assert!(e.contains("no PDK symbols"), "{e}");
+}

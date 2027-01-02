@@ -1244,7 +1244,7 @@ const RENAMED: [(&str, &str); 8] = [
 
 /// Entries of the Rxcircuit window that the catalog does not list, with the script each
 /// runs; `None` for those that only act on a window.
-const WINDOW_ENTRIES: [(&str, Option<&str>); 30] = [
+const WINDOW_ENTRIES: [(&str, Option<&str>); 31] = [
     (
         "Netlist > Component Numbers > Renumber Components...",
         Some("renumber"),
@@ -1294,6 +1294,7 @@ const WINDOW_ENTRIES: [(&str, Option<&str>); 30] = [
     ("Options > Undo Steps...", None),
     ("Options > Key Bindings...", None),
     ("File > Terminal > Shell", None),
+    ("File > Load PDK Symbols...", Some("loadpdk")),
     (
         "Netlist > Unhighlight Connectivity",
         Some("xcircuit::netlist unhighlight"),

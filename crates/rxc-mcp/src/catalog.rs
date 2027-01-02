@@ -68,6 +68,7 @@ impl Catalog {
         let own = rxc_script::sim::COMMANDS
             .into_iter()
             .chain(rxc_script::NUMBER_COMMANDS)
+            .chain(rxc_script::pdk::PDK_COMMANDS)
             .map(|(name, usage, description)| {
                 Json::obj([
                     ("kind", Json::str("command")),
@@ -257,7 +258,9 @@ mod tests {
         let c = Catalog::embedded().unwrap();
         assert_eq!(
             c.kind("commands").len(),
-            50 + rxc_script::sim::COMMANDS.len() + rxc_script::NUMBER_COMMANDS.len()
+            50 + rxc_script::sim::COMMANDS.len()
+                + rxc_script::NUMBER_COMMANDS.len()
+                + rxc_script::pdk::PDK_COMMANDS.len()
         );
         assert!(c.kind("functions").len() > 100);
         assert!(c.kind("menus").len() > 80);

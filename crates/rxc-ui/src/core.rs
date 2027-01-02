@@ -81,6 +81,8 @@ pub enum UiCmd {
     /// Stop the simulation.
     StopSimulation,
     SimulatorSettings,
+    /// Load a PDK's symbols: from PDK_ROOT, or ask for the file.
+    LoadPdk,
     /// Show what renumbering changes, and ask.
     Renumber,
     KeyHelp,
@@ -600,6 +602,13 @@ impl Core {
                 Ok(c) => self.open(Dialog::Renumber(c)),
                 Err(e) => self.status = e,
             },
+            UiCmd::LoadPdk => {
+                if rxc_script::pdk::is_known() {
+                    self.run_in_console("loadpdk");
+                } else {
+                    self.ui_cmd(UiCmd::Prompt("promptloadpdk".into(), Vec::new()));
+                }
+            }
             UiCmd::SimulatorSettings => {
                 let d = crate::simulate::settings(self);
                 self.open(Dialog::Simulator(d));
